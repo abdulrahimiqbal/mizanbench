@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MizanBench — Sovereign Arabic & GCC RLVR Leaderboard</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel-2: #1e293b;
+    --border: #263248;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #10b981;
+    --accent-soft: rgba(16, 185, 129, 0.14);
+    --gold: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 18px 56px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #064e3b 100%);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 16px;
+    padding: 26px 28px;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 1.8rem;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .hero p {
+    margin: 0 0 14px;
+    color: #d1fae5;
+    max-width: 980px;
+    font-size: 0.96rem;
+  }
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hero-links a {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.10);
+    color: #ecfdf5;
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 500;
+    border: 1px solid rgba(255,255,255,0.18);
+    transition: background 0.15s;
+  }
+  .hero-links a:hover { background: rgba(16, 185, 129, 0.32); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .kpi .k-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .kpi .k-val { font-size: 1.45rem; font-weight: 700; color: #fff; margin: 4px 0 2px; }
+  .kpi .k-sub { font-size: 0.82rem; color: #a7f3d0; }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: #fff; border-color: #475569; }
+  .tab-btn.active {
+    background: var(--accent-soft);
+    color: #a7f3d0;
+    border-color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    font-size: 0.88rem;
+  }
+  .controls label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: #e2e8f0; }
+  .controls select {
+    background: var(--panel-2);
+    color: #fff;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.88rem;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 1.1rem;
+    color: #fff;
+  }
+  .note {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin: 10px 0 0;
+  }
+
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  th, td {
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    white-space: nowrap;
+  }
+  th {
+    background: #0f172a;
+    color: #cbd5e1;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+  }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: #34d399; }
+  td.left, th.left { text-align: left; }
+  tr.ours { background: rgba(16, 185, 129, 0.08); }
+  tr:hover { background: rgba(148, 163, 184, 0.08); }
+  a.model-link { color: #e2e8f0; text-decoration: none; font-weight: 600; }
+  a.model-link:hover { color: #34d399; text-decoration: underline; }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    background: #1e293b;
+    color: #cbd5e1;
+  }
+  .pill-ours { background: #065f46; color: #a7f3d0; }
+  .pill-frontier { background: #312e81; color: #c7d2fe; }
+
+  .heat-table th, .heat-table td { border: 1px solid #263248; padding: 8px 9px; }
+  .h-80 { background: #065f46; color: #ecfdf5; font-weight: 700; }
+  .h-60 { background: #0f766e; color: #f0fdfa; font-weight: 600; }
+  .h-40 { background: #1e3a5f; color: #e0f2fe; }
+  .h-20 { background: #451a03; color: #fde68a; }
+  .h-0  { background: #450a0a; color: #fecaca; }
+
+  .trace-prompt-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .trace-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 12px;
+  }
+  .trace-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .trace-card.pass { border-left: 5px solid #10b981; }
+  .trace-card.fail { border-left: 5px solid #ef4444; }
+  .trace-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+  .badge-pass { background: #065f46; color: #a7f3d0; padding: 2px 9px; border-radius: 999px; font-size: 0.76rem; }
+  .badge-fail { background: #7f1d1d; color: #fecaca; padding: 2px 9px; border-radius: 999px; font-size: 0.76rem; }
+  .rtl-box {
+    direction: rtl;
+    text-align: right;
+    white-space: pre-wrap;
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    color: #f1f5f9;
+    padding: 11px 12px;
+    border-radius: 8px;
+    line-height: 1.65;
+    font-size: 0.9rem;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .model-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .findings-list { padding-left: 20px; margin: 8px 0; }
+  .findings-list li { margin-bottom: 8px; color: #e2e8f0; }
+  pre.code {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+    overflow-x: auto;
+    color: #a7f3d0;
+    font-size: 0.84rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>⚖️ MizanBench — Sovereign Arabic &amp; GCC RLVR Benchmark</h1>
+    <p>
+      Deterministic, zero-leakage head-to-head evaluation of sovereign GCC &amp; global LLMs across
+      <strong>1,097 Arabic reasoning &amp; Saudi statutory tasks</strong>
+      (<code>ArabRLVR-Test 160</code> · <code>IFM/Arabic-gsm8k_verified 200</code> · <code>khalidalt/arMath 200</code> · <code>OALL/Arabic_EXAMS 537</code>).
+      Zero LLM-as-a-Judge noise — every item is checked by exact symbolic rational arithmetic, Z3, or deterministic Arabic constraint verifiers.
+    </p>
+    <div class="hero-links">
+      <a href="https://github.com/abdulrahimiqbal/mizanbench/issues/new?template=nominate-model.yml" target="_blank" rel="noopener" style="background:rgba(16,185,129,0.28);border-color:#34d399;">+ Nominate / Verify a Model</a>
+      <a href="https://github.com/huggingface/lighteval/pull/1603" target="_blank" rel="noopener">LightEval PR #1603</a>
+      <a href="https://huggingface.co/Rahimiqbal/ALLaM-7B-ArabRLVR-v2" target="_blank" rel="noopener">🏆 #1 Open 7B–9B · ALLaM-7B-ArabRLVR-v2</a>
+      <a href="https://github.com/abdulrahimiqbal/arab-rlvr" target="_blank" rel="noopener">GitHub · arab-rlvr</a>
+      <a href="https://huggingface.co/Rahimiqbal/ALLaM-7B-ArabRLVR-v1" target="_blank" rel="noopener">Model · ALLaM-7B-ArabRLVR-v1</a>
+      <a href="https://huggingface.co/Rahimiqbal/ALLaM-7B-Zero-GRPO" target="_blank" rel="noopener">Adapter · ALLaM-7B-Zero-GRPO</a>
+      <a href="https://huggingface.co/datasets/Rahimiqbal/ArabRLVR-1K" target="_blank" rel="noopener">Dataset · ArabRLVR-1K</a>
+      <a href="https://github.com/abdulrahimiqbal/arab-cua" target="_blank" rel="noopener">RTL Visual Agent · arab-cua</a>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="k-label">#1 Open 7B–9B Overall (n=1,097)</div>
+      <div class="k-val">63.30% Macro</div>
+      <div class="k-sub">ALLaM-7B-ArabRLVR-v2 (+9.69 pp vs Base, p=1.9e-7) · Beats Fanar-9B &amp; Qwen2.5-7B</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Frontier API Ceiling</div>
+      <div class="k-val">87.36% Macro</div>
+      <div class="k-sub">HUMAIN M3 Research (428B) · 0/1,097 blocks · 7.4% Arabic CoT</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">#1 Open 7B–9B · Sovereign ArabRLVR</div>
+      <div class="k-val">56.88% (91/160)</div>
+      <div class="k-sub">ALLaM-7B v2 beats Fanar-9B (35%) &amp; Qwen2.5-7B (32.5%) across all 8 domains</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">7B Beats 428B · Arabic IFEval</div>
+      <div class="k-val">95% vs 70%</div>
+      <div class="k-sub">ALLaM-7B RLVR (and 75% on v2 generalist) beats 428B M3 Research</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab-lb">🏆 1,097-Item Leaderboard &amp; Heatmap</button>
+    <button class="tab-btn" data-tab="tab-traces">🔍 Side-by-Side Trace Explorer (240 Live Outputs)</button>
+    <button class="tab-btn" data-tab="tab-cua">🖥️ RTL Visual Agent (arab-cua) &amp; Gateway Audit</button>
+    <button class="tab-btn" data-tab="tab-findings">📐 Findings &amp; Reproducibility</button>
+    <button class="tab-btn" data-tab="tab-charter">⚖️ Charter &amp; Model Nomination</button>
+  </div>
+
+  <!-- TAB 1: LEADERBOARD -->
+  <div id="tab-lb" class="tab-panel active">
+    <div class="controls">
+      <strong style="color:#94a3b8;">Families:</strong>
+      <div id="family-filters" style="display:flex;flex-wrap:wrap;gap:12px;"></div>
+      <span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;">
+        <label for="sort-select" style="color:#94a3b8;">Sort:</label>
+        <select id="sort-select">
+          <option value="macro_avg">Macro Avg (4 suites)</option>
+          <option value="arab_rlvr_pct">ArabRLVR-Test (160)</option>
+          <option value="gsm8k_pct">Arabic-GSM8K (200)</option>
+          <option value="armath_pct">ArMATH OOD (200)</option>
+          <option value="exams_pct">OALL/Arabic_EXAMS (537)</option>
+          <option value="total_pct">Total Solved (1,097)</option>
+        </select>
+      </span>
+    </div>
+
+    <div class="card">
+      <h2>Overall Head-to-Head Leaderboard (<code>n = 1,097</code> Zero-Leakage Items)</h2>
+      <div class="table-wrap">
+        <table id="lb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th class="left">Model</th>
+              <th class="left">Org / Region</th>
+              <th>Params</th>
+              <th class="sortable" data-sort="macro_avg">Macro Avg ▾</th>
+              <th class="sortable" data-sort="arab_rlvr_pct">ArabRLVR (160)</th>
+              <th class="sortable" data-sort="gsm8k_pct">GSM8K-Ar (200)</th>
+              <th class="sortable" data-sort="armath_pct">ArMATH OOD (200)</th>
+              <th class="sortable" data-sort="exams_pct">Arabic_EXAMS (537)</th>
+              <th class="sortable" data-sort="total_pct">Total (1,097)</th>
+              <th>McNemar <em>p</em> vs Base ALLaM</th>
+            </tr>
+          </thead>
+          <tbody id="lb-body"></tbody>
+        </table>
+      </div>
+      <p class="note">
+        <strong>Methodology:</strong> All open-weight 7B–9B models are evaluated identically in native <code>bf16</code> with greedy decoding (<code>do_sample=False</code>), model-native chat templates &amp; turn-end stop tokens, and exact next-token logprob scoring on <code>OALL/Arabic_EXAMS</code>. <code>humain-m3-research-preview</code> (428B MoE) is evaluated via HUMAIN Node API (<code>temperature=0.0</code>) using greedy generative MCQ extraction (<code>*</code>) because API logprobs are unavailable. Exact two-sided McNemar <em>p</em>-values are computed pairwise against Base <code>ALLaM-7B-Instruct-preview</code> across all 1,097 paired items.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>8-Domain Sovereign &amp; Procedural Heatmap (<code>ArabRLVR-Test</code>, <code>n = 160</code>, Unseen Seeds &ge; 900,000)</h2>
+      <div class="table-wrap">
+        <table class="heat-table" id="heat-table">
+          <thead id="heat-head"></thead>
+          <tbody id="heat-body"></tbody>
+        </table>
+      </div>
+      <p class="note">
+        Notice that <strong>Base ALLaM-7B, Qwen2.5-7B, and SILMA-9B all score 0%</strong> on unseen procedural Saudi Labor Law Art. 84–85 / Mirath / Zakat (Fanar-9B scores 5%), whereas RLVR post-training lifts 7B ALLaM to <strong>55%</strong> and beats 428B M3 Research on Arabic IFEval (<strong>95% vs. 70%</strong>).
+      </p>
+    </div>
+  </div>
+
+  <!-- TAB 2: TRACE EXPLORER -->
+  <div id="tab-traces" class="tab-panel">
+    <div class="card">
+      <h2>Inspect Real Model Outputs Side-by-Side</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;">
+        <label for="case-select" style="font-weight:600;color:#cbd5e1;">Test Question:</label>
+        <select id="case-select" style="flex:1;min-width:280px;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:8px;padding:8px 10px;"></select>
+      </div>
+      <div style="font-size:0.84rem;color:#94a3b8;margin-bottom:4px;">Select models to compare:</div>
+      <div class="model-checks" id="trace-model-checks"></div>
+    </div>
+    <div id="trace-prompt"></div>
+    <div class="trace-grid" id="trace-grid"></div>
+  </div>
+
+  <!-- TAB 3: ARAB-CUA & GATEWAY -->
+  <div id="tab-cua" class="tab-panel">
+    <div class="card">
+      <h2>🖥️ <code>arab-cua</code> — Visual Arabic RTL Computer-Use Benchmark (<code>humain-m3-preview</code>)</h2>
+      <p id="cua-summary" style="color:#cbd5e1;margin-top:0;"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="left">Evaluation Arm (1280×800 Chromium, Zero Raw HTML)</th>
+              <th>Overall (15 Tasks)</th>
+              <th>Unblocked Visual (12 Tasks)</th>
+              <th>Click Hit Rate</th>
+              <th class="left">Key Finding</th>
+            </tr>
+          </thead>
+          <tbody id="cua-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🛡️ HUMAIN Node Gateway &amp; Internal Reasoning Diagnostics</h2>
+      <p id="audit-summary" style="color:#cbd5e1;margin-top:0;"></p>
+      <ul class="findings-list" id="audit-list"></ul>
+      <div id="m3-telemetry-box" style="margin-top:14px;padding:12px 14px;border-radius:10px;background:#0f172a;border:1px solid #334155;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: FINDINGS -->
+  <div id="tab-findings" class="tab-panel">
+    <div class="card">
+      <h2>Key Empirical Findings</h2>
+      <ul class="findings-list">
+        <li><strong>The Sovereign Gap Is Reasoning Post-Training, Not Pretraining Knowledge:</strong> On 100% OOD Arabic school exams (<code>OALL/Arabic_EXAMS</code>, <code>n=537</code>), Saudi Arabia's <code>ALLaM-7B</code> (<code>54.56%</code> base → <code>55.49%</code> post-RLVR) already beats Qatar's 9B <code>Fanar-1-9B</code> (<code>54.19%</code>), <code>Qwen2.5-7B</code> (<code>51.02%</code>), and <code>SILMA-9B</code> (<code>49.53%</code>). Qatar's <code>Fanar-1-9B</code> (<code>63.17%</code> Macro) and <code>Qwen2.5-7B</code> (<code>62.13%</code> Macro) lead Base <code>ALLaM-7B</code> (<code>53.61%</code>) specifically on multi-step math (<code>Arabic-GSM8K</code> &amp; <code>ArMATH</code>).</li>
+        <li><strong>Saudi 7B Beats Qatar 9B &amp; Qwen2.5-7B via M3→ALLaM Verified Distillation + 3-Way Model Soup (<code>ALLaM-7B-ArabRLVR-v2</code>):</strong> Distilling verifier-checked full-CoT Arabic solutions from HUMAIN's own <code>humain-m3-research-preview</code> (replacing terse 245-char human annotations) and merging <code>0.60 × M3-Distill + 0.25 × Mixed-RFT + 0.15 × Pure-GRPO</code> lifted Base <code>ALLaM-7B</code> from <code>53.61%</code> (#11) to <strong><code>63.30%</code> Macro Avg (#1 Open 7B–9B overall, <code>p = 1.91e-7</code>, +67 net solved items)</strong> with <strong>zero regression on all 4 benchmarks</strong> — overtaking Qatar's 9B <code>Fanar-1-9B</code> (<code>63.17%</code>), <code>Qwen2.5-7B</code> (<code>62.13%</code>), and <code>SILMA-9B</code> (<code>55.38%</code>).</li>
+        <li><strong>The Telegraphic-SFT CoT Compression Trap:</strong> Supervised fine-tuning on short human GSM8K answers compressed <code>ALLaM-7B</code>'s Arabic reasoning length by <strong>65%</strong> (<code>732 → 259</code> chars), lifting 1–2 step <code>ArMATH</code> (<code>+4.0 pp</code>) while hurting 5-step <code>Arabic-GSM8K</code> (<code>-7.5 pp</code>). Pure online GRPO (<code>ALLaM-7B-Zero-GRPO</code>) avoided compression completely and reached <code>88.0%</code> on OOD <code>ArMATH</code>.</li>
+        <li><strong>Super-Additive Task-Arithmetic Model Soup (<code>ALLaM-7B-ArabRLVR-v1</code>):</strong> Merging <code>0.60 × Pure-GRPO + 0.40 × (RFT + GRPO)</code> beat both parent checkpoints on <code>Arabic-GSM8K</code> (<code>61.0%</code>, <code>+5.5 pp</code> over Base) and <code>OALL/Arabic_EXAMS</code> (<code>55.49%</code>, #1 open 7B–9B), with exact paired McNemar <code>p = 0.0140</code> across all 1,097 items.</li>
+        <li><strong>English-Dominant Internal CoT Even at 428B:</strong> Across all 1,097 Arabic items, <code>humain-m3-research-preview</code> averaged only <code>7.4%</code> Arabic characters inside <code>reasoning_content</code>, showing major headroom for native-Arabic RLVR post-training at scale.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Reproduce Locally</h2>
+      <pre class="code">git clone https://github.com/abdulrahimiqbal/arab-rlvr.git
+cd arab-rlvr &amp;&amp; pip install -e .
+pytest -v   # runs zero-leakage gym, exact rational, Z3 &amp; Lean 4.36.0 verifier tests</pre>
+    </div>
+  </div>
+
+  <!-- TAB 5: CHARTER & NOMINATION -->
+  <div id="tab-charter" class="tab-panel">
+    <div class="card">
+      <h2>⚖️ MizanBench Governance &amp; Inclusion Charter (<code>v1.0</code>)</h2>
+      <ul class="findings-list">
+        <li><strong>Strict Documented-Arabic Policy:</strong> Only models whose official model card (<code>language: ar</code>) or release notes explicitly document Arabic support are included on MizanBench. Non-Arabic checkpoints are excluded to keep cross-lab comparisons fair.</li>
+        <li><strong>Zero LLM-as-a-Judge:</strong> Every item is scored deterministically using exact zero-float rational arithmetic (<code>fractions.Fraction</code>), Z3 SMT, Lean 4.36.0, or strict Arabic IFEval rules.</li>
+        <li><strong>Contamination Resistance:</strong> Procedural domains enforce disjoint train (<code>&lt; 800,000</code>), public test (<code>v1.0: 900,000+</code>), and quarterly rotating private holdout splits (<code>v1.1: 950,000+</code>).</li>
+        <li><strong>Lab Nomination &amp; Pre-Publication Trace Review:</strong> Model maintainers (HUMAIN, TII, QCRI, MBZUAI, Cohere, Qwen, etc.) can nominate their official Arabic checkpoint, chat template, and stop tokens — and optionally review per-domain scores and raw failure traces privately before public publication.</li>
+      </ul>
+      <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="https://github.com/abdulrahimiqbal/mizanbench/issues/new?template=nominate-model.yml" target="_blank" rel="noopener" style="display:inline-block;padding:9px 16px;border-radius:8px;background:#065f46;color:#ecfdf5;text-decoration:none;font-weight:600;border:1px solid #10b981;">Submit / Nominate a Model →</a>
+        <a href="https://github.com/abdulrahimiqbal/mizanbench/blob/main/BENCHMARK_CHARTER.md" target="_blank" rel="noopener" style="display:inline-block;padding:9px 16px;border-radius:8px;background:#1e293b;color:#f1f5f9;text-decoration:none;font-weight:600;border:1px solid #475569;">Read Full Charter</a>
+        <a href="https://github.com/huggingface/lighteval/pull/1603" target="_blank" rel="noopener" style="display:inline-block;padding:9px 16px;border-radius:8px;background:#1e293b;color:#f1f5f9;text-decoration:none;font-weight:600;border:1px solid #475569;">Run via Hugging Face LightEval (#1603)</a>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Cite MizanBench</h2>
+      <pre class="code">@misc{mizanbench2026arabrlvr,
+  title        = {MizanBench: Deterministic Zero-Leakage Evaluation of Arabic and Sovereign GCC Reasoning},
+  author       = {Iqbal, Rahim and MizanBench Contributors},
+  year         = {2026},
+  howpublished = {\url{https://huggingface.co/spaces/MizanBench/Leaderboard}},
+  note         = {ArabRLVR-Test v1.0 benchmark and LightEval integration}
+}</pre>
+    </div>
+  </div>
+</div>
+
+<script>
+let DATA = null;
+let TRACES = [];
+let activeFamilies = new Set();
+let currentSort = "macro_avg";
+let selectedTraceModels = new Set();
+
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function heatClass(pct) {
+  if (pct >= 80) return "h-80";
+  if (pct >= 60) return "h-60";
+  if (pct >= 40) return "h-40";
+  if (pct >= 20) return "h-20";
+  return "h-0";
+}
+
+function getFilteredModels() {
+  return DATA.models.filter(m => activeFamilies.has(m.family));
+}
+
+function renderLeaderboard() {
+  const models = [...getFilteredModels()].sort((a, b) => (b[currentSort] - a[currentSort]) || (b.macro_avg - a.macro_avg));
+  const tbody = document.getElementById("lb-body");
+  tbody.innerHTML = models.map((m, idx) => {
+    const isFrontier = m.tag === "humain_m3_research_preview";
+    const exStar = isFrontier ? "*" : "";
+    const badge = m.is_ours
+      ? '<span class="pill pill-ours">ArabRLVR</span>'
+      : (isFrontier ? '<span class="pill pill-frontier">Frontier API</span>' : "");
+    return `
+      <tr class="${m.is_ours ? "ours" : ""}">
+        <td><strong>${idx + 1}</strong></td>
+        <td class="left">
+          <a class="model-link" href="${esc(m.hf_url)}" target="_blank" rel="noopener">${esc(m.display_name)}</a>
+          ${badge}
+        </td>
+        <td class="left" style="color:#cbd5e1;">${esc(m.org)}</td>
+        <td><span class="pill">${esc(m.params)}</span></td>
+        <td><strong style="color:#34d399;">${m.macro_avg.toFixed(2)}%</strong></td>
+        <td>${m.arab_rlvr_pct.toFixed(2)}% <span style="color:#64748b;">(${m.arab_rlvr_passed}/${m.arab_rlvr_total})</span></td>
+        <td>${m.gsm8k_pct.toFixed(2)}% <span style="color:#64748b;">(${m.gsm8k_passed}/${m.gsm8k_total})</span></td>
+        <td>${m.armath_pct.toFixed(2)}% <span style="color:#64748b;">(${m.armath_passed}/${m.armath_total})</span></td>
+        <td>${m.exams_pct.toFixed(2)}%${exStar} <span style="color:#64748b;">(${m.exams_passed}/${m.exams_total})</span></td>
+        <td>${m.total_pct.toFixed(2)}% <span style="color:#64748b;">(${m.total_passed}/${m.total_items})</span></td>
+        <td><code>${esc(m.mcnemar_vs_base_allam)}</code> <span style="color:#64748b;">(${esc(m.flips_vs_base_allam)})</span></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderHeatmap() {
+  const domKeys = Object.keys(DATA.domain_labels);
+  const models = [...getFilteredModels()].sort((a, b) => b.arab_rlvr_pct - a.arab_rlvr_pct);
+  document.getElementById("heat-head").innerHTML =
+    `<tr><th class="left">Model (sorted by ArabRLVR-Test)</th>${domKeys.map(k => `<th>${esc(DATA.domain_labels[k])}</th>`).join("")}<th>Overall (160)</th></tr>`;
+  document.getElementById("heat-body").innerHTML = models.map(m => {
+    const cells = domKeys.map(k => {
+      const d = m.by_domain[k];
+      return `<td class="${heatClass(d.pct)}" title="${d.passed}/${d.total}">${d.pct.toFixed(0)}%</td>`;
+    }).join("");
+    const prefix = m.is_ours ? "★ " : "";
+    return `<tr><td class="left">${prefix}${esc(m.display_name)}</td>${cells}<td class="${heatClass(m.arab_rlvr_pct)}">${m.arab_rlvr_pct.toFixed(1)}%</td></tr>`;
+  }).join("");
+}
+
+function renderTraceCase() {
+  const idx = parseInt(document.getElementById("case-select").value, 10) || 0;
+  const c = TRACES[idx];
+  if (!c) return;
+  document.getElementById("trace-prompt").innerHTML = `
+    <div class="trace-prompt-box">
+      <div class="trace-head">
+        <span>${esc(c.suite)} · ${esc(c.category)} (<code>${esc(c.case_id)}</code>)</span>
+        <span class="badge-pass">Verified Ground Truth: ${esc(c.expected)}</span>
+      </div>
+      <div class="rtl-box">${esc(c.prompt)}</div>
+    </div>
+  `;
+  const cards = [];
+  for (const m of DATA.models) {
+    if (!selectedTraceModels.has(m.display_name)) continue;
+    const out = c.outputs[m.display_name];
+    if (!out) continue;
+    const cls = out.passed ? "pass" : "fail";
+    const badge = out.passed ? '<span class="badge-pass">PASS ✓</span>' : '<span class="badge-fail">FAIL ✗</span>';
+    cards.push(`
+      <div class="trace-card ${cls}">
+        <div class="trace-head">
+          <span>${esc(m.display_name)}</span>
+          <span>Extracted: <code>${esc(out.extracted || "—")}</code> &nbsp; ${badge}</span>
+        </div>
+        <div class="rtl-box">${esc(out.response || "(empty response)")}</div>
+      </div>
+    `);
+  }
+  document.getElementById("trace-grid").innerHTML = cards.length
+    ? cards.join("")
+    : '<p style="color:#94a3b8;">Select at least one model above to compare outputs.</p>';
+}
+
+function renderCuaAndAudit() {
+  document.getElementById("cua-summary").textContent = DATA.arab_cua.summary;
+  document.getElementById("cua-body").innerHTML = DATA.arab_cua.rows.map(r => `
+    <tr>
+      <td class="left"><strong>${esc(r.arm)}</strong></td>
+      <td>${esc(r.overall)}</td>
+      <td><strong style="color:#34d399;">${esc(r.unblocked)}</strong></td>
+      <td>${esc(r.hit_rate)}</td>
+      <td class="left" style="white-space:normal;color:#cbd5e1;">${esc(r.notes)}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("audit-summary").textContent = DATA.m3_gateway_audit.summary;
+  document.getElementById("audit-list").innerHTML = DATA.m3_gateway_audit.findings.map(f => `<li>${esc(f)}</li>`).join("");
+
+  const m3 = DATA.models.find(m => m.tag === "humain_m3_research_preview");
+  if (m3 && m3.telemetry) {
+    const t = m3.telemetry;
+    const ratio = ((t.avg_cot_arabic_ratio || 0) * 100).toFixed(1);
+    document.getElementById("m3-telemetry-box").innerHTML = `
+      <strong><code>humain-m3-research-preview</code> Live Telemetry across all 1,097 Arabic items:</strong>
+      <div style="display:flex;flex-wrap:wrap;gap:20px;margin-top:8px;font-size:0.9rem;">
+        <span>Output-Guardrail Blocks: <strong style="color:#34d399;">${t.guardrail_blocked} / 1,097</strong></span>
+        <span>CoT Length Truncations: <strong style="color:#fbbf24;">${t.truncated_length} / 1,097</strong></span>
+        <span>Mean Internal CoT Arabic Char Ratio: <strong style="color:#f87171;">${ratio}%</strong></span>
+      </div>
+    `;
+  }
+}
+
+async function init() {
+  const [dResp, tResp] = await Promise.all([
+    fetch("./leaderboard_data.json"),
+    fetch("./sample_traces.json"),
+  ]);
+  DATA = await dResp.json();
+  TRACES = await tResp.json();
+
+  const families = [...new Set(DATA.models.map(m => m.family))];
+  families.forEach(f => activeFamilies.add(f));
+
+  const famContainer = document.getElementById("family-filters");
+  famContainer.innerHTML = families.map(f => `
+    <label><input type="checkbox" value="${esc(f)}" checked /> ${esc(f)}</label>
+  `).join("");
+  famContainer.querySelectorAll("input").forEach(cb => {
+    cb.addEventListener("change", () => {
+      if (cb.checked) activeFamilies.add(cb.value);
+      else activeFamilies.delete(cb.value);
+      renderLeaderboard();
+      renderHeatmap();
+    });
+  });
+
+  const sortSel = document.getElementById("sort-select");
+  sortSel.addEventListener("change", () => {
+    currentSort = sortSel.value;
+    renderLeaderboard();
+  });
+  document.querySelectorAll("th.sortable").forEach(th => {
+    th.addEventListener("click", () => {
+      currentSort = th.dataset.sort;
+      sortSel.value = currentSort;
+      renderLeaderboard();
+    });
+  });
+
+  const caseSel = document.getElementById("case-select");
+  caseSel.innerHTML = TRACES.map((c, i) => `<option value="${i}">[${esc(c.suite)}] ${esc(c.category)} — ${esc(c.case_id)}</option>`).join("");
+  caseSel.addEventListener("change", renderTraceCase);
+
+  const defaultTraceTags = new Set([
+    "humain_m3_research_preview",
+    "allam_7b_arab_rlvr_v2_3way_b",
+    "allam_7b_arab_rlvr_v2",
+    "base_allam_7b",
+    "fanar_1_9b",
+    "qwen25_7b",
+    "silma_9b",
+  ]);
+  DATA.models.forEach(m => { if (defaultTraceTags.has(m.tag)) selectedTraceModels.add(m.display_name); });
+  const mc = document.getElementById("trace-model-checks");
+  mc.innerHTML = DATA.models.map(m => `
+    <label><input type="checkbox" value="${esc(m.display_name)}" ${selectedTraceModels.has(m.display_name) ? "checked" : ""} /> ${esc(m.display_name)}</label>
+  `).join("");
+  mc.querySelectorAll("input").forEach(cb => {
+    cb.addEventListener("change", () => {
+      if (cb.checked) selectedTraceModels.add(cb.value);
+      else selectedTraceModels.delete(cb.value);
+      renderTraceCase();
+    });
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  renderLeaderboard();
+  renderHeatmap();
+  renderTraceCase();
+  renderCuaAndAudit();
+}
+
+init().catch(err => {
+  document.body.innerHTML = `<pre style="color:#fecaca;padding:24px;">Failed to load leaderboard data: ${esc(err)}</pre>`;
+});
+</script>
+</body>
+</html>
