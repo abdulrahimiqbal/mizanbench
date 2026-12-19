@@ -55,12 +55,15 @@ To diagnose and close these gaps reproducibly, we make four concrete contributio
   \item \textbf{Thinking in Arabic (Controlled Ablation \& RLVR Recipes):} Isolating both the \emph{Telegraphic-SFT CoT Compression Trap} ($-65\%$ CoT length, $-7.5$~pp GSM8K) and the causal effect of internal \texttt{<think>} language via strictly 1-to-1 paired English vs.\ Native-Arabic cold-start SFT and online clipped-surrogate GRPO, yielding \texttt{MizanBench/ALLaM-7B-Think-AR} (100\% Arabic CoT, $+32.50$~pp MizanBench-Test, $p=3.07\times 10^{-12}$) alongside 3-way Task-Arithmetic Model Soup (\texttt{ALLaM-7B-ArabRLVR-v2}, $+9.69$~pp Macro, $p=1.91\times 10^{-7}$).
 \end{enumerate}
 
+\paragraph{Relation to Prior Multilingual CoT and Arabic Reasoning Work.}
+Recent studies analyze reasoning-trace behavior and cross-lingual chain-of-thought trade-offs in open thinking models, including rumination and thought-length pathologies in DeepSeek-R1 \cite{marjanovic2025thoughtology}, Arabic NLP reasoning benchmarks such as AraReasoner \cite{hasanaath2025arareasoner}, and systematic comparisons showing that target-language reasoning (\texttt{Target-CoT}) typically trails English-pivoted reasoning (\texttt{En-CoT}) on translated math and STEM benchmarks \cite{barua2025longcot}. Our work complements and sharpens these findings in two ways: first, we provide contamination-proof deterministic Pan-GCC statutory and Arabic-script verifiers (eliminating LLM-as-a-judge and translation artifacts); second, through a strictly 1-to-1 paired causal ablation on a sovereign Arabic backbone, we show that the \texttt{En-CoT} advantage reverses sharply into an \emph{orthography-versus-symbolic bifurcation}---English CoT retains an edge on formal symbolic math at SFT, whereas native-Arabic \texttt{<think>} online GRPO dominates script-grounded Arabic orthography, sovereign statutory compliance, and token efficiency.
+
 % =========================================================================
 \section{MizanBench Design \& Zero-Leakage Guarantee}
 \label{sec:design}
 
 \subsection{Procedural Pan-GCC Domains and Deterministic Verifiers}
-Every procedural problem in \texttt{MizanBench/ArabRLVR-Test v1.1} is generated from an integer seed using exact rational arithmetic (\texttt{fractions.Fraction}) with zero floating-point rounding. Our verifier normalizes Western digits, Arabic-Indic digits (\texttt{0--9}), Persian digits, thousands separators, and LaTeX fractions (\texttt{\textbackslash dfrac\{p\}\{q\}}), strictly grading only visible output outside \texttt{<think>...</think>} blocks so truncated or unclosed scratchpads cannot leak partial answers. Table~\ref{tab:domains} summarizes all 11 domains ($n=20$ held-out items per domain; total $220$).
+Every procedural problem in \texttt{MizanBench/ArabRLVR-Test v1.1} is generated from an integer seed using exact rational arithmetic (\texttt{fractions.Fraction}) with zero floating-point rounding. Our verifier normalizes Western digits, Eastern Arabic-Indic numerals (\texttt{U+0660--U+0669}), Persian digits, thousands separators, and LaTeX fractions (\texttt{\textbackslash dfrac\{p\}\{q\}}), strictly grading only visible output outside \texttt{<think>...</think>} blocks so truncated or unclosed scratchpads cannot leak partial answers. Table~\ref{tab:domains} summarizes all 11 domains ($n=20$ held-out items per domain; total $220$).
 
 \begin{table}[t]
 \centering
@@ -178,7 +181,7 @@ Arm 3a: Native-AR \texttt{<think>} SFT & \textbf{100.0} & 49.38 & 45.0 & 45.0 & 
 \textbf{Arm 3: \texttt{ALLaM-7B-Think-AR} (GRPO)} & \textbf{100.0} & \textbf{55.62} & \textbf{50.0} & \textbf{75.0} & 30.0 & \textbf{95.0} & 56.0 & 54.75 & \textbf{262.9} \\
 \bottomrule
 \end{tabular}
-\caption{Controlled 1-to-1 \texttt{<think>} language ablation on \texttt{ALLaM-7B} (\texttt{bf16} greedy, $n=1{,}097$). Macro averages: Base 53.92\%, Arm~3a 59.64\%, Arm~3 (\texttt{ALLaM-7B-Think-AR}) 61.22\%, Arm~2a 62.59\%, Arm~2b 63.73\% (ArMATH: 82.5\%, 78.5\%, 78.5\%, 81.5\%, 85.5\% respectively). Arm~2b completed all 1,097 items prior to run termination, logging full suite totals.}
+\caption{Controlled 1-to-1 \texttt{<think>} language ablation on \texttt{ALLaM-7B} (\texttt{bf16} greedy, $n=1{,}097$). All Track~1 arms---including Arm~1 Base---were evaluated under the extended Track~1 generation budget (\texttt{max\_new\_tokens}=640 vs.\ 448 in the Table~\ref{tab:leaderboard} v1.0 baseline), enabling Base to complete $+2$ additional items ($+1$ Saudi ZATCA, $+1$ Saudi Labor; 23.12\% Mizan-160 and 53.92\% Macro vs.\ 21.88\% and 53.61\%), making all paired Track~1 McNemar tests strictly conservative. Macro averages: Base 53.92\%, Arm~3a 59.64\%, Arm~3 (\texttt{ALLaM-7B-Think-AR}) 61.22\%, Arm~2a 62.59\%, Arm~2b 63.73\% (ArMATH: 82.5\%, 78.5\%, 78.5\%, 81.5\%, 85.5\% respectively). Arm~2b completed all 1,097 items prior to run termination, logging full suite totals.}
 \label{tab:ablation}
 \end{table*}
 
@@ -239,6 +242,21 @@ TII Abu Dhabi. \url{https://huggingface.co/tiiuae/Falcon-H1-7B-Instruct}.
 QCRI Fanar Team (2025).
 \emph{Fanar: An Arabic-Centric Multimodal Generative AI Platform}.
 Qatar Computing Research Institute (HBKU). arXiv:2501.13944.
+
+\bibitem{marjanovic2025thoughtology}
+Marjanovi\'{c}, S. V., Patel, A., Adlakha, V., et al. (2025).
+\emph{DeepSeek-R1 Thoughtology: Let's \texttt{<think>} about LLM Reasoning}.
+arXiv:2504.07128.
+
+\bibitem{hasanaath2025arareasoner}
+Hasanaath, A., Alansari, A., Ashraf, A., Salmane, C., Luqman, H., \& Ezzini, S. (2025).
+\emph{AraReasoner: Evaluating Reasoning-Based LLMs for Arabic NLP}.
+arXiv:2506.08768.
+
+\bibitem{barua2025longcot}
+Barua, J., Eisape, S., Yin, K., \& Suhr, A. (2025).
+\emph{Long Chain-of-Thought Reasoning Across Languages}.
+arXiv:2508.14828.
 \end{thebibliography}
 
 \end{document}
