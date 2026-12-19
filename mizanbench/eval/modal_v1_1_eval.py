@@ -687,9 +687,8 @@ def eval_open_model_vllm_v1_1(
             hf_model = AutoModelForCausalLM.from_pretrained(
                 model_id,
                 torch_dtype=torch.bfloat16,
-                device_map="cuda",
                 attn_implementation="eager",
-            )
+            ).to("cuda")
             hf_model.eval()
             exams_rows = _score_arabic_exams_logprob(hf_model, tok, exams_items, batch_size=1)
             exams_ok = sum(1 for r in exams_rows if r["passed"])
