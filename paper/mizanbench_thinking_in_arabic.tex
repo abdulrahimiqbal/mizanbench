@@ -1,0 +1,244 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=teal!70!black,
+  citecolor=teal!70!black,
+  urlcolor=blue!65!black
+}
+
+\title{\textbf{Thinking in Arabic: Measuring Cross-Lingual CoT Leakage and\\Eliminating Sovereign GCC Reasoning Failures with MizanBench}}
+
+\author{
+  Rahim Iqbal \quad and \quad MizanBench Contributors\\
+  \texttt{https://huggingface.co/spaces/MizanBench/Leaderboard}\\
+  \texttt{https://github.com/abdulrahimiqbal/mizanbench}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Existing Arabic language-model benchmarks rely heavily on static multiple-choice knowledge quizzes, masking severe reasoning failures on multi-step regional statutory compliance and concealing a striking phenomenon in modern reasoning models: \textbf{cross-lingual chain-of-thought (CoT) leakage}. We present \textbf{MizanBench~v1.1}, a deterministic, zero-leakage Pan-GCC benchmark spanning \textbf{1,157 test items} across 11 procedural domains---including Saudi ZATCA VAT/RETT, Saudi Labor Law Articles~84--85, \emph{Mirath}, Zakat, UAE Corporate Tax (Federal Decree-Law~47) and VAT, UAE Labor End-of-Service Gratuity (Decree-Law~33), Qatar Law~No.~14 and QFC finance, Saudi Qudrat, Number Theory, Combinatorics, Z3 SMT optimization, Eastern Abjad orthography, and Arabic IFEval---paired with out-of-distribution Arabic math and school-exam suites (\texttt{IFM/Arabic-gsm8k\_verified}, \texttt{khalidalt/arMath}, \texttt{OALL/Arabic\_EXAMS}). Every procedural item is graded with zero LLM-as-a-judge noise using exact rational arithmetic (\texttt{fractions.Fraction}), Z3, Lean~4.36.0, or deterministic Arabic constraint verifiers, under a programmatically enforced \emph{Documented-Arabic-Only} Charter.
+
+Auditing nine documented-Arabic frontier and open models reveals three core findings. First, both frontier sovereign reasoning (\texttt{HUMAIN M3 Research}, 428B MoE: \textbf{1.8\%} Arabic CoT on UAE/Qatar, \textbf{7.45\%} overall) and open multilingual reasoning (\texttt{Qwen3-8B}: \textbf{1.99\%} Arabic CoT across 620 Arabic tasks) conduct \textbf{$\approx$98\%} of their internal reasoning in English, inducing runaway scratchpad bloat (\textbf{50.5\%} length-cap truncation on \texttt{Qwen3-8B}; mid-sentence visible truncation on 428B M3). Second, Pan-GCC statutory reasoning exhibits deep regional gaps: base \texttt{ALLaM-7B} and \texttt{SILMA-9B} score \textbf{5.0\%} on UAE/Qatar statutes while TII's \texttt{Falcon-H1-7B-Instruct} leads open models at \textbf{61.7\%} (\textbf{80.0\%} UAE Corporate Tax/VAT, tying 428B M3). Third, through a strictly 1-to-1 controlled ablation on \texttt{ALLaM-7B} comparing English-pivot versus native-Arabic \texttt{<think>} traces, we uncover a statistically significant \textbf{orthography-versus-symbolic bifurcation}: native-Arabic \texttt{<think>} online GRPO (\texttt{ALLaM-7B-Think-AR}, \textbf{100.0\%} Arabic CoT) outperforms English-pivot \texttt{<think>} by \textbf{+40.0~pp} on Eastern Abjad orthography ($p=0.0215$), reaches an open-model record \textbf{75.0\%} on Saudi Labor/\emph{Mirath}/Zakat ($p=0.0005$ vs.\ Base; $p=0.0312$ GRPO over SFT), achieves \textbf{95.0\%} on Arabic IFEval (beating 428B M3's 70\%), cuts tokens per solved item by \textbf{38.7\%} ($428.9 \to 262.9$, \textbf{0.2\%} truncation), and preserves \texttt{OALL/Arabic\_EXAMS} ($54.75\%$ vs.\ $54.56\%$ Base). All code, verifiers, dataset splits, and checkpoints are released openly under Apache-2.0.
+\end{abstract}
+
+% =========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Sovereign and multilingual Arabic language models have progressed rapidly on static knowledge leaderboards such as the Open Arabic LLM Leaderboard (OALL) \cite{oall2024}. Yet enterprise and public-sector deployments across the Gulf Cooperation Council (GCC)---spanning tax filings, end-of-service benefit (EOSB) payroll engines, Islamic inheritance (\emph{Mirath}) ledgers, and right-to-left (RTL) portal workflows---depend less on encyclopedic multiple-choice recall than on \emph{exact multi-step symbolic, statutory, and script-faithful reasoning}.
+
+When reasoning models trained with reinforcement learning from verifiable rewards (RLVR) \cite{guo2025deepseekr1} are prompted in Arabic, a second structural blind spot emerges: internal scratchpads (\texttt{<think>} or API \texttt{reasoning\_content}) overwhelmingly default to English. While English-pivoting leverages dense STEM pretraining, it creates two measurable pathologies on Arabic workloads: (i) \textbf{cross-lingual orthography corruption}, where transliterating Arabic tokens into Latin characters drops or distorts letters during script-grounded tasks such as Eastern Abjad (\emph{Hisab al-Jummal}) and strict Arabic formatting constraints; and (ii) \textbf{cross-lingual token bloat}, where verbose English scratchpads exhaust completion budgets before emitting the visible Arabic response.
+
+To diagnose and close these gaps reproducibly, we make four concrete contributions:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{MizanBench~v1.1 (Pan-GCC Procedural Suite):} An 11-domain, 220-item held-out procedural benchmark covering Saudi Arabia, UAE, and Qatar statutes alongside formal math, Z3 optimization, Lean~4.36.0 theorem verification, Eastern Abjad orthography, and Arabic IFEval, coupled with 937 out-of-distribution items (\texttt{Arabic-GSM8K}, \texttt{ArMATH}, \texttt{OALL/Arabic\_EXAMS}) for \textbf{1,157} strictly zero-leakage test items and upstream \texttt{LightEval} integration.
+  \item \textbf{Charter Rule~1 Governance:} A programmatically enforced \emph{Documented-Arabic-Only} inclusion gate (\texttt{verify\_arabic\_support}) that checks official Hugging Face model card metadata and technical documentation prior to evaluation, preventing unfair inclusion of English/European-only checkpoints.
+  \item \textbf{Pan-GCC \& Thought-Language Audit:} Systematic deterministic evaluation of 9 documented-Arabic models---including \texttt{HUMAIN M3 Research} (428B), \texttt{TII Falcon-H1-7B-Instruct}, \texttt{Qwen3-8B}, \texttt{QCRI Fanar-1-9B}, \texttt{Qwen2.5-7B}, \texttt{SILMA-9B}, and \texttt{ALLaM-7B}---documenting $<2\%$ internal Arabic CoT in both 428B and 8B reasoning systems and uncovering a systemic UAE Corporate Tax accounting error even at 428B scale.
+  \item \textbf{Thinking in Arabic (Controlled Ablation \& RLVR Recipes):} Isolating both the \emph{Telegraphic-SFT CoT Compression Trap} ($-65\%$ CoT length, $-7.5$~pp GSM8K) and the causal effect of internal \texttt{<think>} language via strictly 1-to-1 paired English vs.\ Native-Arabic cold-start SFT and online clipped-surrogate GRPO, yielding \texttt{MizanBench/ALLaM-7B-Think-AR} (100\% Arabic CoT, $+32.50$~pp MizanBench-Test, $p=3.07\times 10^{-12}$) alongside 3-way Task-Arithmetic Model Soup (\texttt{ALLaM-7B-ArabRLVR-v2}, $+9.69$~pp Macro, $p=1.91\times 10^{-7}$).
+\end{enumerate}
+
+% =========================================================================
+\section{MizanBench Design \& Zero-Leakage Guarantee}
+\label{sec:design}
+
+\subsection{Procedural Pan-GCC Domains and Deterministic Verifiers}
+Every procedural problem in \texttt{MizanBench/ArabRLVR-Test v1.1} is generated from an integer seed using exact rational arithmetic (\texttt{fractions.Fraction}) with zero floating-point rounding. Our verifier normalizes Western digits, Arabic-Indic digits (\texttt{0--9}), Persian digits, thousands separators, and LaTeX fractions (\texttt{\textbackslash dfrac\{p\}\{q\}}), strictly grading only visible output outside \texttt{<think>...</think>} blocks so truncated or unclosed scratchpads cannot leak partial answers. Table~\ref{tab:domains} summarizes all 11 domains ($n=20$ held-out items per domain; total $220$).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}llcl@{}}
+\toprule
+\textbf{Jurisdiction / Group} & \textbf{Domain Identifier} & \textbf{$n$} & \textbf{Deterministic Verifier \& Statutory Scope} \\
+\midrule
+\multirow{2}{*}{Saudi Arabia (40)} & \texttt{saudi\_zatca\_finance} & 20 & Exact \texttt{Fraction}: 15\% VAT (forward/inverse), 5\% RETT, credit notes \\
+ & \texttt{saudi\_labor\_mirath\_zakat} & 20 & Exact \texttt{Fraction}: Labor Art.~84--85 EOSB, \emph{Mirath} \emph{Awl}, 2.5\% Zakat \\
+\midrule
+\multirow{2}{*}{UAE (40, new v1.1)} & \texttt{uae\_corporate\_tax\_vat} & 20 & Exact \texttt{Fraction}: Decree-Law~47 (9\% CT $>375$k, SBR $\le 3$M, Art.~32/33), 5\% VAT \\
+ & \texttt{uae\_labor\_eosb} & 20 & Exact \texttt{Fraction}: Decree-Law~33 Art.~51 (21d/30d tiers, 2-yr cap, unpaid leave) \\
+\midrule
+Qatar (20, new v1.1) & \texttt{qatar\_labor\_finance} & 20 & Exact \texttt{Fraction}: Law No.~14 EOSB ($\ge 3$ wks/yr), QFC 10\% tax, late fees \\
+\midrule
+\multirow{6}{*}{Formal \& Arabic (120)} & \texttt{qudrat\_multi\_step} & 20 & Exact \texttt{Fraction}: multi-step Arabic quantitative reasoning (Qudrat) \\
+ & \texttt{number\_theory\_mod} & 20 & Exact \texttt{Fraction}: CRT, modular exponentiation, Euler $\phi$ \\
+ & \texttt{combinatorics\_prob} & 20 & Exact \texttt{Fraction}: constrained counting, stars-and-bars, hypergeometric \\
+ & \texttt{z3\_optimization} & 20 & Z3 SMT solver ground-truth: integer linear programs \& constrained graphs \\
+ & \texttt{arabic\_orthography\_abjad} & 20 & Exact \texttt{Fraction}: Eastern Abjad (\emph{Hisab al-Jummal}) \& letter counts \\
+ & \texttt{arabic\_ifeval\_constraints} & 20 & Deterministic structural/JSON/bullet/word-window/forbidden-word checker \\
+\bottomrule
+\end{tabular}
+\caption{MizanBench~v1.1 procedural domains ($n=220$ held-out test items, seeds $\ge 900{,}000$). Companion formal proof verification uses the Lean~4.36.0 kernel banning \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{unsafe}, and definition tampering.}
+\label{tab:domains}
+\end{table}
+
+\subsection{Contamination Resistance and Evaluation Protocol}
+\paragraph{Disjoint Seed Partitions.} Procedural generation enforces strict mathematical separation across training seeds ($< 800{,}000$), public held-out test seeds (\texttt{v1.0}/\texttt{v1.1}: $900{,}000$--$949{,}999$), and quarterly rotating private holdout slices ($\ge 950{,}000$). All training corpora are verified for \textbf{0.0\%} exact prompt overlap against every item across all four evaluation suites ($n=1{,}157$).
+
+\paragraph{Unified Decoding \& Fair Logprob Scoring.} All open-weight models are evaluated in native \texttt{bfloat16} with deterministic greedy decoding (\texttt{do\_sample=False}), model-native chat templates, multi-family EOS resolution (\texttt{<end\_of\_turn>}, \texttt{<|im\_end|>}, \texttt{<|eot\_id|>}, \texttt{<|end\_of\_text|>}), and Gemma-2 \texttt{attn\_implementation="eager"} for logit softcapping fidelity (\texttt{Fanar-1-9B}, \texttt{SILMA-9B}). On \texttt{OALL/Arabic\_EXAMS} ($n=537$), open-weight models use exact single-pass next-token log-likelihood over \texttt{\{A,B,C,D\}} (with \texttt{enable\_thinking=False} on \texttt{Qwen3-8B} so logits target answer letters rather than \texttt{<think>}); API models without logprob access are explicitly denoted with~$^*$ for greedy generative MCQ extraction. Pairwise statistical significance is computed with exact two-sided binomial McNemar tests over matched item pairs.
+
+\paragraph{Programmatic Charter Rule~1 Gate.} Before allocating evaluation compute, \texttt{verify\_arabic\_support(model\_id)} verifies official Arabic (\texttt{ar}) support via Hugging Face \texttt{cardData.language}, non-negated README declarations, or official technical reports (e.g., Qwen3's 119-language specification \cite{qwen3tech2025}), rejecting English/European-only checkpoints such as \texttt{Falcon3-7B-Instruct} and \texttt{Falcon-H1R-7B}.
+
+% =========================================================================
+\section{Empirical Audit: Pan-GCC Blind Spots \& Cross-Lingual CoT Leakage}
+\label{sec:audit}
+
+\subsection{Head-to-Head Pan-GCC Standings ($n=1{,}157$)}
+Table~\ref{tab:leaderboard} reports complete deterministic standings across all 9 documented-Arabic models evaluated on the full 1,157-item \texttt{v1.1} suite, and Figure~\ref{fig:heatmap} visualizes the 11-domain breakdown.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}llccccccccc@{}}
+\toprule
+\textbf{Model} & \textbf{Params} & \textbf{v1.1 Macro} & \textbf{Mizan (220)} & \textbf{Saudi (40)} & \textbf{UAE (40)} & \textbf{Qatar (20)} & \textbf{GSM8K} & \textbf{ArMATH} & \textbf{EXAMS} & \textbf{\% AR CoT} \\
+\midrule
+\texttt{HUMAIN M3 Research} (API) & 428B MoE & \textbf{87.17} & \textbf{93.64} & \textbf{100.0} & \textbf{87.5} & \textbf{100.0} & \textbf{94.5} & \textbf{96.5} & \textbf{64.06}$^*$ & 1.8 / 7.5 \\
+\midrule
+\texttt{TII Falcon-H1-7B-Instruct} & 7B Hyb. & \textbf{72.16} & \textbf{58.64} & 70.0 & \textbf{67.5} & \textbf{50.0} & \textbf{86.0} & 93.0 & 51.02 & Direct \\
+\texttt{Qwen3-8B} (Thinking) & 8B & 69.53 & 47.73 & 67.5 & 35.0 & 10.0 & 84.0 & \textbf{95.0} & 51.40 & \textbf{2.0} \\
+\texttt{QCRI Fanar-1-9B-Instruct} & 9B & 62.83 & 33.64 & 45.0 & 35.0 & 20.0 & 74.5 & 89.0 & 54.19 & Direct \\
+\texttt{Qwen2.5-7B-Instruct} & 7B & 61.16 & 28.64 & 40.0 & 17.5 & 20.0 & 72.5 & 92.5 & 51.02 & Direct \\
+\texttt{ALLaM-7B-ArabRLVR-v2} (Ours) & 7B & 60.37 & 39.55 & 75.0 & 10.0$^\dagger$ & 5.0$^\dagger$ & 60.0 & 87.0 & \textbf{54.93} & Direct \\
+\texttt{ALLaM-7B-Think-AR} (Ours) & 7B & 57.65 & 41.36 & \textbf{77.5} & 2.5$^\dagger$ & 5.0$^\dagger$ & 56.0 & 78.5 & 54.75 & \textbf{100.0} \\
+\texttt{SILMA-9B-Instruct-v1.0} & 9B & 54.53 & 14.09 & 32.5 & 7.5 & 0.0 & 64.0 & 90.5 & 49.53 & Direct \\
+\texttt{ALLaM-7B-Instruct} (Base) & 7B & 52.46 & 17.27 & 27.5 & 7.5 & 0.0 & 55.5 & 82.5 & 54.56 & Direct \\
+\bottomrule
+\end{tabular}
+\caption{MizanBench~v1.1 standings across $n=1{,}157$ strictly zero-leakage items (\texttt{bf16} greedy). $^*$API generative MCQ extraction. $^\dagger$\texttt{ALLaM-7B-ArabRLVR-v2} and \texttt{ALLaM-7B-Think-AR} received zero UAE/Qatar training prompts (100\% zero-shot cross-jurisdiction transfer). On the 1,097-item v1.0 split, \texttt{ALLaM-7B-ArabRLVR-v2} scores 63.30\% Macro ($+9.69$~pp vs.\ Base, $p=1.91\times 10^{-7}$).}
+\label{tab:leaderboard}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_gcc_heatmap.pdf}
+\caption{11-domain Pan-GCC deterministic pass-rate heatmap on \texttt{MizanBench-Test v1.1} ($n=220$, unseen seeds $\ge 900{,}000$). Regional strengths diverge sharply: TII's \texttt{Falcon-H1-7B-Instruct} leads open models on UAE Corporate Tax/VAT (80\%, tying 428B M3), UAE Labor EOSB (55\%), and Qatar Law~14 (50\%), whereas \texttt{ALLaM-7B-Think-AR} achieves the highest open score on Saudi Labor/\emph{Mirath}/Zakat (75\%) and reaches 95\% on Arabic IFEval (ahead of 428B M3's 70\%).}
+\label{fig:heatmap}
+\end{figure*}
+
+Four structural insights emerge from the Pan-GCC audit:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Severe Cross-Jurisdiction Statutory Blind Spot:} On the 60 new UAE and Qatar statutory items, base \texttt{ALLaM-7B} and \texttt{SILMA-9B} solve only \textbf{5.0\%} ($3/60$, with \textbf{0\%} on both UAE Labor EOSB and Qatar Law~14), \texttt{Qwen2.5-7B} solves \textbf{18.3\%}, and QCRI's \texttt{Fanar-1-9B} solves \textbf{30.0\%}. TII's hybrid Mamba-Transformer \texttt{Falcon-H1-7B-Instruct} surges to \textbf{61.67\%} ($37/60$) and \textbf{72.16\%} v1.1 Macro overall, yet still struggles on Eastern Abjad (\textbf{25\%}), Z3 optimization (\textbf{30\%}), Saudi Labor/\emph{Mirath}/Zakat (\textbf{45\%}), and \texttt{OALL/Arabic\_EXAMS} (\textbf{51.02\%}).
+  \item \textbf{Systemic UAE Corporate Tax Add-Back Failure at 428B:} Even 428B \texttt{HUMAIN M3 Research} drops to \textbf{80.0\%} ($16/20$) on UAE Federal Decree-Law~47. Verbatim trace inspection reveals that 3 of 4 failures (\texttt{UT\_980005}, \texttt{UT\_980006}, \texttt{UT\_980010}) commit the exact same accounting error: starting from $\text{Revenue} - \text{Deductible OpEx}$, M3 \emph{adds back} non-deductible administrative fines and 50\% client entertainment expenses as though starting from net accounting profit, taxing companies on their own expenses (e.g., outputting \texttt{16,650~AED} instead of exact \texttt{2,520~AED} on \texttt{UT\_980005}). The fourth failure (\texttt{UT\_980009}) drops a factor of 100 during inverse-VAT division ($27{,}400/1.05 \to 27{,}400/105$).
+  \item \textbf{Cross-Lab English CoT Leakage ($<2\%$ Arabic):} Measuring exact Arabic vs.\ Latin character shares inside internal reasoning (\texttt{analyze\_cot\_language}, Figure~\ref{fig:cot}) shows that \texttt{HUMAIN M3 Research} averages only \textbf{1.8\%} Arabic characters on UAE/Qatar statutory prompts (\textbf{1.0\%} on UAE CT/VAT; \textbf{7.45\%} across v1.0), and \texttt{Qwen3-8B} averages \textbf{1.99\%} Arabic across 620 Arabic tasks (\textbf{3.8\%} on MizanBench~v1.1; \textbf{0.0\%} on Number Theory and Combinatorics).
+  \item \textbf{Runaway English Scratchpads Drive Truncation:} On \texttt{MizanBench~v1.1}, \texttt{Qwen3-8B} averages \textbf{1,617.4} completion tokens/item ($3.6\times$ \texttt{Falcon-H1-7B}'s 444.9), hitting the 2,048-token cap inside unclosed English \texttt{<think>} blocks on \textbf{111/220 (50.5\%)} of items (dropping UAE Labor EOSB and Qatar Law~14 to 10\% and Combinatorics to 0\%). Similarly, \texttt{HUMAIN M3}'s sole UAE Labor failure (\texttt{UL\_990013}) correctly derived the exact simplified fraction \texttt{9,129,624/73} inside English \texttt{reasoning\_content} (5.4\% AR), then hit the 3,072-token limit mid-sentence while writing the visible Arabic response.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_cot_audit.pdf}
+\caption{(a) Cross-lingual CoT leakage across frontier and open reasoning models on Arabic prompts: both 428B \texttt{HUMAIN M3} and 8B \texttt{Qwen3-8B} perform $\approx$98\% of internal reasoning in English, whereas \texttt{ALLaM-7B-Think-AR} sustains 100.0\% native-Arabic \texttt{<think>}. (b) Mean completion tokens and length-cap truncation rates: runaway English CoT causes 50.5\% truncation on \texttt{Qwen3-8B}, compared to 0.2\% truncation on \texttt{ALLaM-7B-Think-AR}.}
+\label{fig:cot}
+\end{figure*}
+
+% =========================================================================
+\section{Post-Training Diagnostics: CoT Compression \& Thinking in Arabic}
+\label{sec:track1}
+
+\subsection{The Telegraphic-SFT CoT Compression Trap \& Model Soup}
+In our foundational 6-way RLVR study on \texttt{ALLaM-7B-Instruct-preview} ($n=1{,}097$), fine-tuning directly on raw human \texttt{IFM/Arabic-gsm8k\_verified} annotations (terse $\sim$245-character solutions) compressed Arabic chain-of-thought length by \textbf{65\%} ($732 \to 259$ chars), boosting 1--2 step \texttt{ArMATH} ($+4.0$~pp) while degrading multi-step \texttt{Arabic-GSM8K} by \textbf{$-7.5$~pp} ($55.5\% \to 48.0\%$). Replacing terse human targets with full-CoT verifier-filtered Arabic episodes ($2{,}733$ strictly \texttt{reward == 1.0} traces) and applying a 3-way Task-Arithmetic Model Soup ($0.60\,\text{M3-Distill} + 0.25\,\text{Mixed-RFT} + 0.15\,\text{Pure-GRPO}$) yielded \texttt{ALLaM-7B-ArabRLVR-v2} at \textbf{63.30\%} v1.0 Macro (\textbf{$+9.69$~pp}, $+67$ net solved items, exact two-sided McNemar $p=1.91\times 10^{-7}$) with zero regression on any of the four suites.
+
+\subsection{Controlled 1-to-1 Causal Ablation: English-Pivot vs.\ Native-Arabic \texttt{<think>}}
+To isolate the causal impact of internal \texttt{<think>} language without confounding data or answer format, we constructed \textbf{1,762} training and \textbf{190} validation pairs with \emph{identical Arabic prompts}, \emph{identical verified Arabic visible answers}, matched trace lengths (437 vs.\ 478 chars), and symmetric script purity ($\ge 90\%$ Arabic vs.\ $\ge 90\%$ English inside \texttt{<think>}), trained on \texttt{ALLaM-7B} with identical LoRA hyperparameters ($r=32$, $\alpha=64$, $\text{lr}=8\times 10^{-5}$, 2 epochs). We then applied 35 steps of online clipped-surrogate GRPO ($G=4$, 4 prompts/step, K3 KL penalty $\beta=0.04$, 560 online rollouts) optimizing:
+\begin{equation}
+  R(y) = 1.00\,r_{\text{verifier}}(y_{\text{vis}}) + 0.15\,r_{\text{purity}}(y_{\text{think}}, L^\star \ge 0.90) + 0.05\,r_{\text{format}}(y),
+\end{equation}
+where $L^\star \in \{\text{en}, \text{ar}\}$ and $r_{\text{purity}}$ requires a single closed \texttt{<think>} block with $\ge 40$ target-script characters to prevent degenerate 1-word reward hacking. Table~\ref{tab:ablation} and Figure~\ref{fig:ablation} present the exact results.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Ablation Arm on \texttt{ALLaM-7B} ($n=1{,}097$)} & \textbf{\% AR} & \textbf{Mizan (160)} & \textbf{Abjad} & \textbf{Saudi Lab.} & \textbf{Z3} & \textbf{IFEval} & \textbf{GSM8K} & \textbf{EXAMS} & \textbf{Tok/Sol} \\
+\midrule
+Arm 1: Base \texttt{ALLaM-7B} & Direct & 23.12 & 0.0 & 5.0 & 5.0 & 60.0 & 55.5 & 54.56 & 428.9 \\
+Arm 2a: EN-Pivot \texttt{<think>} SFT & 0.2 & \textbf{55.62} & 10.0 & 55.0 & \textbf{45.0} & 90.0 & 58.5 & 54.75 & 299.0 \\
+Arm 2b: EN-Pivot \texttt{<think>} SFT+GRPO & 1.0 & 48.75 & --- & --- & --- & --- & \textbf{65.0} & \textbf{55.68} & --- \\
+Arm 3a: Native-AR \texttt{<think>} SFT & \textbf{100.0} & 49.38 & 45.0 & 45.0 & 10.0 & \textbf{95.0} & 56.5 & 54.19 & 322.1 \\
+\textbf{Arm 3: \texttt{ALLaM-7B-Think-AR} (GRPO)} & \textbf{100.0} & \textbf{55.62} & \textbf{50.0} & \textbf{75.0} & 30.0 & \textbf{95.0} & 56.0 & 54.75 & \textbf{262.9} \\
+\bottomrule
+\end{tabular}
+\caption{Controlled 1-to-1 \texttt{<think>} language ablation on \texttt{ALLaM-7B} (\texttt{bf16} greedy, $n=1{,}097$). Macro averages: Base 53.92\%, Arm~3a 59.64\%, Arm~3 (\texttt{ALLaM-7B-Think-AR}) 61.22\%, Arm~2a 62.59\%, Arm~2b 63.73\% (ArMATH: 82.5\%, 78.5\%, 78.5\%, 81.5\%, 85.5\% respectively). Arm~2b completed all 1,097 items prior to run termination, logging full suite totals.}
+\label{tab:ablation}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_ablation_bifurcation.pdf}
+\caption{(a) Controlled 1-to-1 \texttt{<think>} language bifurcation: Native-Arabic \texttt{<think>} dominates script-grounded and sovereign Arabic tasks (Eastern Abjad $+40$~pp vs.\ EN-Pivot, $p=0.0215$; Saudi Labor/\emph{Mirath}/Zakat 75\%, $+30$~pp GRPO gain, $p=0.0312$), while English-pivot \texttt{<think>} leads formal Z3/Combinatorics at SFT ($p=0.0005$), which Arabic GRPO partially recovers. (b) Zero-leakage 4-suite Macro Avg and token efficiency across \texttt{ALLaM-7B} post-training arms.}
+\label{fig:ablation}
+\end{figure*}
+
+\paragraph{Key Causal Findings (Exact Two-Sided McNemar Tests).}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Orthography-vs-Symbolic Bifurcation:} On \texttt{arabic\_orthography\_abjad} ($n=20$), switching only the internal \texttt{<think>} language from English to Arabic lifts SFT accuracy from 10\% to 45\% ($+8/-1$, $p=0.0391$) and GRPO to \textbf{50\%} ($+9/-1$ vs.\ EN-Pivot SFT, $p=0.0215$; $+10/-0$ vs.\ Base, $p=0.00195$). Conversely, on formal \texttt{Z3 + Combinatorics} ($n=40$), English-pivot SFT outperforms Arabic SFT by $+30.0$~pp ($+0/-12$, $p=0.00049$), explaining mechanistically why unregularized RL drifts toward English CoT on STEM prompts. Online GRPO in Arabic (\texttt{ALLaM-7B-Think-AR}) recovers $+7$ net items on Z3+Combinatorics ($15\% \to 32.5\%$, closing the gap to non-significance, $p=0.180$).
+  \item \textbf{Online GRPO Amplification on Sovereign Statutory Law:} Native-Arabic online GRPO adds $+6.24$~pp on \texttt{MizanBench-Test} over AR-SFT ($49.38\% \to 55.62\%$, beating EN-GRPO's $48.75\%$ by $+6.87$~pp) and lifts \texttt{saudi\_labor\_mirath\_zakat} from 45\% to \textbf{75\%} ($+6/-0$, $p=0.0312$ vs.\ AR-SFT; $+15/-1$, $p=0.00052$ vs.\ Base), reaching \textbf{68.3\%} ($41/60$, $+46.67$~pp vs.\ Base, $p=2.46\times 10^{-7}$) on combined Abjad+Statutory tasks. Meanwhile, EN-GRPO specializes toward English-aligned math (\texttt{GSM8K} 65.0\%, \texttt{ArMATH} 85.5\%, \texttt{EXAMS} 55.68\%, Macro 63.73\%) at the cost of $-6.87$~pp on procedural Arabic tasks.
+  \item \textbf{Token Efficiency \& Zero OOD Forgetting:} \texttt{ALLaM-7B-Think-AR} reduces tokens per solved item by \textbf{38.7\%} relative to Base ($428.9 \to 262.9$, and $-12.1\%$ vs.\ EN-SFT's $299.0$), attains \textbf{99.8\%} closed \texttt{<think>} compliance with \textbf{0.2\%} truncation, and preserves \texttt{OALL/Arabic\_EXAMS} ($54.75\%$ vs.\ $54.56\%$ Base, $p=1.0000$; aggregate $n=1{,}097$ gain $+4.19$~pp, $+117/-71$, $p=0.0010$).
+\end{enumerate}
+
+% =========================================================================
+\section{Companion Grounding Study: RTL Visual Agents \& Gateway Audit}
+\label{sec:cua}
+
+Symbolic reasoning errors directly impact autonomous enterprise workflows. In our companion \texttt{arab-cua} benchmark---evaluating live \texttt{humain-m3-preview} across 15 tasks over five SQLite-backed Saudi \texttt{dir="rtl"} web portals at $1280\times 800$ Chromium resolution with zero raw HTML access---naive raw-pixel visual grounding achieved \textbf{0\%} task completion due to RTL coordinate inversion and unlabeled Arabic controls. Introducing deterministic Set-of-Mark (SoM) Arabic RTL element grounding lifted completion from \textbf{0\% to 80\%} overall (\textbf{100\%} across all 12 unblocked visual tasks). Simultaneously, API gateway auditing logged 14 exact output-guardrail false positives on \texttt{humain-m3-preview} blocking benign Saudi Labor, \emph{Mirath}, and Zakat calculations, whereas \texttt{humain-m3-research-preview} exhibited \textbf{0/1,157} blocks across the entire MizanBench~v1.1 suite.
+
+% =========================================================================
+\section{Limitations, Governance \& Ethical Scope}
+\label{sec:limitations}
+
+First, our statutory modules encode deterministic textbook mathematical provisions of Saudi, UAE, and Qatar legislation for technical benchmarking; they do not constitute legal or tax advice, and real-world filings involve case-specific exceptions. Second, our controlled Track~1 ablation was conducted at 7B scale on \texttt{ALLaM-7B} using Saudi/math training data without UAE/Qatar training episodes; testing native-Arabic GRPO at 30B+ scale and with Pan-GCC statutory training mixtures remains important future work, as does task-arithmetic merging of \texttt{Think-AR} and \texttt{Think-EN} checkpoints to capture both orthographic and formal-symbolic gains simultaneously. Third, while Charter Rule~1 prevents unfair cross-lingual evaluation by excluding non-Arabic models, open leaderboard governance welcomes lab nominations and pre-publication trace audits so template or stop-token discrepancies are resolved transparently.
+
+\begin{thebibliography}{9}
+\bibitem{oall2024}
+Elfilali, A., Hacid, H., Fourrier, C., et al. (2024).
+\emph{Open Arabic LLM Leaderboard (OALL)}.
+Technology Innovation Institute (TII), Hugging Face, and 2A2I.
+\url{https://huggingface.co/spaces/OALL/Open-Arabic-LLM-Leaderboard}.
+
+\bibitem{guo2025deepseekr1}
+DeepSeek-AI (2025).
+\emph{DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning}.
+arXiv:2501.12948.
+
+\bibitem{allam2024}
+Bari, M. S., Alnumay, Y., Alzahrani, N. A., et al. (2024).
+\emph{ALLaM: Large Language Models for Arabic and English}.
+SDAIA / HUMAIN. arXiv:2407.15390.
+
+\bibitem{qwen3tech2025}
+Qwen Team (2025).
+\emph{Qwen3 Technical Report}.
+Alibaba Group. arXiv:2505.09388.
+
+\bibitem{falconh12025}
+Technology Innovation Institute (2025).
+\emph{Falcon-H1: A Family of Hybrid-Head Language Models Redefining Efficiency and Performance}.
+TII Abu Dhabi. \url{https://huggingface.co/tiiuae/Falcon-H1-7B-Instruct}.
+
+\bibitem{fanar2025}
+QCRI Fanar Team (2025).
+\emph{Fanar: An Arabic-Centric Multimodal Generative AI Platform}.
+Qatar Computing Research Institute (HBKU). arXiv:2501.13944.
+\end{thebibliography}
+
+\end{document}
