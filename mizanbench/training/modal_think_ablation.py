@@ -31,7 +31,8 @@ VOL_PATH = "/vol"
 RUNS_ROOT = f"{VOL_PATH}/think_ablation/runs"
 EVALS_ROOT = f"{VOL_PATH}/think_ablation/evals"
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+_HERE = Path(__file__).resolve()
+REPO_ROOT = _HERE.parents[2] if len(_HERE.parents) > 2 else _HERE.parent
 THINK_DATA_DIR = Path(os.environ.get("MIZANBENCH_THINK_DATA_DIR", str(REPO_ROOT / "data_think_ablation")))
 EVAL_DATA_DIR = Path(os.environ.get("MIZANBENCH_EVAL_DATA_DIR", str(REPO_ROOT / "data_eval_suite")))
 LOCAL_RESULTS_DIR = Path(os.environ.get("MIZANBENCH_THINK_RESULTS_DIR", str(REPO_ROOT / "results_think_ablation")))
@@ -51,9 +52,10 @@ def _build_image() -> modal.Image:
             "protobuf",
             "huggingface_hub>=0.26.0",
         )
-        .env({"HF_HOME": f"{VOL_PATH}/hf_cache", "TOKENIZERS_PARALLELISM": "false"})
-        .add_local_dir(str(REPO_ROOT / "mizanbench"), remote_path="/app/mizanbench")
+        .env({"HF_HOME": f"{VOL_PATH}/hf_cache", "PYTHONPATH": "/app", "TOKENIZERS_PARALLELISM": "false"})
     )
+    if (REPO_ROOT / "mizanbench").exists():
+        img = img.add_local_dir(str(REPO_ROOT / "mizanbench"), remote_path="/app/mizanbench")
     if THINK_DATA_DIR.exists():
         img = img.add_local_dir(str(THINK_DATA_DIR), remote_path="/app/data_think_ablation")
     if EVAL_DATA_DIR.exists():

@@ -34,7 +34,8 @@ APP_NAME = "mizanbench-v1-1-eval"
 VOL_PATH = "/vol"
 EVALS_ROOT = f"{VOL_PATH}/v1_1_evals"
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+_HERE = Path(__file__).resolve()
+REPO_ROOT = _HERE.parents[2] if len(_HERE.parents) > 2 else _HERE.parent
 EVAL_DATA_DIR = Path(os.environ.get("MIZANBENCH_EVAL_DATA_DIR", str(REPO_ROOT / "data_eval_suite")))
 LOCAL_RESULTS_DIR = Path(os.environ.get("MIZANBENCH_V1_1_RESULTS_DIR", str(REPO_ROOT / "results_v1_1_eval")))
 
@@ -71,8 +72,9 @@ def _build_image() -> modal.Image:
             "huggingface_hub>=0.30.0",
         )
         .env({"HF_HOME": "/tmp/hf_cache", "PYTHONPATH": "/app", "TOKENIZERS_PARALLELISM": "false"})
-        .add_local_dir(str(REPO_ROOT / "mizanbench"), remote_path="/app/mizanbench")
     )
+    if (REPO_ROOT / "mizanbench").exists():
+        img = img.add_local_dir(str(REPO_ROOT / "mizanbench"), remote_path="/app/mizanbench")
     if EVAL_DATA_DIR.exists():
         img = img.add_local_dir(str(EVAL_DATA_DIR), remote_path="/app/data_eval_suite")
     return img
