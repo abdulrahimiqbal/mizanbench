@@ -8,6 +8,7 @@ Even when prompted in Arabic on Saudi, UAE, and Qatar statutory law, modern reas
 
 Today we are releasing **MizanBench v1.1** (1,157 strictly zero-leakage Pan-GCC items, 100% deterministic verifiers, zero LLM-as-a-judge) + **ALLaM-7B-Think-AR** (100.0% Arabic `<think>` Online GRPO).
 
+Paper (DOI / PDF): https://doi.org/10.5281/zenodo.25425557
 Leaderboard: https://huggingface.co/spaces/MizanBench/Leaderboard
 Code & Verifiers: https://github.com/abdulrahimiqbal/mizanbench
 
@@ -43,6 +44,7 @@ Our controlled ablation on `ALLaM-7B` (`bf16`, exact two-sided McNemar tests) un
 
 ## Post 4 — Open Release, Preprint & Lab Nomination
 Everything is open-source (Apache-2.0) and reproducible:
+- Preprint PDF (Open-Access DOI): https://doi.org/10.5281/zenodo.25425557
 - Live Pan-GCC `v1.1` Leaderboard & Thought-Language Trace Explorer: https://huggingface.co/spaces/MizanBench/Leaderboard
 - `MizanBench/ArabRLVR-Test v1.1` (220 held-out items): https://huggingface.co/datasets/MizanBench/ArabRLVR-Test
 - `MizanBench/ALLaM-7B-Think-AR` (`PreTrainedTokenizerFast`): https://huggingface.co/MizanBench/ALLaM-7B-Think-AR

@@ -11,6 +11,18 @@ url: "https://huggingface.co/spaces/MizanBench/Leaderboard"
 license: Apache-2.0
 version: "1.1.0"
 date-released: "2026-12-19"
+doi: "10.5281/zenodo.25425557"
+preferred-citation:
+  type: article
+  title: "Thinking in Arabic: Measuring Cross-Lingual CoT Leakage and Eliminating Sovereign GCC Reasoning Failures with MizanBench"
+  authors:
+    - family-names: Iqbal
+      given-names: Rahim
+      affiliation: "MizanBench"
+  year: 2026
+  month: 12
+  doi: "10.5281/zenodo.25425557"
+  url: "https://doi.org/10.5281/zenodo.25425557"
 keywords:
   - arabic-nlp
   - llm-evaluation
