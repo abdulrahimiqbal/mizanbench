@@ -1011,6 +1011,44 @@ def main(
         res_3b = eval_think_suite.remote(tag="arm3_think_ar_grpo", model_path=grpo_ar["final_merged_path"])
         _save_local_eval(local_out, "arm3_think_ar_grpo", res_3b)
 
+    if mode == "arm2_en_from_sft":
+        sft_merged = f"{RUNS_ROOT}/arm2_think_en_sft_merged"
+        print(f"\n=== [ARM 2 RESUME] EVAL SFT + ONLINE GRPO FROM {sft_merged} ===", flush=True)
+        res_2a = eval_think_suite.remote(tag="arm2_think_en_sft", model_path=sft_merged)
+        _save_local_eval(local_out, "arm2_think_en_sft", res_2a)
+
+        grpo_en = train_think_grpo.remote(
+            run_name="arm2_think_en_grpo",
+            base_merged_path=sft_merged,
+            target_think_lang="en",
+            num_steps=grpo_steps,
+            lr=grpo_lr,
+            beta_kl=beta_kl,
+        )
+        (local_out / "arm2_think_en_grpo_meta.json").write_text(json.dumps(grpo_en, indent=2), encoding="utf-8")
+
+        res_2b = eval_think_suite.remote(tag="arm2_think_en_grpo", model_path=grpo_en["final_merged_path"])
+        _save_local_eval(local_out, "arm2_think_en_grpo", res_2b)
+
+    if mode == "arm3_ar_from_sft":
+        sft_merged = f"{RUNS_ROOT}/arm3_think_ar_sft_merged"
+        print(f"\n=== [ARM 3 RESUME] EVAL SFT + ONLINE GRPO FROM {sft_merged} ===", flush=True)
+        res_3a = eval_think_suite.remote(tag="arm3_think_ar_sft", model_path=sft_merged)
+        _save_local_eval(local_out, "arm3_think_ar_sft", res_3a)
+
+        grpo_ar = train_think_grpo.remote(
+            run_name="arm3_think_ar_grpo",
+            base_merged_path=sft_merged,
+            target_think_lang="ar",
+            num_steps=grpo_steps,
+            lr=grpo_lr,
+            beta_kl=beta_kl,
+        )
+        (local_out / "arm3_think_ar_grpo_meta.json").write_text(json.dumps(grpo_ar, indent=2), encoding="utf-8")
+
+        res_3b = eval_think_suite.remote(tag="arm3_think_ar_grpo", model_path=grpo_ar["final_merged_path"])
+        _save_local_eval(local_out, "arm3_think_ar_grpo", res_3b)
+
     if mode in ("all", "analyze"):
         from mizanbench.training.ablation_analysis import build_full_ablation_report
 

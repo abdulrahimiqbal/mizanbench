@@ -24,6 +24,7 @@ def clean_fast_tokenizer_config(config_path: str | Path) -> dict[str, Any]:
     path = Path(config_path)
     cfg = json.loads(path.read_text(encoding="utf-8"))
     cfg["tokenizer_class"] = "PreTrainedTokenizerFast"
+    cfg["model_input_names"] = ["input_ids", "attention_mask"]
     cfg.pop("sp_model_kwargs", None)
     path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return cfg
