@@ -96,7 +96,7 @@ def verify_exact_rational(raw_response: str, expected_str: str) -> VerifyResult:
     try:
         cand_val = Fraction(cand_tok)
         exp_val = Fraction(expected_str)
-    except Exception as exc:
+    except (ValueError, ZeroDivisionError) as exc:
         return VerifyResult(
             passed=False,
             extracted=cand_tok,
@@ -125,7 +125,7 @@ def verify_exact_rational(raw_response: str, expected_str: str) -> VerifyResult:
 
 def extract_lean_code(raw_response: str) -> str:
     """Extract Lean 4 code block from a model response."""
-    blocks = re.findall(r"```(?:lean4?|)\s*\n(.*?)```", raw_response, flags=re.S | re.I)
+    blocks = re.findall(r"```(?:lean4?|)\s*\n(.*?)```", raw_response, flags=re.DOTALL | re.IGNORECASE)
     if blocks:
         return blocks[-1].strip()
     return raw_response.strip()
@@ -204,6 +204,7 @@ def verify_lean4_proof(
     try:
         proc = subprocess.run(
             [lean_bin, str(tmp_path)],
+            check=False,
             capture_output=True,
             text=True,
             timeout=timeout_s,
