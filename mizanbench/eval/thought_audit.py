@@ -409,7 +409,7 @@ def parse_openai_response(raw_resp: dict[str, Any], *, latency_ms: int = 0) -> d
         or bool(refusal)
         or (not content and not reasoning and completion_tokens == 0 and finish_reason in ("stop", ""))
     )
-    truncated = (finish_reason == "length" and not visible_text) or (
+    truncated = (finish_reason == "length") or (
         "<think>" in content.lower() and not has_closed_think
     )
     cot_lang = analyze_cot_language(cot_text) if cot_text else {}
@@ -463,7 +463,9 @@ def parse_gemini_response(raw_resp: dict[str, Any], *, latency_ms: int = 0) -> d
 
     blocked_reason = str((raw_resp.get("promptFeedback") or {}).get("blockReason") or "")
     guardrail_blocked = bool(blocked_reason) or finish_reason in ("SAFETY", "RECITATION", "PROHIBITED_CONTENT")
-    truncated = finish_reason == "MAX_TOKENS" and not visible_text
+    truncated = (finish_reason == "MAX_TOKENS") or (
+        "<think>" in raw_content.lower() and not has_closed_think
+    )
     cot_lang = analyze_cot_language(cot_text) if cot_text else {}
 
     return {

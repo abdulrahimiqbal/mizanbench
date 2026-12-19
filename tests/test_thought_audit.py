@@ -128,6 +128,14 @@ def test_parse_humain_wrapped_and_standard_openai_responses():
     assert parsed_ar["cot_ar_ratio"] == 1.0
     assert parsed_ar["content"] == "FINAL_ANSWER: 45000"
 
+    # Partial visible answer that still hit finish_reason="length" must be marked truncated
+    trunc_resp = {
+        "id": "chatcmpl-trunc",
+        "choices": [{"finish_reason": "length", "message": {"content": "الخطوة ١: نحسب..."}}],
+        "usage": {"prompt_tokens": 80, "completion_tokens": 3072},
+    }
+    assert parse_openai_response(trunc_resp)["truncated"]
+
     # Guardrail block detection
     blocked = {
         "id": "chatcmpl-guardrail-xyz",
