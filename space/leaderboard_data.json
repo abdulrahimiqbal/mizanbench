@@ -1010,6 +1010,410 @@
       },
       "mcnemar_vs_base_allam": "baseline",
       "flips_vs_base_allam": "baseline"
+    },
+    {
+      "tag": "gemini_3_flash",
+      "display_name": "Gemini 3 Flash",
+      "org": "Google DeepMind (Global)",
+      "region": "Global",
+      "params": "Frontier API",
+      "family": "Frontier API",
+      "hf_url": "https://deepmind.google/models/gemini/",
+      "license": "Proprietary API",
+      "arabic_exams_method": "MizanBench v1.1 Pan-GCC (220)",
+      "is_ours": false,
+      "show_default": true,
+      "cot_ar_pct": 0.54,
+      "v1_1_cot_ar_pct": 0.0,
+      "truncation_pct": 0.0,
+      "avg_completion_tokens": 1351.1,
+      "macro_avg": null,
+      "macro_v1_0": null,
+      "arab_rlvr_pct": 100.0,
+      "arab_rlvr_passed": 220,
+      "arab_rlvr_total": 220,
+      "v1_0_rlvr_pct": 100.0,
+      "v1_0_rlvr_passed": 160,
+      "gcc_new_pct": 100.0,
+      "gcc_new_passed": 60,
+      "gcc_new_total": 60,
+      "saudi_stat_pct": 100.0,
+      "uae_stat_pct": 100.0,
+      "qatar_stat_pct": 100.0,
+      "gsm8k_pct": null,
+      "gsm8k_passed": null,
+      "gsm8k_total": null,
+      "armath_pct": null,
+      "armath_passed": null,
+      "armath_total": null,
+      "exams_pct": null,
+      "exams_passed": null,
+      "exams_total": null,
+      "total_passed": 220,
+      "total_items": 220,
+      "total_pct": 100.0,
+      "by_domain": {
+        "qudrat_multi_step": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "number_theory_mod": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "combinatorics_prob": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "saudi_zatca_finance": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "saudi_labor_mirath_zakat": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "z3_optimization": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "arabic_orthography_abjad": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "arabic_ifeval_constraints": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "uae_corporate_tax_vat": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "uae_labor_eosb": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "qatar_labor_finance": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        }
+      },
+      "mcnemar_vs_base_allam": "Pan-GCC (220)",
+      "flips_vs_base_allam": "—"
+    },
+    {
+      "tag": "gpt_5_mini",
+      "display_name": "GPT-5 Mini",
+      "org": "OpenAI (Global)",
+      "region": "Global",
+      "params": "Frontier API",
+      "family": "Frontier API",
+      "hf_url": "https://openai.com",
+      "license": "Proprietary API",
+      "arabic_exams_method": "MizanBench v1.1 Pan-GCC (220)",
+      "is_ours": false,
+      "show_default": true,
+      "cot_ar_pct": 0.61,
+      "v1_1_cot_ar_pct": 0.04,
+      "truncation_pct": 0.0,
+      "avg_completion_tokens": 629.1,
+      "macro_avg": null,
+      "macro_v1_0": null,
+      "arab_rlvr_pct": 99.09,
+      "arab_rlvr_passed": 218,
+      "arab_rlvr_total": 220,
+      "v1_0_rlvr_pct": 98.75,
+      "v1_0_rlvr_passed": 158,
+      "gcc_new_pct": 100.0,
+      "gcc_new_passed": 60,
+      "gcc_new_total": 60,
+      "saudi_stat_pct": 100.0,
+      "uae_stat_pct": 100.0,
+      "qatar_stat_pct": 100.0,
+      "gsm8k_pct": null,
+      "gsm8k_passed": null,
+      "gsm8k_total": null,
+      "armath_pct": null,
+      "armath_passed": null,
+      "armath_total": null,
+      "exams_pct": null,
+      "exams_passed": null,
+      "exams_total": null,
+      "total_passed": 218,
+      "total_items": 220,
+      "total_pct": 99.09,
+      "by_domain": {
+        "qudrat_multi_step": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "number_theory_mod": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "combinatorics_prob": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "saudi_zatca_finance": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "saudi_labor_mirath_zakat": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "z3_optimization": {
+          "passed": 18,
+          "total": 20,
+          "pct": 90.0
+        },
+        "arabic_orthography_abjad": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "arabic_ifeval_constraints": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "uae_corporate_tax_vat": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "uae_labor_eosb": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "qatar_labor_finance": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        }
+      },
+      "mcnemar_vs_base_allam": "Pan-GCC (220)",
+      "flips_vs_base_allam": "—"
+    },
+    {
+      "tag": "claude_sonnet_5_5",
+      "display_name": "Claude Sonnet 5.5",
+      "org": "Anthropic (Global)",
+      "region": "Global",
+      "params": "Frontier API",
+      "family": "Frontier API",
+      "hf_url": "https://www.anthropic.com/claude",
+      "license": "Proprietary API",
+      "arabic_exams_method": "MizanBench v1.1 Pan-GCC (220)",
+      "is_ours": false,
+      "show_default": true,
+      "cot_ar_pct": 2.01,
+      "v1_1_cot_ar_pct": 0.0,
+      "truncation_pct": 0.0,
+      "avg_completion_tokens": 587.1,
+      "macro_avg": null,
+      "macro_v1_0": null,
+      "arab_rlvr_pct": 96.36,
+      "arab_rlvr_passed": 212,
+      "arab_rlvr_total": 220,
+      "v1_0_rlvr_pct": 95.0,
+      "v1_0_rlvr_passed": 152,
+      "gcc_new_pct": 100.0,
+      "gcc_new_passed": 60,
+      "gcc_new_total": 60,
+      "saudi_stat_pct": 100.0,
+      "uae_stat_pct": 100.0,
+      "qatar_stat_pct": 100.0,
+      "gsm8k_pct": null,
+      "gsm8k_passed": null,
+      "gsm8k_total": null,
+      "armath_pct": null,
+      "armath_passed": null,
+      "armath_total": null,
+      "exams_pct": null,
+      "exams_passed": null,
+      "exams_total": null,
+      "total_passed": 212,
+      "total_items": 220,
+      "total_pct": 96.36,
+      "by_domain": {
+        "qudrat_multi_step": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "number_theory_mod": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "combinatorics_prob": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "saudi_zatca_finance": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "saudi_labor_mirath_zakat": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "z3_optimization": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "arabic_orthography_abjad": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "arabic_ifeval_constraints": {
+          "passed": 12,
+          "total": 20,
+          "pct": 60.0
+        },
+        "uae_corporate_tax_vat": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "uae_labor_eosb": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "qatar_labor_finance": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        }
+      },
+      "mcnemar_vs_base_allam": "Pan-GCC (220)",
+      "flips_vs_base_allam": "—"
+    },
+    {
+      "tag": "deepseek_r1_0528",
+      "display_name": "DeepSeek-R1-0528",
+      "org": "DeepSeek (Global)",
+      "region": "Global",
+      "params": "671B MoE",
+      "family": "Frontier API",
+      "hf_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528",
+      "license": "MIT",
+      "arabic_exams_method": "MizanBench v1.1 Pan-GCC (220)",
+      "is_ours": false,
+      "show_default": true,
+      "cot_ar_pct": 96.05,
+      "v1_1_cot_ar_pct": 99.33,
+      "truncation_pct": 52.73,
+      "avg_completion_tokens": 2453.6,
+      "macro_avg": null,
+      "macro_v1_0": null,
+      "arab_rlvr_pct": 44.55,
+      "arab_rlvr_passed": 98,
+      "arab_rlvr_total": 220,
+      "v1_0_rlvr_pct": 51.88,
+      "v1_0_rlvr_passed": 83,
+      "gcc_new_pct": 25.0,
+      "gcc_new_passed": 15,
+      "gcc_new_total": 60,
+      "saudi_stat_pct": 62.5,
+      "uae_stat_pct": 35.0,
+      "qatar_stat_pct": 5.0,
+      "gsm8k_pct": null,
+      "gsm8k_passed": null,
+      "gsm8k_total": null,
+      "armath_pct": null,
+      "armath_passed": null,
+      "armath_total": null,
+      "exams_pct": null,
+      "exams_passed": null,
+      "exams_total": null,
+      "total_passed": 98,
+      "total_items": 220,
+      "total_pct": 44.55,
+      "by_domain": {
+        "qudrat_multi_step": {
+          "passed": 18,
+          "total": 20,
+          "pct": 90.0
+        },
+        "number_theory_mod": {
+          "passed": 5,
+          "total": 20,
+          "pct": 25.0
+        },
+        "combinatorics_prob": {
+          "passed": 1,
+          "total": 20,
+          "pct": 5.0
+        },
+        "saudi_zatca_finance": {
+          "passed": 12,
+          "total": 20,
+          "pct": 60.0
+        },
+        "saudi_labor_mirath_zakat": {
+          "passed": 13,
+          "total": 20,
+          "pct": 65.0
+        },
+        "z3_optimization": {
+          "passed": 1,
+          "total": 20,
+          "pct": 5.0
+        },
+        "arabic_orthography_abjad": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "arabic_ifeval_constraints": {
+          "passed": 13,
+          "total": 20,
+          "pct": 65.0
+        },
+        "uae_corporate_tax_vat": {
+          "passed": 12,
+          "total": 20,
+          "pct": 60.0
+        },
+        "uae_labor_eosb": {
+          "passed": 2,
+          "total": 20,
+          "pct": 10.0
+        },
+        "qatar_labor_finance": {
+          "passed": 1,
+          "total": 20,
+          "pct": 5.0
+        }
+      },
+      "mcnemar_vs_base_allam": "Pan-GCC (220)",
+      "flips_vs_base_allam": "—"
     }
   ],
   "thought_audit": {
@@ -1061,6 +1465,50 @@
         "truncation_pct": 0.2,
         "avg_tokens": 168.1,
         "note": "100.0% Arabic <think> purity, 262.9 tokens/solved (-38.7% vs Base), 0.2% truncation, #1 Open 7B-9B on Saudi Labor/Mirath/Zakat (75%, p=0.0005), 95% Ar-IFEval."
+      },
+      {
+        "model": "Gemini 3 Flash",
+        "cot_type": "API reasoning summary (effort=low)",
+        "cot_ar_pct_v1_0": 0.54,
+        "cot_ar_pct_gcc": 0.0,
+        "abjad_pct": 100.0,
+        "saudi_stat_pct": 100.0,
+        "uae_qatar_pct": 100.0,
+        "truncation_pct": 0.0,
+        "avg_tokens": 1351.1
+      },
+      {
+        "model": "GPT-5 Mini",
+        "cot_type": "API reasoning summary (effort=low)",
+        "cot_ar_pct_v1_0": 0.61,
+        "cot_ar_pct_gcc": 0.04,
+        "abjad_pct": 100.0,
+        "saudi_stat_pct": 100.0,
+        "uae_qatar_pct": 100.0,
+        "truncation_pct": 0.0,
+        "avg_tokens": 629.1
+      },
+      {
+        "model": "Claude Sonnet 5.5",
+        "cot_type": "API reasoning trace",
+        "cot_ar_pct_v1_0": 2.01,
+        "cot_ar_pct_gcc": 0.0,
+        "abjad_pct": 100.0,
+        "saudi_stat_pct": 100.0,
+        "uae_qatar_pct": 100.0,
+        "truncation_pct": 0.0,
+        "avg_tokens": 587.1
+      },
+      {
+        "model": "DeepSeek-R1-0528",
+        "cot_type": "API reasoning_content (3,072-tok cap)",
+        "cot_ar_pct_v1_0": 96.05,
+        "cot_ar_pct_gcc": 99.33,
+        "abjad_pct": 100.0,
+        "saudi_stat_pct": 62.5,
+        "uae_qatar_pct": 25.0,
+        "truncation_pct": 52.73,
+        "avg_tokens": 2453.6
       }
     ],
     "spotlights": [

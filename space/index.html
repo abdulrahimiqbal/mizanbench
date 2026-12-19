@@ -144,13 +144,14 @@
       Zero LLM-as-a-Judge noise — 100% exact symbolic rational arithmetic, Z3 SMT, Lean 4.36.0, and deterministic Arabic constraint verifiers.
     </p>
     <div class="hero-links">
-      <a href="https://github.com/abdulrahimiqbal/mizanbench/issues/new?template=nominate-model.yml" target="_blank" rel="noopener" style="background:rgba(16,185,129,0.28);border-color:#34d399;">+ Nominate / Verify a Model</a>
+      <a href="https://doi.org/10.5281/zenodo.25425557" target="_blank" rel="noopener" style="background:rgba(16,185,129,0.28);border-color:#34d399;">📄 Preprint (Zenodo DOI)</a>
+      <a href="https://github.com/abdulrahimiqbal/mizanbench/issues/new?template=nominate-model.yml" target="_blank" rel="noopener">+ Nominate / Verify a Model</a>
       <a href="https://github.com/abdulrahimiqbal/mizanbench" target="_blank" rel="noopener">GitHub · mizanbench</a>
       <a href="https://huggingface.co/datasets/MizanBench/ArabRLVR-Test" target="_blank" rel="noopener">Dataset · ArabRLVR-Test v1.1 (220)</a>
       <a href="https://huggingface.co/MizanBench/ALLaM-7B-Think-AR" target="_blank" rel="noopener">🧠 Model · ALLaM-7B-Think-AR</a>
       <a href="https://huggingface.co/Rahimiqbal/ALLaM-7B-ArabRLVR-v2" target="_blank" rel="noopener">Model · ALLaM-7B-ArabRLVR-v2</a>
-      <a href="https://github.com/huggingface/lighteval/pull/1603" target="_blank" rel="noopener">LightEval PR #1603</a>
-      <a href="https://github.com/abdulrahimiqbal/arab-cua" target="_blank" rel="noopener">RTL Visual Agent · arab-cua</a>
+      <a href="https://github.com/huggingface/lighteval/pull/1603" target="_blank" rel="noopener">HF LightEval PR #1603</a>
+      <a href="https://github.com/EleutherAI/lm-evaluation-harness/pull/4916" target="_blank" rel="noopener">EleutherAI Harness PR #4916</a>
     </div>
   </div>
 
@@ -161,19 +162,19 @@
       <div class="k-sub">TII Falcon-H1-7B-Instruct · 80% UAE CT/VAT (ties 428B M3) · 58.64% v1.1</div>
     </div>
     <div class="kpi">
-      <div class="k-label">Frontier &amp; Open English CoT Leakage</div>
-      <div class="k-val">1.8% – 2.0% AR CoT</div>
-      <div class="k-sub">HUMAIN M3 (1.8% on UAE/Qatar) &amp; Qwen3-8B (1.99%, 50.5% truncation) think ~98% in English</div>
+      <div class="k-label">Global &amp; Sovereign English CoT Leakage</div>
+      <div class="k-val">0.5% – 2.0% AR CoT</div>
+      <div class="k-sub">Gemini 3 Flash (0.5%), GPT-5 Mini (0.6%), HUMAIN M3 (1.8%), Qwen3-8B (2.0%), Claude 5.5 (2.0%) think 98–99.5% in English</div>
     </div>
     <div class="kpi">
       <div class="k-label">Native-AR &lt;think&gt; GRPO (ALLaM-7B-Think-AR)</div>
-      <div class="k-val">100.0% AR CoT</div>
-      <div class="k-sub">75% Saudi Labor (#1 Open) · 50% Abjad (+40 pp vs EN-Pivot, p=0.0215) · 0.2% trunc</div>
+      <div class="k-val">100.0% AR CoT · 0.2% Trunc</div>
+      <div class="k-sub">Beats DeepSeek-R1 (52.7% trunc) &amp; Claude 5.5 on Ar-IFEval (95% vs 60%) · #1 Open 75% Saudi Labor</div>
     </div>
     <div class="kpi">
-      <div class="k-label">Frontier API Ceiling (n=1,157)</div>
-      <div class="k-val">87.17% Macro</div>
-      <div class="k-sub">HUMAIN M3 Research (428B) · 93.64% v1.1 · 91.67% UAE+Qatar · 0 blocks</div>
+      <div class="k-label">Pan-GCC v1.1 Audit (14 Verified Models)</div>
+      <div class="k-val">93.6% M3 vs 44.6% R1</div>
+      <div class="k-sub">HUMAIN M3 (428B) &amp; TII Falcon-H1-7B (58.6%) both beat DeepSeek-R1-0528 (671B) at 3,072-tok budget</div>
     </div>
   </div>
 
@@ -194,8 +195,8 @@
       <span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;">
         <label for="sort-select" style="color:#94a3b8;">Sort:</label>
         <select id="sort-select">
-          <option value="macro_avg">v1.1 Macro Avg (4 suites)</option>
-          <option value="arab_rlvr_pct">MizanBench v1.1 (220)</option>
+          <option value="arab_rlvr_pct">MizanBench v1.1 Pan-GCC (220)</option>
+          <option value="macro_avg">v1.1 Macro Avg (4 suites, 1,157)</option>
           <option value="gcc_new_pct">UAE + Qatar Statutory (60)</option>
           <option value="saudi_stat_pct">Saudi Statutory (40)</option>
           <option value="gsm8k_pct">Arabic-GSM8K (200)</option>
@@ -419,7 +420,7 @@ python -m mizanbench.gym --split v1.1 --jsonl | head -n 1</pre>
 let DATA = null;
 let TRACES = [];
 let activeFamilies = new Set();
-let currentSort = "macro_avg";
+let currentSort = "arab_rlvr_pct";
 let selectedTraceModels = new Set();
 
 function esc(str) {
@@ -451,12 +452,12 @@ function renderLeaderboard() {
   const models = [...getFilteredModels()].sort((a, b) => {
     const av = a[currentSort] ?? -1;
     const bv = b[currentSort] ?? -1;
-    return (bv - av) || (b.macro_avg - a.macro_avg);
+    return (bv - av) || ((b.arab_rlvr_pct ?? -1) - (a.arab_rlvr_pct ?? -1)) || ((b.macro_avg ?? -1) - (a.macro_avg ?? -1));
   });
   const tbody = document.getElementById("lb-body");
   tbody.innerHTML = models.map((m, idx) => {
-    const isFrontier = m.tag === "humain_m3_research_preview";
-    const exStar = isFrontier ? "*" : "";
+    const isFrontier = m.family === "Frontier API";
+    const exStar = (isFrontier && m.exams_pct != null) ? "*" : "";
     let badge = "";
     if (m.is_ours) badge = '<span class="pill pill-ours">Ours</span>';
     else if (isFrontier) badge = '<span class="pill pill-frontier">Frontier API</span>';
@@ -465,20 +466,26 @@ function renderLeaderboard() {
     const cotCell = (m.cot_ar_pct === null || m.cot_ar_pct === undefined)
       ? '<span style="color:#64748b;">Direct AR</span>'
       : `<strong style="color:${m.cot_ar_pct >= 80 ? '#34d399' : '#f87171'};">${m.cot_ar_pct.toFixed(1)}%</strong>`;
+    const macroCell = (m.macro_avg === null || m.macro_avg === undefined)
+      ? '<span style="color:#64748b;">—</span>'
+      : `<strong style="color:#34d399;">${m.macro_avg.toFixed(2)}%</strong>`;
+    const gsmCell = (m.gsm8k_pct === null || m.gsm8k_pct === undefined) ? '<span style="color:#64748b;">—</span>' : `${m.gsm8k_pct.toFixed(1)}%`;
+    const armCell = (m.armath_pct === null || m.armath_pct === undefined) ? '<span style="color:#64748b;">—</span>' : `${m.armath_pct.toFixed(1)}%`;
+    const exCell = (m.exams_pct === null || m.exams_pct === undefined) ? '<span style="color:#64748b;">—</span>' : `${m.exams_pct.toFixed(2)}%${exStar}`;
     return `
       <tr class="${m.is_ours ? "ours" : ""}">
         <td><strong>${idx + 1}</strong></td>
         <td class="left"><a class="model-link" href="${esc(m.hf_url)}" target="_blank" rel="noopener">${esc(m.display_name)}</a> ${badge}${rlvrNote}</td>
         <td class="left" style="color:#cbd5e1;">${esc(m.org)}</td>
         <td><span class="pill">${esc(m.params)}</span></td>
-        <td><strong style="color:#34d399;">${m.macro_avg.toFixed(2)}%</strong></td>
-        <td>${m.arab_rlvr_pct.toFixed(1)}% <span style="color:#64748b;">(${m.arab_rlvr_passed}/${m.arab_rlvr_total})</span></td>
+        <td>${macroCell}</td>
+        <td><strong>${m.arab_rlvr_pct.toFixed(1)}%</strong> <span style="color:#64748b;">(${m.arab_rlvr_passed}/${m.arab_rlvr_total})</span></td>
         <td>${fmtPct(m.saudi_stat_pct)}</td>
         <td>${fmtPct(m.uae_stat_pct)}</td>
         <td>${fmtPct(m.qatar_stat_pct)}</td>
-        <td>${m.gsm8k_pct.toFixed(1)}%</td>
-        <td>${m.armath_pct.toFixed(1)}%</td>
-        <td>${m.exams_pct.toFixed(2)}%${exStar}</td>
+        <td>${gsmCell}</td>
+        <td>${armCell}</td>
+        <td>${exCell}</td>
         <td>${cotCell}</td>
         <td><code>${esc(m.mcnemar_vs_base_allam)}</code></td>
       </tr>

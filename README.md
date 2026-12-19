@@ -14,7 +14,7 @@
 - **3-Way RLVR Model Soup (`+9.69 pp` v1.0 Macro, `p = 1.91e-7`):** https://huggingface.co/Rahimiqbal/ALLaM-7B-ArabRLVR-v2
 - **Governance & Documented-Arabic-Only Charter:** [`BENCHMARK_CHARTER.md`](BENCHMARK_CHARTER.md)
 - **Nominate / Audit a Model:** [Open a Model Nomination Issue](https://github.com/abdulrahimiqbal/mizanbench/issues/new?template=nominate-model.yml)
-- **Upstream Hugging Face `LightEval` PR:** https://github.com/huggingface/lighteval/pull/1603
+- **Upstream Eval Harness PRs:** [Hugging Face `LightEval` #1603](https://github.com/huggingface/lighteval/pull/1603) · [EleutherAI `lm-evaluation-harness` #4916](https://github.com/EleutherAI/lm-evaluation-harness/pull/4916) · [Prime Intellect `verifiers` Env](https://github.com/abdulrahimiqbal/community-environments/tree/feat/add-arab-rlvr-environment/environments/arab_rlvr)
 
 ---
 
@@ -27,21 +27,25 @@
 
 ---
 
-## `MizanBench v1.1` Headline Standings (`n = 1,157` Zero-Leakage Items, Greedy `bf16`)
+## `MizanBench v1.1` Pan-GCC Standings (`14` Charter-Rule-1 Verified Models)
 
-| Rank | Model | Params | `v1.1` Macro | Mizan (`220`) | Saudi (`40`) | UAE (`40`) | Qatar (`20`) | `GSM8K-Ar` (`200`) | `ArMATH` (`200`) | `EXAMS` (`537`) | Internal `% AR CoT` |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Frontier | `humain-m3-research-preview` (API) | 428B MoE | **`87.17%`** | `93.64%` | `100.0%` | `87.5%` | `100.0%` | `94.50%` | `96.50%` | `64.06%*` | `1.8%` (GCC) / `7.5%` (v1.0) |
-| **#1 Open** | `tiiuae/Falcon-H1-7B-Instruct` | 7B Hybrid | **`72.16%`** | `58.64%` | `70.0%` | **`67.5%`** | **`50.0%`** | **`86.00%`** | `93.00%` | `51.02%` | Direct AR |
-| #2 Open | `Qwen/Qwen3-8B` (Thinking) | 8B | **`69.53%`** | `47.73%` | `67.5%` | `35.0%` | `10.0%` | `84.00%` | **`95.00%`** | `51.40%` | `2.0%` (`50.5%` trunc) |
-| #3 Open | `QCRI/Fanar-1-9B-Instruct` | 9B | **`62.83%`** | `33.64%` | `45.0%` | `35.0%` | `20.0%` | `74.50%` | `89.00%` | `54.19%` | Direct AR |
-| #4 Open | `Qwen/Qwen2.5-7B-Instruct` | 7B | **`61.16%`** | `28.64%` | `40.0%` | `17.5%` | `20.0%` | `72.50%` | `92.50%` | `51.02%` | Direct AR |
-| #5 Open | **`ALLaM-7B-ArabRLVR-v2`** *(Ours)* | 7B | **`60.37%`** | `39.55%` | `75.0%` | `10.0%†` | `5.0%†` | `60.00%` | `87.00%` | **`54.93%`** | Direct AR |
-| #6 Open | **`ALLaM-7B-Think-AR`** *(Ours)* | 7B | **`57.65%`** | `41.36%` | **`77.5%`** | `2.5%†` | `5.0%†` | `56.00%` | `78.50%` | `54.75%` | **`100.0%`** (`0.2%` trunc) |
-| #7 Open | `silma-ai/SILMA-9B-Instruct-v1.0` | 9B | **`54.53%`** | `14.09%` | `32.5%` | `7.5%` | `0.0%` | `64.00%` | `90.50%` | `49.53%` | Direct AR |
-| Base | `humain-ai/ALLaM-7B-Instruct` | 7B | **`52.46%`** | `17.27%` | `27.5%` | `7.5%` | `0.0%` | `55.50%` | `82.50%` | `54.56%` | Direct AR |
+| Rank (Pan-GCC) | Model | Params | Mizan `v1.1` (`220`) | Saudi (`40`) | UAE (`40`) | Qatar (`20`) | Ar-IFEval (`20`) | `v1.1` 4-Suite Macro | Internal `% AR CoT` | Truncation |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | `Google Gemini 3 Flash` (API) | Frontier | **`100.0%`** | `100.0%` | `100.0%` | `100.0%` | `100.0%` | — | **`0.5%`** | `0.0%` |
+| 2 | `OpenAI GPT-5 Mini` (API) | Frontier | **`99.1%`** | `100.0%` | `100.0%` | `100.0%` | `100.0%` | — | **`0.6%`** | `0.0%` |
+| 3 | `Anthropic Claude Sonnet 5.5` (API) | Frontier | **`96.4%`** | `100.0%` | `100.0%` | `100.0%` | **`60.0%`** | — | **`2.0%`** | `0.0%` |
+| 4 | `HUMAIN M3 Research` (API) | 428B MoE | **`93.6%`** | `100.0%` | `87.5%` | `100.0%` | `70.0%` | **`87.17%`** | **`1.8%` / `7.5%`** | `1.2%` |
+| **#1 Open** | `tiiuae/Falcon-H1-7B-Instruct` | 7B Hybrid | **`58.6%`** | `70.0%` | **`67.5%`** | **`50.0%`** | `70.0%` | **`72.16%`** | Direct AR | `10.9%` |
+| #2 Open | `Qwen/Qwen3-8B` (Thinking) | 8B | **`47.7%`** | `67.5%` | `35.0%` | `10.0%` | `100.0%` | `69.53%` | **`2.0%`** | **`50.5%`** |
+| Frontier R1 | `DeepSeek-R1-0528` (API, 3k cap) | 671B MoE | **`44.6%`** | `62.5%` | `35.0%` | `5.0%` | `65.0%` | — | **`96.1%`** | **`52.7%`** |
+| #3 Open | **`ALLaM-7B-Think-AR`** *(Ours)* | 7B | **`41.4%`** | **`77.5%`** | `2.5%†` | `5.0%†` | **`95.0%`** | `57.65%` | **`100.0%`** | **`0.2%`** |
+| #4 Open | **`ALLaM-7B-ArabRLVR-v2`** *(Ours)* | 7B | **`39.6%`** | `75.0%` | `10.0%†` | `5.0%†` | `75.0%` | `60.37%` | Direct AR | — |
+| #5 Open | `QCRI/Fanar-1-9B-Instruct` | 9B | **`33.6%`** | `45.0%` | `35.0%` | `20.0%` | `50.0%` | `62.83%` | Direct AR | — |
+| #6 Open | `Qwen/Qwen2.5-7B-Instruct` | 7B | **`28.6%`** | `40.0%` | `17.5%` | `20.0%` | `55.0%` | `61.16%` | Direct AR | — |
+| Base | `humain-ai/ALLaM-7B-Instruct` | 7B | **`17.3%`** | `27.5%` | `7.5%` | `0.0%` | `60.0%` | `52.46%` | Direct AR | `7.9%` |
+| #7 Open | `silma-ai/SILMA-9B-Instruct-v1.0` | 9B | **`14.1%`** | `32.5%` | `7.5%` | `0.0%` | `5.0%` | `54.53%` | Direct AR | — |
 
-*\*Open-weight models use exact next-token logprobs on `OALL/Arabic_EXAMS`; closed API `humain-m3-research-preview` uses greedy generative MCQ extraction (`temp=0`). †`ALLaM-7B-ArabRLVR-v2` and `ALLaM-7B-Think-AR` received zero UAE/Qatar training prompts (100% zero-shot transfer).*
+*†`ALLaM-7B-ArabRLVR-v2` and `ALLaM-7B-Think-AR` received zero UAE/Qatar training prompts (100% zero-shot transfer). All API reasoning models (`HUMAIN M3`, `DeepSeek-R1-0528`, `GPT-5 Mini`, `Gemini 3 Flash`) were evaluated under the same 3,072-token completion cap (`Claude Sonnet 5.5` at 1,536 tokens, `0%` truncation).*
 
 ---
 
