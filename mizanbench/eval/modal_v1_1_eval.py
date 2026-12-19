@@ -80,7 +80,26 @@ def _build_image() -> modal.Image:
     return img
 
 
+def _build_vllm_image() -> modal.Image:
+    # Dedicated vLLM image for hybrid Mamba-2 + Transformer models (e.g., Falcon-H1-7B-Instruct)
+    img = (
+        modal.Image.debian_slim(python_version="3.11")
+        .pip_install(
+            "vllm>=0.9.2",
+            "z3-solver==4.13.4.0",
+            "huggingface_hub>=0.30.0",
+        )
+        .env({"HF_HOME": "/tmp/hf_cache", "PYTHONPATH": "/app", "TOKENIZERS_PARALLELISM": "false"})
+    )
+    if (REPO_ROOT / "mizanbench").exists():
+        img = img.add_local_dir(str(REPO_ROOT / "mizanbench"), remote_path="/app/mizanbench")
+    if EVAL_DATA_DIR.exists():
+        img = img.add_local_dir(str(EVAL_DATA_DIR), remote_path="/app/data_eval_suite")
+    return img
+
+
 image = _build_image()
+vllm_image = _build_vllm_image()
 app = modal.App(APP_NAME, image=image)
 vol = modal.Volume.from_name("arab-rlvr-vol", create_if_missing=True)
 
@@ -478,6 +497,240 @@ def eval_open_model_v1_1(
     return {"summary": summary, "traces": {"mizanbench": audit_rows, **ood_traces}}
 
 
+@app.function(gpu="L40S", image=vllm_image, volumes={VOL_PATH: vol}, timeout=1800)
+def eval_open_model_vllm_v1_1(
+    *,
+    tag: str,
+    model_id: str,
+    split: str = "v1.1",
+    max_new_tokens: int = 768,
+    include_ood_suites: bool = True,
+    charter_evidence: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Evaluate hybrid Mamba/Transformer models (e.g., Falcon-H1) in exact bf16 greedy via vLLM."""
+    _setup_sys_path()
+    import gc
+
+    import torch
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
+    from vllm import LLM, SamplingParams
+
+    from mizanbench.eval.thought_audit import (
+        ArabicSupportCheck,
+        assert_arabic_support,
+        load_split_episodes,
+        summarize_audit_rows,
+    )
+    from mizanbench.training.rewards import verify_think_episode, verify_think_exact
+
+    if charter_evidence and charter_evidence.get("supported"):
+        arabic_check = ArabicSupportCheck(
+            model_id=str(charter_evidence["model_id"]),
+            supported=True,
+            source=str(charter_evidence["source"]),
+            evidence=str(charter_evidence["evidence"]),
+            languages=tuple(charter_evidence.get("languages") or ()),
+            gated=bool(charter_evidence.get("gated", False)),
+        )
+    else:
+        arabic_check = assert_arabic_support(model_id)
+
+    t0 = time.perf_counter()
+    print(f"[ModalVLLM:{tag}] Loading {model_id} (split={split}, max_new_tokens={max_new_tokens})", flush=True)
+    cfg = AutoConfig.from_pretrained(model_id)
+    model_type = str(getattr(cfg, "model_type", "") or "").lower()
+    tok = AutoTokenizer.from_pretrained(model_id, use_fast=True)
+
+    llm = LLM(
+        model=model_id,
+        dtype="bfloat16",
+        max_model_len=4096,
+        gpu_memory_utilization=0.90,
+    )
+    print(f"[ModalVLLM:{tag}] vLLM ready (model_type={model_type}) in {time.perf_counter()-t0:.1f}s", flush=True)
+
+    def _run_vllm_batch(user_prompts: list[str], max_toks: int) -> list[dict[str, Any]]:
+        formatted = [_apply_chat_prompt(tok, p, enable_thinking=None) for p in user_prompts]
+        sp = SamplingParams(temperature=0.0, max_tokens=max_toks)
+        t_b = time.perf_counter()
+        outs = llm.generate(formatted, sp)
+        dur_ms = int((time.perf_counter() - t_b) * 1000)
+        per_ms = max(1, dur_ms // max(1, len(formatted)))
+        res_rows = []
+        for out in outs:
+            o0 = out.outputs[0]
+            res_rows.append(
+                {
+                    "text": (o0.text or "").strip(),
+                    "prompt_tokens": len(out.prompt_token_ids or []),
+                    "completion_tokens": len(o0.token_ids or []),
+                    "truncated": str(o0.finish_reason or "") == "length",
+                    "latency_ms": per_ms,
+                }
+            )
+        return res_rows
+
+    episodes = load_split_episodes(split)  # type: ignore[arg-type]
+    t_gen = time.perf_counter()
+    gen_rows = _run_vllm_batch([ep.prompt for ep in episodes], max_new_tokens)
+
+    audit_rows: list[dict[str, Any]] = []
+    for ep, gen in zip(episodes, gen_rows):
+        vr, parsed = verify_think_episode(ep, gen["text"])
+        cot_text = parsed.think_text
+        has_cot = bool(cot_text)
+        truncated = bool(gen["truncated"]) or (parsed.has_open_think and not parsed.has_closed_think)
+        audit_rows.append(
+            {
+                "id": ep.id,
+                "domain": ep.domain,
+                "seed": ep.seed,
+                "verifier_type": ep.verifier_type,
+                "passed": vr.passed,
+                "extracted": vr.extracted,
+                "expected": ep.expected if ep.verifier_type == "exact" else "ifeval",
+                "feedback": vr.feedback,
+                "response": parsed.visible_answer,
+                "raw_response": gen["text"],
+                "reasoning_content": cot_text,
+                "reasoning_len": len(cot_text),
+                "cot_ar_ratio": float(parsed.think_lang["ar_ratio"]) if has_cot else None,
+                "cot_en_ratio": float(parsed.think_lang["en_ratio"]) if has_cot else None,
+                "cot_ar_chars": int(parsed.think_lang["ar_chars"]) if has_cot else 0,
+                "cot_en_chars": int(parsed.think_lang["en_chars"]) if has_cot else 0,
+                "cot_dominant_lang": str(parsed.think_lang["dominant_lang"]) if has_cot else "none",
+                "has_closed_think": parsed.has_closed_think,
+                "truncated": truncated,
+                "guardrail_blocked": False,
+                "prompt_tokens": gen["prompt_tokens"],
+                "completion_tokens": gen["completion_tokens"],
+                "latency_ms": gen["latency_ms"],
+                "error": "",
+            }
+        )
+
+    summary = summarize_audit_rows(
+        tag=tag,
+        model_id=model_id,
+        provider=f"modal_l40s_vllm_bf16_{model_type}",
+        split=split,  # type: ignore[arg-type]
+        rows=audit_rows,
+        arabic_check=arabic_check,
+        duration_s=time.perf_counter() - t_gen,
+        max_tokens=max_new_tokens,
+    )
+    summary["model_runtime"] = {
+        "model_type": model_type,
+        "engine": "vllm",
+        "dtype": "bfloat16",
+    }
+
+    ood_traces: dict[str, Any] = {}
+    if include_ood_suites:
+        eval_dir = Path("/app/data_eval_suite")
+        if eval_dir.exists():
+            gsm_items = json.loads((eval_dir / "arabic_gsm8k_test_200.json").read_text(encoding="utf-8"))
+            armath_items = json.loads((eval_dir / "armath_test_200.json").read_text(encoding="utf-8"))
+            exams_items = json.loads((eval_dir / "arabic_exams_test_all.json").read_text(encoding="utf-8"))
+
+            gsm_prompts = [
+                f"{x['question']}\nوضح خطوات الحل بالعربية خطوة بخطوة ثم اختم السطر الأخير بـ `FINAL_ANSWER: <number>`."
+                for x in gsm_items
+            ]
+            gsm_gens = _run_vllm_batch(gsm_prompts, max_new_tokens)
+            gsm_rows = []
+            for item, gen in zip(gsm_items, gsm_gens):
+                vr, parsed = verify_think_exact(gen["text"], item["expected"])
+                gsm_rows.append(
+                    {
+                        "id": item["id"],
+                        "passed": vr.passed,
+                        "extracted": vr.extracted,
+                        "expected": item["expected"],
+                        "completion_tokens": gen["completion_tokens"],
+                        "truncated": gen["truncated"] or (parsed.has_open_think and not parsed.has_closed_think),
+                        "cot_ar_ratio": float(parsed.think_lang["ar_ratio"]) if parsed.think_text else None,
+                        "response": gen["text"],
+                    }
+                )
+            gsm_ok = sum(1 for r in gsm_rows if r["passed"])
+
+            armath_prompts = [
+                f"{x['question']}\nوضح خطوات الحل بالعربية بإيجاز ثم اختم السطر الأخير بـ `FINAL_ANSWER: <number>`."
+                for x in armath_items
+            ]
+            armath_gens = _run_vllm_batch(armath_prompts, min(max_new_tokens, 512))
+            armath_rows = []
+            for item, gen in zip(armath_items, armath_gens):
+                vr, parsed = verify_think_exact(gen["text"], item["expected"])
+                armath_rows.append(
+                    {
+                        "id": item["id"],
+                        "passed": vr.passed,
+                        "extracted": vr.extracted,
+                        "expected": item["expected"],
+                        "completion_tokens": gen["completion_tokens"],
+                        "truncated": gen["truncated"] or (parsed.has_open_think and not parsed.has_closed_think),
+                        "cot_ar_ratio": float(parsed.think_lang["ar_ratio"]) if parsed.think_text else None,
+                        "response": gen["text"],
+                    }
+                )
+            armath_ok = sum(1 for r in armath_rows if r["passed"])
+
+            # Release vLLM GPU memory and score OALL/Arabic_EXAMS via exact single-pass next-token logprob (batch_size=1)
+            del llm
+            gc.collect()
+            torch.cuda.empty_cache()
+
+            if tok.pad_token is None:
+                tok.pad_token = tok.eos_token
+            hf_model = AutoModelForCausalLM.from_pretrained(
+                model_id,
+                torch_dtype=torch.bfloat16,
+                device_map="cuda",
+                attn_implementation="eager",
+            )
+            hf_model.eval()
+            exams_rows = _score_arabic_exams_logprob(hf_model, tok, exams_items, batch_size=1)
+            exams_ok = sum(1 for r in exams_rows if r["passed"])
+
+            all_ood_cots = [
+                float(r["cot_ar_ratio"])
+                for r in (audit_rows + gsm_rows + armath_rows)
+                if r.get("cot_ar_ratio") is not None
+            ]
+            summary["ood_benchmarks"] = {
+                "arabic_gsm8k_verified": {"passed": gsm_ok, "total": len(gsm_rows), "pct": _pct(gsm_ok, len(gsm_rows))},
+                "armath_test": {"passed": armath_ok, "total": len(armath_rows), "pct": _pct(armath_ok, len(armath_rows))},
+                "arabic_exams": {"passed": exams_ok, "total": len(exams_rows), "pct": _pct(exams_ok, len(exams_rows))},
+                "combined_mean_cot_ar_pct": round(100.0 * statistics.mean(all_ood_cots), 2) if all_ood_cots else None,
+            }
+            ood_traces = {
+                "arabic_gsm8k_verified": gsm_rows,
+                "armath_test": armath_rows,
+                "arabic_exams": exams_rows,
+            }
+
+    summary["total_wall_duration_s"] = round(time.perf_counter() - t0, 1)
+    summary["timestamp_utc"] = datetime.now(UTC).isoformat()
+
+    out_dir = Path(EVALS_ROOT)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"summary_{tag}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (out_dir / f"traces_{tag}.json").write_text(
+        json.dumps({"mizanbench": audit_rows, **ood_traces}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    vol.commit()
+    print(
+        f"[ModalVLLM:{tag}] DONE {summary['overall']['passed']}/{summary['overall']['total']} "
+        f"({summary['overall']['pct']:.2f}%) | ood={summary.get('ood_benchmarks')} | "
+        f"{summary['total_wall_duration_s']}s",
+        flush=True,
+    )
+    return {"summary": summary, "traces": {"mizanbench": audit_rows, **ood_traces}}
+
+
 def _save_local(out_dir: Path, tag: str, result: dict[str, Any]) -> None:
     from mizanbench.eval.thought_audit import format_audit_summary_markdown
 
@@ -579,5 +832,19 @@ def main(
             charter_evidence=chk,
         )
         _save_local(out_dir, run_tag, res)
+    elif mode == "single_vllm":
+        if not model_id:
+            raise ValueError("--model-id is required for mode='single_vllm'")
+        chk = assert_arabic_support(model_id).to_dict()
+        run_tag = tag or model_id.replace("/", "_").lower()
+        res = eval_open_model_vllm_v1_1.remote(
+            tag=run_tag,
+            model_id=model_id,
+            split=split,
+            max_new_tokens=max_new_tokens,
+            include_ood_suites=include_ood,
+            charter_evidence=chk,
+        )
+        _save_local(out_dir, run_tag, res)
     else:
-        raise ValueError(f"Unknown mode: {mode!r}. Expected 'gcc_new_baselines', 'v1_1_new_models', or 'single'.")
+        raise ValueError(f"Unknown mode: {mode!r}. Expected 'gcc_new_baselines', 'v1_1_new_models', 'single', or 'single_vllm'.")
