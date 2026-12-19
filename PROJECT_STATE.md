@@ -35,22 +35,17 @@ Read this file first at the start of any new chat so you have full continuity wi
 
 ---
 
-## 3. Active External Threads (Do NOT Double-Email)
+## 3. Open Lab Nomination & Pre-Publication Audit Protocol
 
-- **Dr. Hakim Hacid (TII Abu Dhabi, Chief Researcher — Falcon):** Replied warmly in 19 min flagging `Falcon3-7B-Instruct` is EN/FR/ES/PT-only (not Arabic). We scrubbed `Falcon3-7B` from all public surfaces, launched `MizanBench/Leaderboard`, and replied cleanly offering to evaluate `Falcon-H1-7B-Instruct` or `Falcon-Arabic` / `Falcon-H1-Arabic` with private trace review first. **Waiting for his reply.**
-- **HUMAIN:** Emailed Dr. Yaser (`onaizan@gmail.com`), Amal Dokhan (`adokhan@humain.com` — live, no bounce), and `node@humain.com` on Dec 18. Give 3–5 business days.
-- **MBZUAI (`timothy.baldwin@mbzuai.ac.ae`, `eric.xing@mbzuai.ac.ae`) & Prime Intellect (`johannes@primeintellect.ai`):** Emailed Dec 18. Waiting for replies.
+- Model maintainers (HUMAIN, TII, QCRI, MBZUAI, Inception/G42, Cohere, Qwen, etc.) can nominate official Arabic checkpoints via GitHub Issue (`nominate-model.yml`) and optionally request private failure-trace review before public leaderboard updates.
+- Every included model is programmatically checked against Charter Rule 1 (`mizanbench/eval/thought_audit.py`) before evaluation.
 
 ---
 
 ## 4. Non-Negotiable Engineering & Strategic Guardrails
 
 1. **Charter Rule 1 (NEVER Violate):** Before evaluating ANY model on MizanBench, programmatically verify its official Hugging Face model card (`language: ar` or explicit README Arabic support). Never include EN-only models (e.g., `Falcon3-7B-Instruct`, `Falcon-H1R-7B`).
-2. **No Local 7B GPU Training/Eval on Mac M1 (8 GB RAM):** Always run 7B–9B training/eval on Modal L40S (`profile=rolulabsca`, Volume `arab-rlvr-vol`). Keep rival HF caches ephemeral (`/tmp/hf_cache`) so `vol.commit()` stays fast.
-3. **Never Mention Compute Spend Publicly:** Do not cite Modal GPU dollar amounts in public READMEs, papers, Spaces, or outreach emails (track budget privately in chat only).
+2. **GPU Execution (`bf16`):** Run 7B–9B training and evaluation in native `bf16` on cloud L40S/A100 GPUs (pass your profile via `MODAL_PROFILE=<profile>`). Keep external HF caches ephemeral (`/tmp/hf_cache`) so volume commits stay fast.
+3. **Neutral Reporting:** Keep public READMEs, papers, and Spaces strictly focused on scientific methodology, deterministic verifiers, and reproducible metrics.
 4. **Strict Secret Hygiene:** Never commit API keys, HF tokens, or `.env` files. Run secret grep before every `git push`.
-5. **Fast Tokenizer Rule for OALL:** Always save `tokenizer_config.json` with `"tokenizer_class": "PreTrainedTokenizerFast"` (without `sp_model_kwargs`, verified bit-for-bit identical token IDs) when pushing models intended for OALL submission.
-6. **Legacy Paths on Disk:**
-   - Original `arab-rlvr` repo & cached data/traces: `/Users/rahim/Downloads/humain-wedge/arab-rlvr/`
-   - Strictly private rival scripts (NEVER commit publicly): `/Users/rahim/Downloads/humain-wedge/private-rivals-prep/`
-   - Outreach log: `/Users/rahim/Downloads/humain-wedge/OUTREACH_PACK_FINAL.md`
+5. **Fast Tokenizer Rule for OALL:** Always save `tokenizer_config.json` with `"tokenizer_class": "PreTrainedTokenizerFast"` (without `sp_model_kwargs`, `model_input_names: ["input_ids", "attention_mask"]`, verified bit-for-bit identical token IDs) when pushing models intended for OALL submission.

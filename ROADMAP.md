@@ -16,7 +16,7 @@ Ship **`MizanBench v1.1`** (Pan-GCC deterministic benchmark + Frontier Arabic Th
 2. **Frontier & Open Arabic Thought-Language Audit (`mizanbench/eval/`):**
    - Strictly enforce Charter Rule 1 (**documented Arabic `ar` support only** — verify every model card before running!).
    - Evaluate reasoning models that expose internal `<think>` / `reasoning_content` + top open Arabic models on `MizanBench v1.1`:
-     - **Open Reasoning / Arabic (Modal L40S `bf16`):** `Qwen/Qwen3-8B` (exposes `<think>`!), TII's nominated Arabic Falcon (`Falcon-H1-7B-Instruct` or Dr. Hakim Hacid's pick), `CohereLabs/c4ai-command-r7b-arabic-02-2025` (accept auto-gate), `inception42/Jais-2-8B-Chat` (accept gate), plus re-running our existing 5 core open models on the 3 new UAE/Qatar domains (60 items = ~45s each!).
+     - **Open Reasoning / Arabic (`bf16`):** `Qwen/Qwen3-8B` (exposes `<think>`), `tiiuae/Falcon-H1-7B-Instruct` (documented `ar` support), `CohereLabs/c4ai-command-r7b-arabic-02-2025`, `inception42/Jais-2-8B-Chat`, plus our 5 core open baselines on the 3 new UAE/Qatar domains (`60` items).
      - **Frontier Reasoning APIs:** `HUMAIN M3 Research (428B)` (already logged `7.4%` Arabic CoT on v1.0!), `DeepSeek-R1` (full `<think>` CoT), `Gemini 2.5 Pro/Flash`, and optionally `OpenAI o4-mini`.
    - **Signature Chart:** *Internal CoT Arabic Character % vs. Pan-GCC Statutory & Abjad Accuracy*.
 3. **Upgrade `MizanBench/Leaderboard` Space (`space/`) to `v1.1`:**

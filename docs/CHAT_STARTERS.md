@@ -32,8 +32,8 @@ Your job is Track 3B (Arabic Thought-Language & Pan-GCC Statutory Audit):
    - Exact verifier pass rate per domain (Saudi + UAE + Qatar + Math + Z3 + Abjad + Ar-IFEval)
    - Mean internal CoT Arabic character ratio (`analyze_cot_language`)
    - Token count, latency, and truncation rate
-3. Target models (confirm API keys / Modal budget with me before launching):
-   - Open on Modal L40S: `Qwen/Qwen3-8B` (exposes `<think>`), `tiiuae/Falcon-H1-7B-Instruct` (or TII's nominated checkpoint if Dr. Hakim replied), plus the 3 new UAE/Qatar domains on our existing 5 open baselines.
+3. Target models:
+   - Open (`bf16`): `Qwen/Qwen3-8B` (exposes `<think>`), `tiiuae/Falcon-H1-7B-Instruct`, plus the 3 new UAE/Qatar domains on our existing 5 open baselines.
    - Frontier APIs: `humain-m3-research-preview` (on new UAE/Qatar domains), `DeepSeek-R1`, `Gemini 2.5`.
 4. Generate a clean Thought-Language Audit tab update for `space/index.html` and summary tables for the paper.
 ```
@@ -55,7 +55,7 @@ Your job is Track 1 (Research Breakthrough — "Thinking in Arabic"):
    - Internal `<think>` Arabic character %
    - Completion tokens & latency per solved problem
    - Orthography/Abjad & GCC statutory error rates
-3. Confirm budget cap with me before launching Modal training jobs, and save `PreTrainedTokenizerFast` config so the final `MizanBench/ALLaM-7B-Think-AR` checkpoint can be submitted directly to official OALL.
+3. Save `PreTrainedTokenizerFast` config so the final `MizanBench/ALLaM-7B-Think-AR` checkpoint can be submitted directly to official OALL.
 ```
 
 ---
@@ -66,7 +66,7 @@ Your job is Track 1 (Research Breakthrough — "Thinking in Arabic"):
 Read PROJECT_STATE.md, ROADMAP.md, paper/OUTLINE.md, and BENCHMARK_CHARTER.md first.
 
 Your job is writing and packaging the arXiv preprint + v1.1 public launch:
-1. Draft the clean 6-8 page LaTeX paper (`paper/mizanbench_thinking_in_arabic.tex`) using ONLY verified numbers and exact McNemar p-values from our saved JSON summaries (never mention GPU dollar spend!).
+1. Draft the clean 6-8 page LaTeX paper (`paper/mizanbench_thinking_in_arabic.tex`) using ONLY verified numbers and exact McNemar p-values from our saved JSON summaries.
 2. Build publication-grade matplotlib/SVG figures for the paper and launch thread:
    - Figure 1: Internal CoT Arabic % vs. Pan-GCC Statutory & Abjad Accuracy across Frontier & Open models
    - Figure 2: 11-Domain Pan-GCC Sovereign Heatmap (Saudi + UAE + Qatar)
