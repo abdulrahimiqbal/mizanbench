@@ -146,7 +146,10 @@ def _batched_generate_with_stats(
             truncation=True,
             max_length=1536,
             add_special_tokens=False,
-        ).to("cuda")
+            return_token_type_ids=False,
+        )
+        enc.pop("token_type_ids", None)
+        enc = enc.to("cuda")
         in_len = int(enc["input_ids"].shape[1])
         with torch.inference_mode():
             gen = model.generate(
@@ -215,7 +218,10 @@ def _score_arabic_exams_logprob(model: Any, tok: Any, items: list[dict[str, Any]
             truncation=True,
             max_length=1024,
             add_special_tokens=False,
-        ).to("cuda")
+            return_token_type_ids=False,
+        )
+        enc.pop("token_type_ids", None)
+        enc = enc.to("cuda")
         with torch.inference_mode():
             logits = model(**enc).logits[:, -1, :]
             lp = F.log_softmax(logits.float(), dim=-1).cpu()
@@ -709,7 +715,10 @@ def train_think_grpo(
             truncation=True,
             max_length=768,
             add_special_tokens=False,
-        ).to("cuda")
+            return_token_type_ids=False,
+        )
+        enc.pop("token_type_ids", None)
+        enc = enc.to("cuda")
         prompt_len = int(enc["input_ids"].shape[1])
 
         model.eval()

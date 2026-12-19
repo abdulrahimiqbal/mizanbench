@@ -53,7 +53,7 @@ V1_0_OPEN_BASELINES: tuple[tuple[str, str, int, int], ...] = (
 V1_1_NEW_MODELS: tuple[tuple[str, str, int, int, bool], ...] = (
     # (tag, model_id, batch_size, max_new_tokens, is_thinking_model)
     ("qwen3_8b_v1_1", "Qwen/Qwen3-8B", 16, 2048, True),
-    ("falcon_h1_7b_v1_1", "tiiuae/Falcon-H1-7B-Instruct", 16, 768, False),
+    ("falcon_h1_7b_v1_1", "tiiuae/Falcon-H1-7B-Instruct", 4, 768, False),
 )
 
 
@@ -161,7 +161,10 @@ def _batched_generate(
             truncation=True,
             max_length=2048,
             add_special_tokens=False,
-        ).to("cuda")
+            return_token_type_ids=False,
+        )
+        enc.pop("token_type_ids", None)
+        enc = enc.to("cuda")
         in_len = int(enc["input_ids"].shape[1])
         t_batch = time.perf_counter()
         with torch.inference_mode():
@@ -237,7 +240,10 @@ def _score_arabic_exams_logprob(model: Any, tok: Any, items: list[dict[str, Any]
             truncation=True,
             max_length=1024,
             add_special_tokens=False,
-        ).to("cuda")
+            return_token_type_ids=False,
+        )
+        enc.pop("token_type_ids", None)
+        enc = enc.to("cuda")
         with torch.inference_mode():
             logits = model(**enc).logits[:, -1, :]
             lp = F.log_softmax(logits.float(), dim=-1).cpu()
@@ -505,8 +511,16 @@ def main(
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if mode == "gcc_new_baselines":
-        # Verify ALL 5 models locally BEFORE launching any GPU container
-        checks = {mid: assert_arabic_support(mid).to_dict() for _, mid, _, _ in V1_0_OPEN_BASELINES}
+        # Verify ALL 5 models locally BEFORE launching any GPU container; skip already-completed local outputs
+        pending = [
+            (t, mid, bs, mtok)
+            for t, mid, bs, mtok in V1_0_OPEN_BASELINES
+            if not (out_dir / f"summary_{t}.json").exists()
+        ]
+        if not pending:
+            print("[ModalEval] All 5 gcc_new baselines already cached locally.", flush=True)
+            return
+        checks = {mid: assert_arabic_support(mid).to_dict() for _, mid, _, _ in pending}
         futs = [
             (
                 t,
@@ -521,7 +535,7 @@ def main(
                     charter_evidence=checks[mid],
                 ),
             )
-            for t, mid, bs, mtok in V1_0_OPEN_BASELINES
+            for t, mid, bs, mtok in pending
         ]
         for t, fut in futs:
             res = fut.get()
