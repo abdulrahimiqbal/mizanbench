@@ -252,10 +252,11 @@ def eval_think_suite(
     gen_batch_size: int = 32,
     max_new_tokens_long: int = 640,
     max_new_tokens_armath: int = 448,
+    include_gcc_new: bool = False,
 ) -> dict[str, Any]:
-    """Evaluate any arm across all 1,097 zero-leakage items with full `<think>` & token telemetry."""
+    """Evaluate any arm across all 1,097 zero-leakage items (+ optional 60 UAE/Qatar items)."""
     _setup_sys_path()
-    from mizanbench.gym import DOMAINS, Episode
+    from mizanbench.gym import DOMAINS, Episode, generate_gcc_new_split
     from mizanbench.training.rewards import verify_think_episode, verify_think_exact
 
     t0 = time.perf_counter()
@@ -383,6 +384,41 @@ def eval_think_suite(
     armath_ok = sum(1 for r in armath_rows if r["passed"])
     print(f"[ThinkEval:{tag}] 4/4 ArMATH: {armath_ok}/{len(armath_rows)} ({_pct(armath_ok, len(armath_rows))}%) in {time.perf_counter()-t4:.1f}s", flush=True)
 
+    gcc_new_rows: list[dict[str, Any]] = []
+    gcc_by_dom: dict[str, list[bool]] = {}
+    if include_gcc_new:
+        t5 = time.perf_counter()
+        gcc_eps = generate_gcc_new_split()
+        gcc_outs = _batched_generate_with_stats(
+            model,
+            tok,
+            [ep.prompt for ep in gcc_eps],
+            batch_size=gen_batch_size,
+            max_new_tokens=max_new_tokens_long,
+        )
+        for ep, gen in zip(gcc_eps, gcc_outs):
+            vr, parsed = verify_think_episode(ep, gen["text"])
+            gcc_by_dom.setdefault(ep.domain, []).append(vr.passed)
+            gcc_new_rows.append(
+                {
+                    "id": ep.id,
+                    "domain": ep.domain,
+                    "passed": vr.passed,
+                    "extracted": vr.extracted,
+                    "expected": ep.expected,
+                    "completion_tokens": gen["completion_tokens"],
+                    "think_tokens": _count_tokens(tok, parsed.think_text),
+                    "visible_tokens": _count_tokens(tok, parsed.visible_answer),
+                    "truncated": gen["truncated"],
+                    "has_closed_think": parsed.has_closed_think,
+                    "think_ar_ratio": float(parsed.think_lang["ar_ratio"]),
+                    "think_en_ratio": float(parsed.think_lang["en_ratio"]),
+                    "response": gen["text"],
+                }
+            )
+        gcc_ok = sum(1 for r in gcc_new_rows if r["passed"])
+        print(f"[ThinkEval:{tag}] 5/5 GCC-New (UAE+Qatar): {gcc_ok}/{len(gcc_new_rows)} ({_pct(gcc_ok, len(gcc_new_rows))}%) in {time.perf_counter()-t5:.1f}s", flush=True)
+
     gen_duration_s = round(time.perf_counter() - t_gen_start, 1)
     duration_s = round(time.perf_counter() - t0, 1)
 
@@ -437,12 +473,26 @@ def eval_think_suite(
         },
     }
 
+    if gcc_new_rows:
+        gcc_ok = sum(1 for r in gcc_new_rows if r["passed"])
+        summary["gcc_new"] = {
+            "passed": gcc_ok,
+            "total": len(gcc_new_rows),
+            "pct": _pct(gcc_ok, len(gcc_new_rows)),
+            "by_domain": {
+                d: {"passed": sum(v), "total": len(v), "pct": _pct(sum(v), len(v))}
+                for d, v in gcc_by_dom.items()
+            },
+        }
+
     traces = {
         "arab_rlvr_test": rlvr_rows,
         "arabic_gsm8k_verified": gsm_rows,
         "armath_test": armath_rows,
         "arabic_exams": exams_rows,
     }
+    if gcc_new_rows:
+        traces["gcc_new"] = gcc_new_rows
 
     out_dir = Path(EVALS_ROOT)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1047,6 +1097,44 @@ def main(
         (local_out / "arm3_think_ar_grpo_meta.json").write_text(json.dumps(grpo_ar, indent=2), encoding="utf-8")
 
         res_3b = eval_think_suite.remote(tag="arm3_think_ar_grpo", model_path=grpo_ar["final_merged_path"])
+        _save_local_eval(local_out, "arm3_think_ar_grpo", res_3b)
+
+    if mode == "arm2_grpo_only":
+        sft_merged = f"{RUNS_ROOT}/arm2_think_en_sft_merged"
+        print(f"\n=== [ARM 2 GRPO ONLY] ONLINE GRPO ({grpo_steps} steps) + FINAL EVAL ===", flush=True)
+        grpo_en = train_think_grpo.remote(
+            run_name="arm2_think_en_grpo",
+            base_merged_path=sft_merged,
+            target_think_lang="en",
+            num_steps=grpo_steps,
+            lr=grpo_lr,
+            beta_kl=beta_kl,
+        )
+        (local_out / "arm2_think_en_grpo_meta.json").write_text(json.dumps(grpo_en, indent=2), encoding="utf-8")
+        res_2b = eval_think_suite.remote(
+            tag="arm2_think_en_grpo",
+            model_path=grpo_en["final_merged_path"],
+            include_gcc_new=True,
+        )
+        _save_local_eval(local_out, "arm2_think_en_grpo", res_2b)
+
+    if mode == "arm3_grpo_only":
+        sft_merged = f"{RUNS_ROOT}/arm3_think_ar_sft_merged"
+        print(f"\n=== [ARM 3 GRPO ONLY] ONLINE GRPO ({grpo_steps} steps) + FINAL EVAL ===", flush=True)
+        grpo_ar = train_think_grpo.remote(
+            run_name="arm3_think_ar_grpo",
+            base_merged_path=sft_merged,
+            target_think_lang="ar",
+            num_steps=grpo_steps,
+            lr=grpo_lr,
+            beta_kl=beta_kl,
+        )
+        (local_out / "arm3_think_ar_grpo_meta.json").write_text(json.dumps(grpo_ar, indent=2), encoding="utf-8")
+        res_3b = eval_think_suite.remote(
+            tag="arm3_think_ar_grpo",
+            model_path=grpo_ar["final_merged_path"],
+            include_gcc_new=True,
+        )
         _save_local_eval(local_out, "arm3_think_ar_grpo", res_3b)
 
     if mode in ("all", "analyze"):

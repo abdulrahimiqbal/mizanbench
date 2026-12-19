@@ -504,6 +504,7 @@ def eval_open_model_vllm_v1_1(
     model_id: str,
     split: str = "v1.1",
     max_new_tokens: int = 768,
+    enable_thinking: bool | None = None,
     include_ood_suites: bool = True,
     charter_evidence: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -550,7 +551,7 @@ def eval_open_model_vllm_v1_1(
     print(f"[ModalVLLM:{tag}] vLLM ready (model_type={model_type}) in {time.perf_counter()-t0:.1f}s", flush=True)
 
     def _run_vllm_batch(user_prompts: list[str], max_toks: int) -> list[dict[str, Any]]:
-        formatted = [_apply_chat_prompt(tok, p, enable_thinking=None) for p in user_prompts]
+        formatted = [_apply_chat_prompt(tok, p, enable_thinking=enable_thinking) for p in user_prompts]
         sp = SamplingParams(temperature=0.0, max_tokens=max_toks)
         t_b = time.perf_counter()
         outs = llm.generate(formatted, sp)
@@ -659,7 +660,7 @@ def eval_open_model_vllm_v1_1(
                 f"{x['question']}\nوضح خطوات الحل بالعربية بإيجاز ثم اختم السطر الأخير بـ `FINAL_ANSWER: <number>`."
                 for x in armath_items
             ]
-            armath_gens = _run_vllm_batch(armath_prompts, min(max_new_tokens, 512))
+            armath_gens = _run_vllm_batch(armath_prompts, min(max_new_tokens, 1536 if enable_thinking else 512))
             armath_rows = []
             for item, gen in zip(armath_items, armath_gens):
                 vr, parsed = verify_think_exact(gen["text"], item["expected"])
@@ -684,13 +685,15 @@ def eval_open_model_vllm_v1_1(
 
             if tok.pad_token is None:
                 tok.pad_token = tok.eos_token
+            hf_attn = "eager" if ("gemma2" in model_type or "falcon_h1" in model_type) else "sdpa"
+            exams_bs = 1 if "falcon_h1" in model_type else 8
             hf_model = AutoModelForCausalLM.from_pretrained(
                 model_id,
                 torch_dtype=torch.bfloat16,
-                attn_implementation="eager",
+                attn_implementation=hf_attn,
             ).to("cuda")
             hf_model.eval()
-            exams_rows = _score_arabic_exams_logprob(hf_model, tok, exams_items, batch_size=1)
+            exams_rows = _score_arabic_exams_logprob(hf_model, tok, exams_items, batch_size=exams_bs)
             exams_ok = sum(1 for r in exams_rows if r["passed"])
 
             all_ood_cots = [
@@ -841,6 +844,7 @@ def main(
             model_id=model_id,
             split=split,
             max_new_tokens=max_new_tokens,
+            enable_thinking=True if enable_thinking else None,
             include_ood_suites=include_ood,
             charter_evidence=chk,
         )
