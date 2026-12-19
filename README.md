@@ -1,6 +1,8 @@
 # ⚖️ MizanBench — Deterministic Arabic & Sovereign GCC RLVR Benchmark
 
 [![CI](https://github.com/abdulrahimiqbal/mizanbench/actions/workflows/ci.yml/badge.svg)](https://github.com/abdulrahimiqbal/mizanbench/actions/workflows/ci.yml)
+[![Hugging Face Space](https://img.shields.io/badge/🤗%20Hugging%20Face-Leaderboard-blue)](https://huggingface.co/spaces/MizanBench/Leaderboard)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 **MizanBench** (*Mizan* / ميزان — "The Scale") is an independent, deterministic, contamination-resistant benchmark and research initiative evaluating **Arabic reasoning, GCC statutory compliance, cross-lingual Chain-of-Thought (CoT) leakage, and RTL agent execution**.
 

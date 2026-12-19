@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "MizanBench: Deterministic Arabic & Sovereign GCC RLVR Benchmark"
+message: "If you use MizanBench, its verifiers, or leaderboard artifacts, please cite this repository."
+type: software
+authors:
+  - family-names: Iqbal
+    given-names: Rahim
+    website: "https://rahimiqbal.com"
+repository-code: "https://github.com/abdulrahimiqbal/mizanbench"
+url: "https://huggingface.co/spaces/MizanBench/Leaderboard"
+license: Apache-2.0
+version: "1.1.0"
+date-released: "2026-12-19"
+keywords:
+  - arabic-nlp
+  - llm-evaluation
+  - rlvr
+  - benchmark
+  - formal-verification
