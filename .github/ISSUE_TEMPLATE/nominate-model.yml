@@ -1,41 +1,58 @@
-name: Nominate or Correct a Model on MizanBench
-description: Nominate an official Arabic-supporting model checkpoint or flag a chat-template / configuration issue for MizanBench.
-title: "[Model Nomination] <org/model-name>"
-labels: ["model-nomination", "mizanbench"]
+name: Nominate or Audit a Model on MizanBench v2.0
+description: Nominate an official Arabic-supporting checkpoint (Charter Rule 1), submit a SHA-256 receipt, or request private pre-publication trace review.
+title: "[Model Nomination v2.0] <org/model-name>"
+labels: ["model-nomination", "mizanbench-v2"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for contributing to **MizanBench**! Per our Benchmark Charter, only models with officially documented Arabic (`ar`) support are eligible. Model maintainers may request private trace review prior to public leaderboard updates.
+        Thank you for contributing to **MizanBench v2.0**! Under **Charter Rule 1**, only checkpoints with officially documented Arabic (`ar`) support are eligible (`mizanbench check-model <id>`). Model maintainers may request private trace review prior to public leaderboard updates.
   - type: input
     id: model_id
     attributes:
       label: Model Identifier (Hugging Face Repo ID or API Model Name)
-      placeholder: "e.g. tiiuae/Falcon-H1-7B-Instruct"
+      placeholder: "e.g. tiiuae/Falcon-H1-Arabic-7B-Instruct or Qwen/Qwen3-32B"
     validations:
       required: true
   - type: input
     id: organization
     attributes:
       label: Organization / Research Lab
-      placeholder: "e.g. TII, HUMAIN, QCRI, MBZUAI, Cohere"
+      placeholder: "e.g. TII, HUMAIN, QCRI, MBZUAI, G42/Inception, Cohere, Qwen, DeepSeek"
+    validations:
+      required: true
+  - type: dropdown
+    id: weight_class
+    attributes:
+      label: Weight Class
+      options:
+        - "<=10B (Open Weight)"
+        - "10B–40B (Open Weight)"
+        - ">40B / MoE (Open Weight)"
+        - "Frontier API"
     validations:
       required: true
   - type: input
     id: arabic_support_ref
     attributes:
-      label: Link Documenting Official Arabic Support
-      placeholder: "Model card URL or technical report confirming Arabic support"
+      label: Link Documenting Official Arabic Support (Charter Rule 1)
+      placeholder: "Hugging Face model card URL (language: ar) or technical report"
     validations:
       required: true
   - type: textarea
     id: config_notes
     attributes:
-      label: Recommended Chat Template, Stop Tokens, or Precision Notes
-      placeholder: "e.g. bfloat16, official chat_template, eos tokens, or special attention flags"
+      label: Recommended Chat Template, Stop Tokens, Thinking Flags, or Precision Notes
+      placeholder: "e.g. bfloat16, official chat_template, enable_thinking=True/False, eos tokens, or max_tokens=3072"
+  - type: textarea
+    id: receipt_sha256
+    attributes:
+      label: Optional Self-Evaluation SHA-256 Verification Receipt (`receipt_*.json`)
+      placeholder: "Paste SHA-256 receipt digest or link to full receipt JSON generated via `mizanbench eval --split v2.0`"
   - type: checkboxes
     id: preview_request
     attributes:
-      label: Pre-Publication Review
+      label: Pre-Publication Review & Verification
       options:
-        - label: I am a maintainer/representative of this model and would like to review per-domain scores and failure traces privately before public publication.
+        - label: I verified Charter Rule 1 eligibility (`mizanbench check-model <id>`).
+        - label: I am a maintainer/representative of this model and would like to review per-domain scores, `% Arabic CoT`, TCW diagnostics, and failure traces privately before public publication.

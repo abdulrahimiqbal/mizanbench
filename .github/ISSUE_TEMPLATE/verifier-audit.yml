@@ -1,0 +1,23 @@
+name: Report a Deterministic Verifier or Statutory Audit Issue
+description: Flag a statutory rule edge case, Arabic normalization bug, Coding TCW edge case, or RTL tool-schema ambiguity in MizanBench v2.0.
+title: "[Verifier Audit] <domain>: <short description>"
+labels: ["verifier-audit", "mizanbench-v2"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        MizanBench v2.0 is **100% deterministic (zero LLM-as-a-judge)**. If you find any statutory edge case, Arabic-Indic/LaTeX normalization issue, or verifier discrepancy, please share the exact episode ID and verbatim model trace below.
+  - type: input
+    id: episode_id
+    attributes:
+      label: Episode ID & Domain
+      placeholder: "e.g. UT_967016 (uae_corporate_tax_vat)"
+    validations:
+      required: true
+  - type: textarea
+    id: trace
+    attributes:
+      label: Verbatim Model Output & Expected Deterministic Behavior
+      placeholder: "Paste the exact model output, extracted value, and statutory/mathematical explanation"
+    validations:
+      required: true
