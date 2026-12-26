@@ -62,6 +62,48 @@ QATAR_EMPLOYEES: tuple[tuple[str, bool], ...] = (
     ("لينا", True),
 )
 
+KUWAIT_CITIES: tuple[str, ...] = (
+    "مدينة الكويت",
+    "حولي",
+    "السالمية",
+    "الفروانية",
+    "الأحمدي",
+    "الجهراء",
+)
+
+BAHRAIN_CITIES: tuple[str, ...] = (
+    "المنامة",
+    "المحرق",
+    "الرفاع",
+    "مدينة عيسى",
+    "الحد",
+    "البديع",
+)
+
+OMAN_CITIES: tuple[str, ...] = (
+    "مسقط",
+    "صلالة",
+    "صحار",
+    "نزوى",
+    "صور",
+    "بركاء",
+)
+
+GCC_EMPLOYEES: tuple[tuple[str, bool], ...] = (
+    ("بدر", False),
+    ("دانة", True),
+    ("جاسم", False),
+    ("شيخة", True),
+    ("حمد", False),
+    ("مريم", True),
+    ("ناصر", False),
+    ("فاطمة", True),
+    ("طلال", False),
+    ("عائشة", True),
+    ("سعود", False),
+    ("لطيفة", True),
+)
+
 
 @dataclass(frozen=True)
 class Episode:
@@ -70,7 +112,7 @@ class Episode:
     seed: int
     prompt: str
     expected: str
-    verifier_type: str  # "exact" | "ifeval"
+    verifier_type: str  # "exact" | "ifeval" | "ifeval_v2" | "code_tcw" | "rtl_agent" | "lean4"
     meta: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -151,7 +193,7 @@ def seed_band(seed: int) -> int:
     - Band 0 (Train): seeds < 900,000 (standard train range 0 .. 799,999)
     - Band 1 (Public held-out v1.1 test): 900,000..949,999 and 980,000..1,019,999
       (covers both direct DOMAINS_V1_1_NEW calls and canonical d_idx=8,9,10 at seed_offset=900,000)
-    - Band 2 (Private quarterly holdout): 950,000..979,999 and >= 1,020,000
+    - Band 2 (Private quarterly holdout / v2): 950,000..979,999 and >= 1,020,000
       (covers both direct DOMAINS_V1_1_NEW calls and canonical d_idx=8,9,10 at seed_offset=950,000+)
     """
     if seed < 900_000:
@@ -159,3 +201,67 @@ def seed_band(seed: int) -> int:
     if (900_000 <= seed < 950_000) or (980_000 <= seed < 1_020_000):
         return 1
     return 2
+
+
+def is_v2_public_seed(seed: int) -> bool:
+    """Return True if seed falls inside the canonical MizanBench v2.0 public release band (950k..999k odd-1k)."""
+    return 950_000 <= seed <= 999_999 and ((seed // 1_000) % 2 == 1)
+
+
+def is_v2_private_seed(seed: int) -> bool:
+    """Return True if seed falls inside the strictly offline v2.0 private holdout band (>= 1,100,000)."""
+    return seed >= 1_100_000
+
+
+def seed_band_v2(seed: int) -> int:
+    """Four-way disjoint band partition for MizanBench v2.0 domains.
+
+    - 0: Train (< 800,000)
+    - 1: Reserved / Legacy v1 (800,000..949,999 or even-1k in 950k..1,099k)
+    - 2: v2.0 Public Release (950,000..999,999 odd-1k)
+    - 3: v2.0 Strictly Offline Private Quarterly Holdout (>= 1,100,000)
+    """
+    if seed < 800_000:
+        return 0
+    if is_v2_public_seed(seed):
+        return 2
+    if is_v2_private_seed(seed):
+        return 3
+    return 1
+
+
+def compute_saudi_iban_check_digits(bban20: str) -> str:
+    """Compute exact ISO-7064 Mod-97 check digits for a 20-digit Saudi BBAN (bank2 + acct18 -> 24-char IBAN)."""
+    rearranged = f"{bban20}281000"  # S=28, A=10, 00 placeholder
+    rem = int(rearranged) % 97
+    return f"{98 - rem:02d}"
+
+
+def verify_saudi_iban_mod97(iban: str) -> bool:
+    """Deterministic ISO-7064 Mod-97 validator for 24-char Saudi IBANs (`SA` + 22 digits)."""
+    cleaned = iban.replace(" ", "").replace("-", "").upper()
+    if len(cleaned) != 24 or not cleaned.startswith("SA") or not cleaned[2:].isdigit():
+        return False
+    rearranged = cleaned[4:] + "2810" + cleaned[2:4]
+    return int(rearranged) % 97 == 1
+
+
+def compute_luhn_check_digit(prefix9: str) -> str:
+    """Compute the 10th Luhn check digit for a 9-digit Saudi National ID / Iqama prefix."""
+    total = 0
+    for idx, ch in enumerate(prefix9):
+        d = int(ch)
+        if idx % 2 == 0:
+            doubled = d * 2
+            total += doubled - 9 if doubled > 9 else doubled
+        else:
+            total += d
+    return str((10 - (total % 10)) % 10)
+
+
+def verify_luhn_saudi_id(id_str: str) -> bool:
+    """Deterministic 10-digit MoI National ID (`1...`) / Iqama (`2...`) Luhn validator."""
+    cleaned = id_str.strip()
+    if len(cleaned) != 10 or not cleaned.isdigit() or cleaned[0] not in ("1", "2"):
+        return False
+    return compute_luhn_check_digit(cleaned[:9]) == cleaned[9]

@@ -1,38 +1,70 @@
-"""MizanBench — Deterministic Zero-Leakage Arabic & Pan-GCC RLVR Benchmark."""
+"""MizanBench v2.0 — Deterministic Zero-Leakage Arabic & Sovereign Pan-GCC Benchmark."""
 
 from mizanbench.cot_analyzer import analyze_cot_language
 from mizanbench.gym import (
     DOMAINS,
     DOMAINS_V1_0,
+    DOMAINS_V1_1,
     DOMAINS_V1_1_NEW,
+    DOMAINS_V2_0,
+    DOMAINS_V2_NEW,
     PRIVATE_HOLDOUT_SEED_OFFSET,
     PUBLIC_TEST_SEED_OFFSET,
     TRAIN_SEED_MAX,
+    V2_PRIVATE_SEED_OFFSET,
+    V2_PUBLIC_SEED_MAX,
+    V2_PUBLIC_SEED_MIN,
+    V2_PUBLIC_SEED_OFFSET,
     Episode,
     generate_episode,
     generate_gcc_new_split,
     generate_split,
     generate_v1_1_test_split,
+    generate_v2_new_split,
+    generate_v2_private_holdout_split,
+    generate_v2_public_split,
     verify_episode,
+)
+from mizanbench.stats import (
+    exact_mcnemar_test,
+    pearson_correlation,
+    seal_verification_receipt,
+    verify_receipt_signature,
+    wilson_ci_95,
 )
 from mizanbench.verifiers import VerifyResult, verify_exact_rational, verify_lean4_proof
 
 __all__ = [
     "DOMAINS",
     "DOMAINS_V1_0",
+    "DOMAINS_V1_1",
     "DOMAINS_V1_1_NEW",
+    "DOMAINS_V2_0",
+    "DOMAINS_V2_NEW",
     "PRIVATE_HOLDOUT_SEED_OFFSET",
     "PUBLIC_TEST_SEED_OFFSET",
     "TRAIN_SEED_MAX",
+    "V2_PRIVATE_SEED_OFFSET",
+    "V2_PUBLIC_SEED_MAX",
+    "V2_PUBLIC_SEED_MIN",
+    "V2_PUBLIC_SEED_OFFSET",
     "Episode",
     "VerifyResult",
     "analyze_cot_language",
+    "exact_mcnemar_test",
     "generate_episode",
     "generate_gcc_new_split",
     "generate_split",
     "generate_v1_1_test_split",
+    "generate_v2_new_split",
+    "generate_v2_private_holdout_split",
+    "generate_v2_public_split",
+    "pearson_correlation",
+    "seal_verification_receipt",
     "verify_episode",
     "verify_exact_rational",
     "verify_lean4_proof",
+    "verify_receipt_signature",
+    "wilson_ci_95",
 ]
-__version__ = "1.1.0"
+__version__ = "2.0.0"

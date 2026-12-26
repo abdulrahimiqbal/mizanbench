@@ -18,5 +18,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
-      - name: Run unit & zero-leakage verifier tests
+      - name: Lint with ruff
+        run: ruff check mizanbench tests scripts
+      - name: Run unit, TCW sandbox & zero-leakage verifier tests
         run: pytest -v
+      - name: Run automated MizanBench v2.0 Charter & Contamination Audit Gate
+        run: mizanbench audit

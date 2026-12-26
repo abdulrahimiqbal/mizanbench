@@ -6,9 +6,10 @@ import re
 import shutil
 import subprocess
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
+from typing import Any
 
 ARABIC_DIGITS = str.maketrans(
     {
@@ -37,6 +38,7 @@ class VerifyResult:
     extracted: str
     expected: str
     feedback: str
+    details: dict[str, Any] = field(default_factory=dict)
 
 
 def normalize_num_str(s: str) -> str:

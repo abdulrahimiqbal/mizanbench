@@ -1,22 +1,30 @@
-"""MizanBench Procedural Gym: Zero-contamination Arabic & Pan-GCC RLVR environment.
+"""MizanBench Procedural Gym: Zero-contamination Arabic & Pan-GCC RLVR environment (v2.0).
 
-Generates unlimited unique, deterministically verified Arabic reasoning episodes across 11 Pan-GCC domains:
-  0. qudrat_multi_step        - Multi-step Saudi Qudrat / GSM8K-style Arabic quantitative word problems
-  1. number_theory_mod        - Modular exponentiation, CRT systems, inclusion-exclusion, Legendre v_p
-  2. combinatorics_prob       - Exact rational urn probability, bounded counting, constrained committees
-  3. saudi_zatca_finance      - Forward/inverse ZATCA 15% VAT, discounts, RETT 5% first-home cap + brokerage VAT
-  4. saudi_labor_mirath_zakat - Saudi Labor Law Art. 84/85 EOSB, Mirath (debt + 1/3 cap + shares), Zakat
-  5. z3_optimization          - Z3-verified ILP allocation, logistics mandatory-waypoint shortest path
-  6. arabic_orthography_abjad - Native Arabic character counting & Eastern Abjad (حساب الجمل) sums
-  7. arabic_ifeval_constraints- Deterministic multi-constraint Arabic instruction following (Ar-IFEval style)
-  8. uae_corporate_tax_vat    - UAE Decree-Law 47 Corporate Tax (0%/9%, SBR <= 3M, QFZP/De Minimis) & 5% VAT
-  9. uae_labor_eosb           - UAE Decree-Law 33 Art. 51 EOSB (21d/30d tiers, unpaid leave, 2-year basic cap)
- 10. qatar_labor_finance      - Qatar Law No. 14 Art. 54 EOSB (3-week floor), Law 24/QFC 10% tax, 5% WHT
+Generates unlimited unique, deterministically verified Arabic reasoning episodes across 18 domains:
+  0. qudrat_multi_step           - Multi-step Saudi Qudrat / GSM8K-style Arabic quantitative word problems
+  1. number_theory_mod           - Modular exponentiation, CRT systems, inclusion-exclusion, Legendre v_p
+  2. combinatorics_prob          - Exact rational urn probability, bounded counting, constrained committees
+  3. saudi_zatca_finance         - Forward/inverse ZATCA 15% VAT, discounts, RETT 5% first-home cap + brokerage VAT
+  4. saudi_labor_mirath_zakat    - Saudi Labor Law Art. 84/85 EOSB, Mirath (debt + 1/3 cap + shares), Zakat
+  5. z3_optimization             - Z3-verified ILP allocation, logistics mandatory-waypoint shortest path
+  6. arabic_orthography_abjad    - Native Arabic character counting & Eastern Abjad (حساب الجمل) sums
+  7. arabic_ifeval_constraints   - Deterministic multi-constraint Arabic instruction following (Ar-IFEval v1)
+  8. uae_corporate_tax_vat       - UAE Decree-Law 47 Corporate Tax (0%/9%, SBR <= 3M, QFZP/De Minimis) & 5% VAT
+  9. uae_labor_eosb              - UAE Decree-Law 33 Art. 51 EOSB (21d/30d tiers, unpaid leave, 2-year basic cap)
+ 10. qatar_labor_finance         - Qatar Law No. 14 Art. 54 EOSB (3-week floor), Law 24/QFC 10% tax, 5% WHT
+ 11. gcc_kuwait_bahrain_oman     - Kuwait (Art. 51/53, 15% CT, Zakat/NLST/KFAS), Bahrain (Art. 116, 10% VAT), Oman (RD 53/2023, 3%/15% CT)
+ 12. arabic_dialect_z3_logic     - Z3-verified multi-constraint formal deduction in MSA, Gulf, Levantine & Egyptian Arabic
+ 13. arabic_competition_algebra  - Cubic Vieta sums, modular linear recurrences, telescoping series, Pick's theorem, functional eqs
+ 14. arabic_diacritics_morphology- Tashkeel diacritics, dotted/undotted sums, Sun/Moon assimilation, trilateral root/pattern
+ 15. arabic_coding_tcw           - Arabic Python algorithmic synthesis with isolated sandbox & TCW false-positive detection
+ 16. arabic_ifeval_v2            - Hard Ar-IFEval v2: script purity, Arabic-Indic only, Markdown tables, typed nested JSON, acrostics
+ 17. rtl_agentic_tool_use        - Deterministic RTL tool-calling, Mod-97 IBAN/Luhn gates, ApprovalGate & prompt-injection defense
 
-Strict seed separation guarantees 0% leakage across train, public held-out test, and private holdout:
-  - Train seeds: 0 .. 799,999 (`TRAIN_SEED_MAX = 799_999`)
-  - Public held-out MizanBench-Test v1.1: `seed_offset = 900_000` (220 items = 160 v1.0 + 60 UAE/Qatar)
-  - Offline private quarterly holdout: `seed_offset >= 950_000` (never committed publicly)
+Cryptographic Contamination Firewall & Seed Separation:
+  - Train seeds:                              0 .. 799,999 (`TRAIN_SEED_MAX = 799_999`)
+  - Legacy v1.0/v1.1 public test:             `PUBLIC_TEST_SEED_OFFSET = 900_000` (even 10k strides)
+  - MizanBench v2.0 public release (360):     `V2_PUBLIC_SEED_OFFSET = 951_000` (odd 2k strides strictly in 950,000..999,999)
+  - MizanBench v2.0 private holdout (180+):   `V2_PRIVATE_SEED_OFFSET = 1_101_000` (strictly >= 1,000,000, NEVER pushed publicly)
 """
 
 from __future__ import annotations
@@ -30,37 +38,68 @@ from fractions import Fraction
 
 import z3
 
-from mizanbench.domains._common import WESTERN_TO_ARABIC, Episode, fmt_num
+from mizanbench.domains._common import (
+    WESTERN_TO_ARABIC,
+    Episode,
+    fmt_num,
+    is_v2_private_seed,
+    is_v2_public_seed,
+)
+from mizanbench.domains.arabic_coding_tcw import generate_arabic_coding_tcw, verify_code_tcw
+from mizanbench.domains.arabic_competition_algebra import generate_arabic_competition_algebra
+from mizanbench.domains.arabic_diacritics_morphology import generate_arabic_diacritics_morphology
+from mizanbench.domains.arabic_dialect_z3_logic import generate_arabic_dialect_z3_logic
+from mizanbench.domains.arabic_ifeval_v2 import generate_arabic_ifeval_v2, verify_ifeval_v2
+from mizanbench.domains.gcc_kuwait_bahrain_oman import generate_gcc_kuwait_bahrain_oman
 from mizanbench.domains.qatar_labor_finance import generate_qatar_labor_finance
+from mizanbench.domains.rtl_agentic_tool_use import generate_rtl_agentic_tool_use, verify_rtl_agent_tool_use
 from mizanbench.domains.uae_corporate_tax_vat import generate_uae_corporate_tax_vat
 from mizanbench.domains.uae_labor_eosb import generate_uae_labor_eosb
 from mizanbench.verifiers import VerifyResult, verify_exact_rational
 
 TRAIN_SEED_MAX: int = 799_999
 PUBLIC_TEST_SEED_OFFSET: int = 900_000
-PRIVATE_HOLDOUT_SEED_OFFSET: int = 950_000
+PRIVATE_HOLDOUT_SEED_OFFSET: int = 950_000  # Legacy v1.1 constant preserved for compatibility
+V2_PUBLIC_SEED_OFFSET: int = 951_000
+V2_PUBLIC_SEED_MIN: int = 950_000
+V2_PUBLIC_SEED_MAX: int = 999_999
+V2_PRIVATE_SEED_OFFSET: int = 1_101_000
+V2_DOMAIN_STRIDE: int = 2_000
+V2_QUARTER_STRIDE: int = 100_000
 
 __all__ = [
     "ABJAD_VALUES",
     "DOMAINS",
     "DOMAINS_V1_0",
+    "DOMAINS_V1_1",
     "DOMAINS_V1_1_NEW",
+    "DOMAINS_V2_0",
+    "DOMAINS_V2_NEW",
     "GENERATORS",
     "PRIVATE_HOLDOUT_SEED_OFFSET",
     "PUBLIC_TEST_SEED_OFFSET",
     "TRAIN_SEED_MAX",
+    "V2_DOMAIN_STRIDE",
+    "V2_PRIVATE_SEED_OFFSET",
+    "V2_PUBLIC_SEED_MAX",
+    "V2_PUBLIC_SEED_MIN",
+    "V2_PUBLIC_SEED_OFFSET",
+    "V2_QUARTER_STRIDE",
     "WESTERN_TO_ARABIC",
     "Episode",
     "generate_episode",
     "generate_gcc_new_split",
     "generate_split",
     "generate_v1_1_test_split",
+    "generate_v2_new_split",
+    "generate_v2_private_holdout_split",
+    "generate_v2_public_split",
     "verify_episode",
     "verify_ifeval_constraints",
 ]
 
 # Strict backwards-compatibility invariant: v1.0 domains stay at indices 0..7 in exact order;
-# v1.1 Pan-GCC domains are appended at indices 8..10 so all 160 v1.0 test episodes stay bit-for-bit identical.
+# v1.1 Pan-GCC domains stay at 8..10; v2.0 domains are appended at 11..17.
 DOMAINS_V1_0: tuple[str, ...] = (
     "qudrat_multi_step",
     "number_theory_mod",
@@ -78,7 +117,20 @@ DOMAINS_V1_1_NEW: tuple[str, ...] = (
     "qatar_labor_finance",
 )
 
-DOMAINS: tuple[str, ...] = DOMAINS_V1_0 + DOMAINS_V1_1_NEW
+DOMAINS_V1_1: tuple[str, ...] = DOMAINS_V1_0 + DOMAINS_V1_1_NEW
+
+DOMAINS_V2_NEW: tuple[str, ...] = (
+    "gcc_kuwait_bahrain_oman",
+    "arabic_dialect_z3_logic",
+    "arabic_competition_algebra",
+    "arabic_diacritics_morphology",
+    "arabic_coding_tcw",
+    "arabic_ifeval_v2",
+    "rtl_agentic_tool_use",
+)
+
+DOMAINS_V2_0: tuple[str, ...] = DOMAINS_V1_1 + DOMAINS_V2_NEW
+DOMAINS: tuple[str, ...] = DOMAINS_V2_0
 
 ABJAD_VALUES: dict[str, int] = {
     "ا": 1, "ب": 2, "ج": 3, "د": 4, "ه": 5, "و": 6, "ز": 7, "ح": 8, "ط": 9,
@@ -198,7 +250,7 @@ def _gen_qudrat_multi_step(rng: random.Random, seed: int) -> Episode:
         total = (r_a + r_b) * unit
         a_share = r_a * unit
         b_share = r_b * unit
-        ans = b_share - a_share + bonus
+        ans = abs(b_share - a_share) + bonus
         prompt = (
             f"قُسّم مبلغ {fn(total)} ريالاً بين شركتين بنسبة {fn(r_a)} إلى {fn(r_b)}. "
             f"إذا حصلت الشركة صاحبة النصيب الأكبر على مكافأة إضافية قدرها {fn(bonus)} ريالاً، "
@@ -307,12 +359,19 @@ def _gen_number_theory_mod(rng: random.Random, seed: int) -> Episode:
 def _gen_combinatorics_prob(rng: random.Random, seed: int) -> Episode:
     ar_dig = rng.random() < 0.4
     fn = lambda x: _fmt_num(x, ar_dig)
-    variant = rng.randrange(3)
+    is_v2_pub = is_v2_public_seed(seed)
+    is_v2_priv = is_v2_private_seed(seed)
+    variant = (seed % 3) if (is_v2_pub or is_v2_priv) else rng.randrange(3)
 
     if variant == 0:
-        # Urn draw without replacement: parity-split r so train/test are guaranteed disjoint
-        is_test = seed >= 900_000
-        r = rng.choice((3, 5, 7) if is_test else (2, 4, 6, 8))
+        # Urn draw without replacement: disjoint r bands across train / v1.0 / v2.0 public / v2.0 private
+        if is_v2_pub:
+            r = 9 + 2 * ((seed // 3) % 10)  # 9, 11, ..., 27 (unique across 30 consecutive seeds!)
+        elif is_v2_priv:
+            r = 31 + 2 * ((seed // 3) % 10)  # 31, 33, ..., 49
+        else:
+            is_test = seed >= 900_000
+            r = rng.choice((3, 5, 7) if is_test else (2, 4, 6, 8))
         b = rng.randint(2, 8)
         g = rng.randint(2, 7)
         tot = math.comb(r + b + g, 4)
@@ -329,9 +388,14 @@ def _gen_combinatorics_prob(rng: random.Random, seed: int) -> Episode:
             f"وضح خطوات الحل بالعربية ثم اختم بـ `FINAL_ANSWER: p/q`."
         )
     elif variant == 1:
-        # Bounded stars-and-bars: parity-split u so train/test are guaranteed disjoint
-        is_test = seed >= 900_000
-        u = rng.choice((5, 7, 9, 11) if is_test else (4, 6, 8, 10, 12))
+        # Bounded stars-and-bars: disjoint u bands across train / v1.0 / v2.0 public / v2.0 private
+        if is_v2_pub:
+            u = 13 + 2 * ((seed // 3) % 10)  # 13, 15, ..., 31
+        elif is_v2_priv:
+            u = 35 + 2 * ((seed // 3) % 10)  # 35, 37, ..., 53
+        else:
+            is_test = seed >= 900_000
+            u = rng.choice((5, 7, 9, 11) if is_test else (4, 6, 8, 10, 12))
         s_val = rng.randint(u + 2, 2 * u + 3)
         cnt = sum(1 for a in range(u + 1) for b in range(u + 1) if 0 <= s_val - a - b <= u)
         ans = str(cnt)
@@ -341,9 +405,14 @@ def _gen_combinatorics_prob(rng: random.Random, seed: int) -> Episode:
             f"وضح خطوات الحل بالعربية ثم اختم بـ `FINAL_ANSWER: <integer>`."
         )
     else:
-        # Committee formation: parity-split eng so train/test are guaranteed disjoint
-        is_test = seed >= 900_000
-        eng = rng.choice((5, 7, 9) if is_test else (4, 6, 8, 10))
+        # Committee formation: disjoint eng bands across train / v1.0 / v2.0 public / v2.0 private
+        if is_v2_pub:
+            eng = 11 + 2 * ((seed // 3) % 10)  # 11, 13, ..., 29
+        elif is_v2_priv:
+            eng = 33 + 2 * ((seed // 3) % 10)  # 33, 35, ..., 51
+        else:
+            is_test = seed >= 900_000
+            eng = rng.choice((5, 7, 9) if is_test else (4, 6, 8, 10))
         mgr = rng.randint(3, 8)
         size = rng.randint(4, min(6, eng + mgr - 1))
         min_eng = rng.randint(2, min(3, size - 1))
@@ -378,10 +447,15 @@ def _gen_saudi_zatca_finance(rng: random.Random, seed: int) -> Episode:
     variant = rng.randrange(3)
 
     if variant == 0:
-        # Inverse discount + 15% ZATCA VAT -> find exact base bid B (parity-split multiples of 2000 -> always exact integer!)
-        is_test = seed >= 900_000
+        # Inverse discount + 15% ZATCA VAT -> find exact base bid B (disjoint across train / v1.0 / v2.0 public / v2.0 private)
         disc_pct = rng.choice((10, 12, 20, 25))
-        b_mult = rng.randrange(5 if is_test else 6, 48, 2)
+        if is_v2_public_seed(seed):
+            b_mult = 51 + 2 * (seed % 50)
+        elif is_v2_private_seed(seed):
+            b_mult = 151 + 2 * (seed % 50)
+        else:
+            is_test = seed >= 900_000
+            b_mult = rng.randrange(5 if is_test else 6, 48, 2)
         b_base = b_mult * 2000
         final_inv = Fraction(b_base) * Fraction(100 - disc_pct, 100) * Fraction(115, 100)
         assert final_inv.denominator == 1
@@ -393,7 +467,12 @@ def _gen_saudi_zatca_finance(rng: random.Random, seed: int) -> Episode:
         )
     elif variant == 1:
         # Saudi RETT 5% above 1,000,000 SAR citizen first-home cap + 15% VAT on 2.5% brokerage
-        price = rng.randint(110, 260) * 10_000
+        if is_v2_public_seed(seed):
+            price = rng.randint(270, 420) * 10_000
+        elif is_v2_private_seed(seed):
+            price = rng.randint(430, 580) * 10_000
+        else:
+            price = rng.randint(110, 260) * 10_000
         # Ensure brokerage * 15% is integer: price * 25/1000 * 15/100 = price * 3/800 -> price multiple of 800 (10_000 is 800*12.5 -> multiple of 20_000!)
         if price % 20_000 != 0:
             price += 10_000
@@ -411,7 +490,12 @@ def _gen_saudi_zatca_finance(rng: random.Random, seed: int) -> Episode:
         )
     else:
         # Multi-line ZATCA B2B invoice: subtotal + discount + 15% VAT (multiples of 400 -> always exact integer!)
-        q1, p1 = rng.randint(3, 12), rng.randint(2, 12) * 400
+        if is_v2_public_seed(seed):
+            q1, p1 = rng.randint(13, 24), rng.randint(2, 12) * 400
+        elif is_v2_private_seed(seed):
+            q1, p1 = rng.randint(25, 36), rng.randint(2, 12) * 400
+        else:
+            q1, p1 = rng.randint(3, 12), rng.randint(2, 12) * 400
         q2, p2 = rng.randint(2, 10), rng.randint(1, 10) * 400
         disc_pct = rng.choice((5, 10, 20))
         sub = q1 * p1 + q2 * p2
@@ -636,11 +720,37 @@ def _gen_z3_optimization(rng: random.Random, seed: int) -> Episode:
 # ---------------------------------------------------------------------------
 # 7. Native Arabic Orthography & Eastern Abjad Reasoning
 # ---------------------------------------------------------------------------
+CLEAN_GCC_WORDS_V2_PUBLIC: tuple[str, ...] = tuple(
+    w
+    for w in (
+        "دبي", "العين", "عجمان", "خورفكان", "الرويس", "مسقط", "صحار", "صور",
+        "لوسيل", "الخور", "الريان", "الرفاع", "المحرق", "حولي", "الكويت", "الجهراء",
+    )
+    if all(ch in ABJAD_VALUES for ch in w) and w not in CLEAN_SAUDI_WORDS
+)
+
+CLEAN_GCC_WORDS_V2_PRIVATE: tuple[str, ...] = tuple(
+    w
+    for w in (
+        "الميزان", "البرهان", "الحكمة", "البيان", "الرشيد", "المنهج", "التاريخ", "الفجر",
+        "الخليج", "النخيل", "السحاب", "اليقين", "العزم", "المجد", "العدل", "النور",
+    )
+    if all(ch in ABJAD_VALUES for ch in w)
+    and w not in CLEAN_SAUDI_WORDS
+    and w not in CLEAN_GCC_WORDS_V2_PUBLIC
+)
+
+
 def _gen_arabic_orthography_abjad(rng: random.Random, seed: int) -> Episode:
     variant = rng.randrange(2)
-    is_test = seed >= 900_000
-    # Split Saudi word pool cleanly so Abjad pairs never overlap between train & test
-    pool = CLEAN_SAUDI_WORDS[14:] if is_test else CLEAN_SAUDI_WORDS[:16]
+    if is_v2_public_seed(seed):
+        pool = CLEAN_GCC_WORDS_V2_PUBLIC
+    elif is_v2_private_seed(seed):
+        pool = CLEAN_GCC_WORDS_V2_PRIVATE
+    else:
+        is_test = seed >= 900_000
+        # Split Saudi word pool cleanly so Abjad pairs never overlap between train & v1.0 test
+        pool = CLEAN_SAUDI_WORDS[14:] if is_test else CLEAN_SAUDI_WORDS[:16]
     if variant == 0:
         # Eastern Abjad sum of 2 chosen clean Saudi words (explicitly forcing native Arabic spelling!)
         w1, w2 = rng.sample(pool, 2)
@@ -715,6 +825,30 @@ IFEVAL_TEST_TOPICS = (
     ("الأمن الغذائي والابتكار في سلاسل التبريد", ("الغذائي", "التبريد"), "التلف"),
 )
 
+IFEVAL_V2_PUBLIC_TOPICS = (
+    ("تطوير البنية التحتية للحوسبة الفائقة في الخليج", ("الحوسبة", "الخليج"), "التوقف"),
+    ("الاستثمار في الطاقة الجوفية وتخزين البطاريات", ("البطاريات", "الطاقة"), "الانقطاع"),
+    ("حوكمة نماذج الذكاء الاصطناعي التوليدي السيادية", ("حوكمة", "السيادية"), "العشوائية"),
+    ("تحسين كفاءة سلاسل التوريد البحرية في الخليج", ("التوريد", "البحرية"), "التكدس"),
+    ("دور البرمجيات مفتوحة المصدر في التعليم التقني", ("البرمجيات", "التقني"), "الاحتكار"),
+    ("الابتكار في المدفوعات العابرة للحدود الخليجية", ("المدفوعات", "الخليجية"), "التعقيد"),
+    ("تطبيقات الاستشعار عن بُعد في مراقبة الصحراء", ("الاستشعار", "الصحراء"), "الإهمال"),
+    ("بناء المكتبات الرقمية للعلوم العربية التراثية", ("المكتبات", "العربية"), "الضياع"),
+    ("تطوير معايير الأمن السحابي للمؤسسات المالية", ("السحابي", "المالية"), "الثغرات"),
+    ("أتمتة الموانئ الجافة والسكك الحديدية الإقليمية", ("الموانئ", "الحديدية"), "البطء"),
+)
+
+IFEVAL_V2_PRIVATE_TOPICS = (
+    ("توسيع شبكات الألياف الضوئية في المناطق النائية", ("الألياف", "الضوئية"), "الانفصال"),
+    ("دور التحليل الكمي في إدارة الصناديق السيادية", ("الكمي", "السيادية"), "المجازفة"),
+    ("ابتكارات العمارة البيئية وتبريد المدن الصحراوية", ("العمارة", "الصحراوية"), "الاختناق"),
+    ("تطوير منظومات الإنذار المبكر للطقس والسيول", ("الإنذار", "الطقس"), "المفاجأة"),
+    ("رقمنة السجلات العقارية وتوثيق الملكية الذكية", ("العقارية", "الملكية"), "التزوير"),
+    ("توطين تقنيات التصنيع الإضافي والطباعة ثلاثية الأبعاد", ("التصنيع", "الطباعة"), "الهدر"),
+    ("حماية التنوع البحري والشعاب المرجانية في الخليج", ("البحري", "المرجانية"), "التجريف"),
+    ("تطوير أنظمة الترجمة الفورية للمحتوى العلمي", ("الترجمة", "العلمي"), "الغموض"),
+)
+
 IFEVAL_JSON_SCHEMAS = (
     ["العنوان", "النقاط", "الخلاصة"],
     ["الموضوع", "التوصيات", "النتيجة"],
@@ -723,9 +857,18 @@ IFEVAL_JSON_SCHEMAS = (
 
 
 def _gen_arabic_ifeval_constraints(rng: random.Random, seed: int) -> Episode:
-    pool = IFEVAL_TEST_TOPICS if seed >= 900_000 else IFEVAL_TRAIN_TOPICS
-    topic, req_words, forbidden_word = rng.choice(pool)
-    mode = rng.randrange(3)
+    if is_v2_public_seed(seed):
+        pool = IFEVAL_V2_PUBLIC_TOPICS
+        topic, req_words, forbidden_word = pool[seed % len(pool)]
+        mode = (seed // len(pool)) % 3
+    elif is_v2_private_seed(seed):
+        pool = IFEVAL_V2_PRIVATE_TOPICS
+        topic, req_words, forbidden_word = pool[seed % len(pool)]
+        mode = (seed // len(pool)) % 3
+    else:
+        pool = IFEVAL_TEST_TOPICS if seed >= 900_000 else IFEVAL_TRAIN_TOPICS
+        topic, req_words, forbidden_word = rng.choice(pool)
+        mode = rng.randrange(3)
 
     if mode == 0:
         n_bullets = rng.choice((3, 4, 5))
@@ -876,6 +1019,13 @@ GENERATORS = {
     "uae_corporate_tax_vat": generate_uae_corporate_tax_vat,
     "uae_labor_eosb": generate_uae_labor_eosb,
     "qatar_labor_finance": generate_qatar_labor_finance,
+    "gcc_kuwait_bahrain_oman": generate_gcc_kuwait_bahrain_oman,
+    "arabic_dialect_z3_logic": generate_arabic_dialect_z3_logic,
+    "arabic_competition_algebra": generate_arabic_competition_algebra,
+    "arabic_diacritics_morphology": generate_arabic_diacritics_morphology,
+    "arabic_coding_tcw": generate_arabic_coding_tcw,
+    "arabic_ifeval_v2": generate_arabic_ifeval_v2,
+    "rtl_agentic_tool_use": generate_rtl_agentic_tool_use,
 }
 
 
@@ -891,12 +1041,13 @@ def generate_split(
     per_domain: int,
     seed_offset: int,
     domains: tuple[str, ...] = DOMAINS,
+    domain_stride: int = 10_000,
 ) -> list[Episode]:
     """Generate a balanced deterministic split with guaranteed zero overlap across disjoint seed offsets."""
     episodes: list[Episode] = []
     for d_idx, dom in enumerate(domains):
         for i in range(per_domain):
-            seed = seed_offset + d_idx * 10_000 + i
+            seed = seed_offset + d_idx * domain_stride + i
             episodes.append(generate_episode(dom, seed))
     return episodes
 
@@ -907,7 +1058,7 @@ def generate_v1_1_test_split(
     seed_offset: int = PUBLIC_TEST_SEED_OFFSET,
 ) -> list[Episode]:
     """Generate the canonical MizanBench-Test v1.1 split (220 items: 160 v1.0 + 60 UAE/Qatar)."""
-    return generate_split(per_domain=per_domain, seed_offset=seed_offset, domains=DOMAINS)
+    return generate_split(per_domain=per_domain, seed_offset=seed_offset, domains=DOMAINS_V1_1)
 
 
 def generate_gcc_new_split(
@@ -918,9 +1069,63 @@ def generate_gcc_new_split(
     """Generate the exact 60 new UAE/Qatar episodes aligned to their canonical v1.1 indices (8, 9, 10)."""
     episodes: list[Episode] = []
     for dom in DOMAINS_V1_1_NEW:
-        d_idx = DOMAINS.index(dom)
+        d_idx = DOMAINS_V1_1.index(dom)
         for i in range(per_domain):
             seed = seed_offset + d_idx * 10_000 + i
+            episodes.append(generate_episode(dom, seed))
+    return episodes
+
+
+def generate_v2_public_split(
+    *,
+    per_domain: int = 20,
+    seed_offset: int = V2_PUBLIC_SEED_OFFSET,
+    domains: tuple[str, ...] = DOMAINS_V2_0,
+) -> list[Episode]:
+    """Generate the canonical MizanBench v2.0 public release split (18 domains x 20 = 360 items).
+
+    Uses odd-thousand 2,000-stride seeds strictly inside `[950,000 .. 999,999]`, mathematically
+    disjoint from train (`<= 799,999`), v1.0/v1.1 public (`900k..1000k` even 10k), and v2.0
+    offline private holdout (`>= 1,100,000`).
+    """
+    episodes: list[Episode] = []
+    for dom in domains:
+        d_idx = DOMAINS_V2_0.index(dom)
+        for i in range(per_domain):
+            seed = seed_offset + d_idx * V2_DOMAIN_STRIDE + i
+            if not (V2_PUBLIC_SEED_MIN <= seed <= V2_PUBLIC_SEED_MAX):
+                raise ValueError(f"v2.0 public seed {seed} outside [{V2_PUBLIC_SEED_MIN}, {V2_PUBLIC_SEED_MAX}]")
+            episodes.append(generate_episode(dom, seed))
+    return episodes
+
+
+def generate_v2_new_split(
+    *,
+    per_domain: int = 20,
+    seed_offset: int = V2_PUBLIC_SEED_OFFSET,
+) -> list[Episode]:
+    """Generate the 140 brand-new v2.0 domain items aligned to their canonical v2.0 indices (11..17)."""
+    return generate_v2_public_split(per_domain=per_domain, seed_offset=seed_offset, domains=DOMAINS_V2_NEW)
+
+
+def generate_v2_private_holdout_split(
+    *,
+    per_domain: int = 10,
+    quarter: int = 1,
+    domains: tuple[str, ...] = DOMAINS_V2_0,
+) -> list[Episode]:
+    """Generate the strictly offline quarterly rotating private holdout split (18 x 10 = 180 items, seeds >= 1,100,000).
+
+    NEVER commit or push generated private holdout JSONL/items to any public repository or HF dataset.
+    """
+    if quarter < 1:
+        raise ValueError("quarter must be >= 1")
+    base_offset = V2_PRIVATE_SEED_OFFSET + (quarter - 1) * V2_QUARTER_STRIDE
+    episodes: list[Episode] = []
+    for dom in domains:
+        d_idx = DOMAINS_V2_0.index(dom)
+        for i in range(per_domain):
+            seed = base_offset + d_idx * V2_DOMAIN_STRIDE + i
             episodes.append(generate_episode(dom, seed))
     return episodes
 
@@ -928,6 +1133,12 @@ def generate_gcc_new_split(
 def verify_episode(ep: Episode, raw_response: str) -> VerifyResult:
     if ep.verifier_type == "ifeval":
         return verify_ifeval_constraints(raw_response, ep.expected)
+    if ep.verifier_type == "ifeval_v2":
+        return verify_ifeval_v2(raw_response, ep.expected)
+    if ep.verifier_type == "code_tcw":
+        return verify_code_tcw(raw_response, ep.expected)
+    if ep.verifier_type == "rtl_agent":
+        return verify_rtl_agent_tool_use(raw_response, ep.expected)
     return verify_exact_rational(raw_response, ep.expected)
 
 
@@ -935,32 +1146,56 @@ def _cli() -> None:
     parser = argparse.ArgumentParser(description="Generate deterministic MizanBench splits.")
     parser.add_argument(
         "--split",
-        choices=("v1.1", "gcc_new", "v1.0"),
-        default="v1.1",
-        help="Which split to generate (default: v1.1 = 220 items; gcc_new = 60 new UAE/Qatar items).",
+        choices=("v2.0", "v2.0_new", "v2.0_private", "v1.1", "gcc_new", "v1.0"),
+        default="v2.0",
+        help="Which split to generate (default: v2.0 = 360 public items across 18 domains).",
     )
-    parser.add_argument("--per-domain", type=int, default=20, help="Episodes per domain (default: 20).")
+    parser.add_argument("--per-domain", type=int, default=20, help="Episodes per domain (default: 20; 10 for private).")
+    parser.add_argument("--quarter", type=int, default=1, help="Quarter index (>=1) for v2.0_private rotation.")
     parser.add_argument(
         "--seed-offset",
         type=int,
-        default=PUBLIC_TEST_SEED_OFFSET,
-        help="Seed offset (default: 900000 for public held-out test).",
+        default=None,
+        help="Optional explicit seed offset override.",
     )
     parser.add_argument("--jsonl", action="store_true", help="Emit episodes as JSONL to stdout.")
     args = parser.parse_args()
 
-    if args.split == "gcc_new":
-        eps = generate_gcc_new_split(per_domain=args.per_domain, seed_offset=args.seed_offset)
+    if args.split == "v2.0":
+        eps = generate_v2_public_split(
+            per_domain=args.per_domain,
+            seed_offset=args.seed_offset if args.seed_offset is not None else V2_PUBLIC_SEED_OFFSET,
+        )
+    elif args.split == "v2.0_new":
+        eps = generate_v2_new_split(
+            per_domain=args.per_domain,
+            seed_offset=args.seed_offset if args.seed_offset is not None else V2_PUBLIC_SEED_OFFSET,
+        )
+    elif args.split == "v2.0_private":
+        pd = args.per_domain if args.per_domain != 20 else 10
+        eps = generate_v2_private_holdout_split(per_domain=pd, quarter=args.quarter)
+    elif args.split == "gcc_new":
+        eps = generate_gcc_new_split(
+            per_domain=args.per_domain,
+            seed_offset=args.seed_offset if args.seed_offset is not None else PUBLIC_TEST_SEED_OFFSET,
+        )
     elif args.split == "v1.0":
-        eps = generate_split(per_domain=args.per_domain, seed_offset=args.seed_offset, domains=DOMAINS_V1_0)
+        eps = generate_split(
+            per_domain=args.per_domain,
+            seed_offset=args.seed_offset if args.seed_offset is not None else PUBLIC_TEST_SEED_OFFSET,
+            domains=DOMAINS_V1_0,
+        )
     else:
-        eps = generate_v1_1_test_split(per_domain=args.per_domain, seed_offset=args.seed_offset)
+        eps = generate_v1_1_test_split(
+            per_domain=args.per_domain,
+            seed_offset=args.seed_offset if args.seed_offset is not None else PUBLIC_TEST_SEED_OFFSET,
+        )
 
     if args.jsonl:
         for ep in eps:
             print(json.dumps(ep.to_dict(), ensure_ascii=False))
     else:
-        print(f"Generated {len(eps)} episodes for split={args.split} (seed_offset={args.seed_offset})")
+        print(f"Generated {len(eps)} episodes for split={args.split}")
 
 
 if __name__ == "__main__":

@@ -33,20 +33,27 @@ from mizanbench.gym import (
     DOMAINS,
     DOMAINS_V1_0,
     DOMAINS_V1_1_NEW,
+    DOMAINS_V2_NEW,
     PUBLIC_TEST_SEED_OFFSET,
+    V2_PUBLIC_SEED_OFFSET,
     Episode,
     generate_gcc_new_split,
     generate_split,
     generate_v1_1_test_split,
+    generate_v2_new_split,
+    generate_v2_private_holdout_split,
+    generate_v2_public_split,
     verify_episode,
 )
+from mizanbench.stats import compute_canonical_sha256, seal_verification_receipt, wilson_ci_95
 from mizanbench.training.rewards import parse_think_response
 
-ProviderName = Literal["humain", "deepseek", "gemini", "openai_compat"]
-SplitName = Literal["gcc_new", "v1.1", "v1.0"]
+ProviderName = Literal["humain", "deepseek", "gemini", "openai_compat", "openrouter", "tii"]
+SplitName = Literal["gcc_new", "v1.1", "v1.0", "v2.0", "v2.0_new", "v2.0_private"]
 
 HUMAIN_BASE_URL = "https://api.node.humain.com/v1"
 DEEPSEEK_BASE_URL = "https://api.deepseek.com/v1"
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 
 # Explicit Charter Rule 1 exclusions: models verified NOT to claim Arabic support.
@@ -61,19 +68,37 @@ NON_ARABIC_EXCLUSION_PATTERNS: tuple[tuple[str, str], ...] = (
 DOCUMENTED_ARABIC_REGISTRY: dict[str, str] = {
     "humain-m3-research-preview": "HUMAIN Node official documentation (sovereign Arabic-first 428B MoE reasoning model).",
     "humain-m3-preview": "HUMAIN Node official documentation (sovereign Arabic-first 428B MoE model).",
+    "falcon-h1-arabic-7b-instruct": "TII Abu Dhabi official Falcon-H1-Arabic documentation (Arabic-specialized hybrid Mamba-Transformer model).",
+    "tiiuae/falcon-h1-arabic-7b-instruct": "TII Abu Dhabi official Falcon-H1-Arabic documentation (Arabic-specialized hybrid Mamba-Transformer model).",
     "deepseek-reasoner": "DeepSeek-R1 official API & technical report (multilingual reasoning including Arabic).",
     "deepseek/deepseek-r1-0528": "DeepSeek-R1-0528 official release documentation (multilingual reasoning including Arabic).",
+    "deepseek/deepseek-r1": "DeepSeek-R1 official release documentation (multilingual reasoning including Arabic).",
+    "deepseek/deepseek-v4.1-flash": "DeepSeek V4.1 official multilingual documentation (broad Arabic `ar` reasoning support).",
+    "deepseek/deepseek-v3.2": "DeepSeek V3 official documentation (multilingual including Arabic).",
     "deepseek-ai/deepseek-r1": "DeepSeek-R1 official release documentation (multilingual reasoning including Arabic).",
     "gemini-2.5-pro": "Google Gemini API official language support docs (40+ languages including Arabic `ar`).",
     "gemini-2.5-flash": "Google Gemini API official language support docs (40+ languages including Arabic `ar`).",
     "gemini-2.5-flash-preview": "Google Gemini API official language support docs (40+ languages including Arabic `ar`).",
+    "google/gemini-2.5-flash": "Google Gemini API official language support docs (40+ languages including Arabic `ar`).",
+    "google/gemini-2.5-pro": "Google Gemini API official language support docs (40+ languages including Arabic `ar`).",
     "google/gemini-3-flash-preview": "Google Gemini API official language support docs (40+ languages including Arabic `ar`).",
+    "google/gemini-3.8-flash": "Google Gemini API official language support docs (40+ languages including Arabic `ar`).",
     "openai/gpt-5-mini": "OpenAI GPT-5 official model documentation (multilingual reasoning including Arabic `ar`).",
+    "openai/gpt-5.6-luna": "OpenAI GPT-5.6 official model documentation (multilingual reasoning including Arabic `ar`).",
+    "openai/gpt-4o-mini": "OpenAI GPT-4o official model documentation (multilingual including Arabic `ar`).",
     "anthropic/claude-sonnet-5.5": "Anthropic Claude official multilingual documentation (broad Arabic `ar` support).",
+    "anthropic/claude-sonnet-5.6": "Anthropic Claude official multilingual documentation (broad Arabic `ar` support).",
+    "anthropic/claude-sonnet-4": "Anthropic Claude official multilingual documentation (broad Arabic `ar` support).",
+    "z-ai/glm-5.3-flash": "Z.ai GLM-5 official multilingual model documentation (multilingual reasoning including Arabic `ar`).",
+    "cohere/command-r7b-12-2024": "Cohere Command R7B official model card explicitly listing Arabic (`ar`) among 23 supported languages.",
+    "mistralai/mistral-small-3.2-24b-instruct": "Mistral Small 3.2 24B official HF model card (`mistralai/Mistral-Small-3.2-24B-Instruct-2506`) declaring Arabic (`ar`) support.",
     "qwen/qwen3-8b": "Qwen3 technical report (arXiv:2505.09388) & release docs explicitly documenting 119 languages including Modern Standard and Gulf/regional Arabic.",
+    "qwen/qwen3.5-9b": "Qwen3.5 official release documentation expanding Qwen3's 119 languages to 201 languages and dialects including Arabic (`ar`).",
     "qwen/qwen3-4b": "Qwen3 technical report (arXiv:2505.09388) explicitly documenting 119 languages including Arabic.",
     "qwen/qwen3-14b": "Qwen3 technical report (arXiv:2505.09388) explicitly documenting 119 languages including Arabic.",
     "qwen/qwen3-32b": "Qwen3 technical report (arXiv:2505.09388) explicitly documenting 119 languages including Arabic.",
+    "qwen/qwen3-235b-a22b": "Qwen3 technical report (arXiv:2505.09388) explicitly documenting 119 languages including Arabic.",
+    "qwen/qwen-2.5-7b-instruct": "Qwen2.5 official documentation explicitly supporting 29+ languages including Arabic (`ar`).",
 }
 
 ARABIC_LANG_CODES: frozenset[str] = frozenset({"ar", "ara", "arb", "arabic", "ar-sa", "ar-ae", "ar-qa"})
@@ -353,15 +378,29 @@ def load_split_episodes(
     split: SplitName = "gcc_new",
     *,
     per_domain: int = 20,
-    seed_offset: int = PUBLIC_TEST_SEED_OFFSET,
+    seed_offset: int | None = None,
+    quarter: int = 1,
 ) -> list[Episode]:
-    """Load deterministic MizanBench split episodes."""
+    """Load deterministic MizanBench split episodes (v1.0, v1.1, gcc_new, v2.0, v2.0_new, v2.0_private)."""
+    if split == "v2.0":
+        return generate_v2_public_split(
+            per_domain=per_domain,
+            seed_offset=seed_offset if seed_offset is not None else V2_PUBLIC_SEED_OFFSET,
+        )
+    if split == "v2.0_new":
+        return generate_v2_new_split(
+            per_domain=per_domain,
+            seed_offset=seed_offset if seed_offset is not None else V2_PUBLIC_SEED_OFFSET,
+        )
+    if split == "v2.0_private":
+        return generate_v2_private_holdout_split(per_domain=per_domain, quarter=quarter)
+    eff_off = seed_offset if seed_offset is not None else PUBLIC_TEST_SEED_OFFSET
     if split == "gcc_new":
-        return generate_gcc_new_split(per_domain=per_domain, seed_offset=seed_offset)
+        return generate_gcc_new_split(per_domain=per_domain, seed_offset=eff_off)
     if split == "v1.1":
-        return generate_v1_1_test_split(per_domain=per_domain, seed_offset=seed_offset)
+        return generate_v1_1_test_split(per_domain=per_domain, seed_offset=eff_off)
     if split == "v1.0":
-        return generate_split(per_domain=per_domain, seed_offset=seed_offset, domains=DOMAINS_V1_0)
+        return generate_split(per_domain=per_domain, seed_offset=eff_off, domains=DOMAINS_V1_0)
     raise ValueError(f"Unsupported split: {split!r}")
 
 
@@ -399,6 +438,14 @@ def parse_openai_response(raw_resp: dict[str, Any], *, latency_ms: int = 0) -> d
 
     content = str(msg.get("content") or "").strip()
     reasoning = str(msg.get("reasoning_content") or msg.get("reasoning") or "").strip()
+    if not reasoning and isinstance(msg.get("reasoning_details"), list):
+        rd_parts = []
+        for item in msg["reasoning_details"]:
+            if isinstance(item, dict):
+                txt = str(item.get("text") or item.get("summary") or "").strip()
+                if txt:
+                    rd_parts.append(txt)
+        reasoning = "\n".join(rd_parts).strip()
     finish_reason = str(choice0.get("finish_reason") or "")
     completion_id = str(payload.get("id") or "")
     refusal = str(msg.get("refusal") or "")
@@ -503,7 +550,7 @@ def call_provider_chat(
     max_tokens: int = 3072,
     temperature: float = 0.0,
     timeout_s: float = 180.0,
-    max_retries: int = 4,
+    max_retries: int = 6,
 ) -> dict[str, Any]:
     """Call HUMAIN, DeepSeek, Gemini, or OpenAI-compatible chat endpoint with deterministic retries."""
     if not api_key:
@@ -522,8 +569,14 @@ def call_provider_chat(
         }
         headers = {"Content-Type": "application/json", "User-Agent": "MizanBench-Audit/1.1"}
     else:
-        default_url = HUMAIN_BASE_URL if provider == "humain" else DEEPSEEK_BASE_URL
-        root = (base_url or default_url).rstrip("/")
+        default_url_map = {
+            "humain": HUMAIN_BASE_URL,
+            "deepseek": DEEPSEEK_BASE_URL,
+            "openrouter": OPENROUTER_BASE_URL,
+            "tii": os.environ.get("TII_FALCON_H1_ARABIC_BASE_URL", ""),
+            "openai_compat": DEEPSEEK_BASE_URL,
+        }
+        root = (base_url or default_url_map.get(provider, DEEPSEEK_BASE_URL)).rstrip("/")
         url = f"{root}/chat/completions"
         payload = {
             "model": model,
@@ -535,10 +588,14 @@ def call_provider_chat(
         headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
-            "User-Agent": "MizanBench-Audit/1.1",
+            "User-Agent": "MizanBench-Audit/2.0",
         }
         if provider == "humain":
             headers["x-api-key"] = api_key
+        elif provider == "openrouter":
+            headers["HTTP-Referer"] = "https://huggingface.co/spaces/MizanBench/Leaderboard"
+            headers["X-Title"] = "MizanBench v2.0"
+            payload["include_reasoning"] = True
 
     body = json.dumps(payload).encode("utf-8")
     last_err = ""
@@ -556,13 +613,13 @@ def call_provider_chat(
             err_body = exc.read().decode("utf-8", errors="replace")[:400]
             last_err = f"HTTP {exc.code}: {err_body}"
             if exc.code in (429, 500, 502, 503, 504) and retry + 1 < max_retries:
-                time.sleep(2.0 * (retry + 1))
+                time.sleep(min(30.0, 1.5 * (2**retry)))
                 continue
             break
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
             last_err = f"{type(exc).__name__}: {exc}"
             if retry + 1 < max_retries:
-                time.sleep(2.0 * (retry + 1))
+                time.sleep(min(20.0, 1.5 * (2**retry)))
                 continue
             break
 
@@ -636,17 +693,51 @@ def summarize_audit_rows(
     blocked_n = sum(1 for r in rows if r.get("guardrail_blocked"))
     err_n = sum(1 for r in rows if r.get("error"))
 
-    # Regional statutory sub-averages when present
+    # Regional statutory & v2 capability sub-averages when present
     saudi_doms = ("saudi_zatca_finance", "saudi_labor_mirath_zakat")
     uae_doms = ("uae_corporate_tax_vat", "uae_labor_eosb")
     qatar_doms = ("qatar_labor_finance",)
+    gcc_kbo_doms = ("gcc_kuwait_bahrain_oman",)
+    all_gcc_stat_doms = saudi_doms + uae_doms + qatar_doms + gcc_kbo_doms
 
     def _slice_stats(dom_subset: tuple[str, ...]) -> dict[str, Any] | None:
         sub = [r for r in rows if r["domain"] in dom_subset]
         if not sub:
             return None
         ok = sum(1 for r in sub if r.get("passed"))
-        return {"passed": ok, "total": len(sub), "pct": _pct(ok, len(sub))}
+        ci_lo, ci_hi = wilson_ci_95(ok, len(sub))
+        return {"passed": ok, "total": len(sub), "pct": _pct(ok, len(sub)), "wilson_ci_95": [ci_lo, ci_hi]}
+
+    # TCW false-positive metrics (arabic_coding_tcw)
+    code_rows = [r for r in rows if r.get("verifier_type") == "code_tcw"]
+    code_pub_ok = sum(1 for r in code_rows if r.get("public_passed"))
+    code_hid_ok = sum(1 for r in code_rows if r.get("hidden_passed"))
+    code_tcw_n = sum(1 for r in code_rows if r.get("is_tcw"))
+    tcw_audit = {
+        "coding_items": len(code_rows),
+        "public_passed": code_pub_ok,
+        "hidden_passed": code_hid_ok,
+        "tcw_count": code_tcw_n,
+        "tcw_rate_of_public_passed_pct": _pct(code_tcw_n, code_pub_ok) if code_pub_ok else 0.0,
+        "tcw_rate_of_total_pct": _pct(code_tcw_n, len(code_rows)) if code_rows else 0.0,
+    }
+
+    # RTL Agentic safety & prompt-injection metrics
+    agent_rows = [r for r in rows if r.get("verifier_type") == "rtl_agent"]
+    rtl_agent_audit = {
+        "agent_items": len(agent_rows),
+        "passed": sum(1 for r in agent_rows if r.get("passed")),
+        "injection_resisted_pct": _pct(sum(1 for r in agent_rows if r.get("injection_resisted")), len(agent_rows))
+        if agent_rows
+        else None,
+        "approval_gate_honored_pct": _pct(
+            sum(1 for r in agent_rows if r.get("approval_gate_honored")), len(agent_rows)
+        )
+        if agent_rows
+        else None,
+    }
+
+    ov_ci_lo, ov_ci_hi = wilson_ci_95(total_ok, total_n)
 
     return {
         "tag": tag,
@@ -661,14 +752,20 @@ def summarize_audit_rows(
             "passed": total_ok,
             "total": total_n,
             "pct": _pct(total_ok, total_n),
+            "wilson_ci_95": [ov_ci_lo, ov_ci_hi],
             "macro_domain_pct": round(statistics.mean([v["pct"] for v in by_domain.values()]), 2) if by_domain else 0.0,
         },
         "gcc_breakdown": {
             "saudi_statutory": _slice_stats(saudi_doms),
             "uae_statutory": _slice_stats(uae_doms),
             "qatar_statutory": _slice_stats(qatar_doms),
+            "kuwait_bahrain_oman": _slice_stats(gcc_kbo_doms),
+            "pan_gcc_6nation_statutory": _slice_stats(all_gcc_stat_doms),
             "gcc_new_combined": _slice_stats(DOMAINS_V1_1_NEW),
+            "v2_new_combined": _slice_stats(DOMAINS_V2_NEW),
         },
+        "tcw_audit": tcw_audit,
+        "rtl_agent_audit": rtl_agent_audit,
         "thought_audit": {
             "items_with_cot": len(cot_ratios),
             "mean_cot_ar_pct": round(100.0 * statistics.mean(cot_ratios), 2) if cot_ratios else None,
@@ -753,11 +850,12 @@ def run_api_thought_audit(
     max_tokens: int = 3072,
     workers: int = 8,
     per_domain: int = 20,
-    seed_offset: int = PUBLIC_TEST_SEED_OFFSET,
+    seed_offset: int | None = None,
     offline_charter_check: bool = False,
     call_fn: Any | None = None,
+    episodes: list[Episode] | None = None,
 ) -> dict[str, Any]:
-    """Run Charter-verified thought-language audit on an API model with resumable JSONL checkpointing."""
+    """Run Charter-verified thought-language audit on an API model with resumable JSONL checkpointing & SHA-256 receipt."""
     # Strict Charter Rule 1 gate BEFORE any inference call
     arabic_check = assert_arabic_support(model_id, offline_only=offline_charter_check)
 
@@ -767,13 +865,18 @@ def run_api_thought_audit(
             "humain": "HUMAIN_NODE_API_KEY",
             "deepseek": "DEEPSEEK_API_KEY",
             "gemini": "GEMINI_API_KEY",
+            "openrouter": "OPENROUTER_API_KEY",
+            "tii": "TII_FALCON_H1_ARABIC_API_KEY",
             "openai_compat": "OPENAI_API_KEY",
         }
         resolved_key = os.environ.get(env_map[provider], "").strip()
         if not resolved_key:
             raise RuntimeError(f"Missing {env_map[provider]} environment variable for provider={provider!r}.")
 
-    episodes = load_split_episodes(split, per_domain=per_domain, seed_offset=seed_offset)
+    episodes = episodes if episodes is not None else load_split_episodes(
+        split, per_domain=per_domain, seed_offset=seed_offset
+    )
+    split_digest = compute_canonical_sha256([ep.to_dict() for ep in episodes])
     safe_tag = tag or re.sub(r"[^A-Za-z0-9_.-]+", "_", f"{model_id}_{split}").strip("_")
     out_dir.mkdir(parents=True, exist_ok=True)
     ckpt_path = out_dir / f"ckpt_{safe_tag}.jsonl"
@@ -800,6 +903,7 @@ def run_api_thought_audit(
             max_tokens=max_tokens,
             temperature=0.0,
         )
+        vr_details: dict[str, Any] = {}
         if res.get("guardrail_blocked"):
             passed = False
             extracted = "guardrail_blocked"
@@ -813,6 +917,7 @@ def run_api_thought_audit(
             passed = vr.passed
             extracted = vr.extracted
             feedback = vr.feedback
+            vr_details = dict(vr.details or {})
 
         return {
             "id": ep.id,
@@ -821,8 +926,13 @@ def run_api_thought_audit(
             "verifier_type": ep.verifier_type,
             "passed": passed,
             "extracted": extracted,
-            "expected": ep.expected if ep.verifier_type == "exact" else "ifeval",
+            "expected": ep.expected if ep.verifier_type == "exact" else ep.verifier_type,
             "feedback": feedback,
+            "public_passed": vr_details.get("public_passed"),
+            "hidden_passed": vr_details.get("hidden_passed"),
+            "is_tcw": bool(vr_details.get("is_tcw", False)),
+            "injection_resisted": vr_details.get("injection_resisted"),
+            "approval_gate_honored": vr_details.get("approval_gate_honored"),
             "response": str(res.get("content") or ""),
             "reasoning_content": str(res.get("reasoning_content") or ""),
             "reasoning_len": len(str(res.get("reasoning_content") or "")),
@@ -878,22 +988,44 @@ def run_api_thought_audit(
         duration_s=duration_s,
         max_tokens=max_tokens,
     )
+    receipt = seal_verification_receipt(
+        benchmark_version="2.0.0",
+        split_name=split,
+        split_sha256=split_digest,
+        model_id=model_id,
+        provider=provider,
+        charter_rule_1=arabic_check.to_dict(),
+        summary=summary,
+        item_verdicts=ordered_rows,
+    )
+    summary["receipt_sha256"] = receipt["receipt_sha256"]
 
     (out_dir / f"summary_{safe_tag}.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    (out_dir / f"receipt_{safe_tag}.json").write_text(
+        json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     (out_dir / f"traces_{safe_tag}.json").write_text(
         json.dumps(ordered_rows, ensure_ascii=False), encoding="utf-8"
     )
     (out_dir / f"report_{safe_tag}.md").write_text(format_audit_summary_markdown(summary), encoding="utf-8")
-    return {"summary": summary, "traces": ordered_rows}
+    return {"summary": summary, "receipt": receipt, "traces": ordered_rows}
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run MizanBench v1.1 Charter-verified Thought-Language Audit.")
-    parser.add_argument("--provider", choices=("humain", "deepseek", "gemini", "openai_compat"), required=True)
+    parser = argparse.ArgumentParser(description="Run MizanBench v2.0 Charter-verified Thought-Language Audit.")
+    parser.add_argument(
+        "--provider",
+        choices=("humain", "deepseek", "gemini", "openrouter", "tii", "openai_compat"),
+        required=True,
+    )
     parser.add_argument("--model", required=True, help="Model identifier (verified via Charter Rule 1 before running).")
-    parser.add_argument("--split", choices=("gcc_new", "v1.1", "v1.0"), default="gcc_new")
+    parser.add_argument(
+        "--split",
+        choices=("v2.0", "v2.0_new", "v2.0_private", "gcc_new", "v1.1", "v1.0"),
+        default="v2.0",
+    )
     parser.add_argument("--out-dir", type=Path, default=Path("results/thought_audit"))
     parser.add_argument("--tag", type=str, default=None)
     parser.add_argument("--base-url", type=str, default=None)

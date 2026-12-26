@@ -7,8 +7,8 @@ import json
 from fractions import Fraction
 
 from mizanbench import (
-    DOMAINS,
     DOMAINS_V1_0,
+    DOMAINS_V1_1,
     DOMAINS_V1_1_NEW,
     PRIVATE_HOLDOUT_SEED_OFFSET,
     PUBLIC_TEST_SEED_OFFSET,
@@ -32,11 +32,11 @@ def test_v1_0_bit_for_bit_preservation():
         "uae_labor_eosb",
         "qatar_labor_finance",
     )
-    assert DOMAINS == DOMAINS_V1_0 + DOMAINS_V1_1_NEW
-    assert len(DOMAINS) == 11
+    assert DOMAINS_V1_1 == DOMAINS_V1_0 + DOMAINS_V1_1_NEW
+    assert len(DOMAINS_V1_1) == 11
 
     v1_0_only = generate_split(per_domain=20, seed_offset=PUBLIC_TEST_SEED_OFFSET, domains=DOMAINS_V1_0)
-    full_v1_1 = generate_split(per_domain=20, seed_offset=PUBLIC_TEST_SEED_OFFSET)
+    full_v1_1 = generate_split(per_domain=20, seed_offset=PUBLIC_TEST_SEED_OFFSET, domains=DOMAINS_V1_1)
     helper_v1_1 = generate_v1_1_test_split()
     new_60 = generate_gcc_new_split()
 
@@ -64,7 +64,7 @@ def test_deterministic_reproducibility_and_zero_leakage():
     assert run_a == run_b
 
     # 440 train episodes (40/domain, >300+) vs 220 public test vs 60 private holdout (canonical & direct)
-    train_eps = generate_split(per_domain=40, seed_offset=0)
+    train_eps = generate_split(per_domain=40, seed_offset=0, domains=DOMAINS_V1_1)
     test_eps = generate_v1_1_test_split()
     holdout_canonical = generate_gcc_new_split(per_domain=20, seed_offset=PRIVATE_HOLDOUT_SEED_OFFSET)
     holdout_direct = generate_split(

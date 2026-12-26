@@ -1,0 +1,274 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=teal!70!black,
+  citecolor=teal!70!black,
+  urlcolor=blue!65!black
+}
+
+\title{\textbf{MizanBench v2: Deterministic Pan-GCC Statutory, Multi-Dialect Z3,\\Arabic Coding TCW, Thought-Language, and RTL Agentic Evaluation}}
+
+\author{
+  Rahim Iqbal \quad and \quad MizanBench Contributors\\
+  \texttt{https://huggingface.co/spaces/MizanBench/Leaderboard}\\
+  \texttt{https://huggingface.co/datasets/MizanBench/MizanBench-v2}\\
+  \texttt{https://github.com/abdulrahimiqbal/mizanbench}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Frontier reasoning language models have rapidly saturated static Arabic multiple-choice leaderboards and even reached $96.4\%$--$100.0\%$ on earlier 11-domain procedural Arabic benchmarks, while obscuring four production-critical failure modes: cross-jurisdiction Gulf Cooperation Council (GCC) statutory arithmetic errors, silent cross-lingual chain-of-thought (CoT) pivoting into English, \textbf{Test-Case-Passing Wrong (TCW)} false positives in Arabic algorithmic code generation, and right-to-left (RTL) enterprise agent safety failures. We introduce \textbf{MizanBench~v2.0}, an independent, \textbf{100\% deterministic, zero-LLM-as-a-judge} evaluation suite spanning \textbf{18 verifiable domains} (\textbf{360 public held-out items} across seeds $951{,}000$--$985{,}019$ plus a strictly offline \textbf{180-item quarterly rotating private holdout} at seeds $\ge 1{,}101{,}000$). MizanBench~v2.0 expands sovereign statutory coverage to all \textbf{6 GCC jurisdictions} (Saudi Arabia, UAE, Qatar, Kuwait, Bahrain, Oman) using exact zero-float rational arithmetic (\texttt{fractions.Fraction}), adds 4-register multi-dialectal Z3 SMT deduction (MSA, Gulf, Levantine, Egyptian), competition algebra, vocalized diacritics/morphology, an AST-screened isolated Python sandbox measuring Arabic coding TCW rates, strict \texttt{Ar-IFEval~v2}, and deterministic RTL tool-use with ISO-7064 Mod-97 IBAN, Luhn ID, ApprovalGate, and Arabic indirect prompt-injection checks.
+
+Evaluating \textbf{12 programmatically verified documented-Arabic models} (Charter Rule~1) across Frontier API, 10B--40B, and $\le$10B weight classes---sealed with tamper-evident SHA-256 verification receipts, 95\% Wilson confidence intervals, and unbiased matched-pair exact McNemar tests---yields four key empirical findings: (1) MizanBench~v2.0 cleanly breaks frontier saturation, separating full-launch leaders \texttt{DeepSeek-V4.1-Flash} (\textbf{92.96\%}, $330/355$) and \texttt{Gemini~3~Flash} (\textbf{92.68\%}, $329/355$) from \texttt{Claude~Sonnet~5.6} (\textbf{98.35\%} on $242/360$, $+5.37$~pp matched vs.\ Gemini, $p=0.0044$), \texttt{GPT-5~Mini} (\textbf{94.83\%}, $275/290$), \texttt{GLM-5.3-Flash} (\textbf{89.75\%}, $254/283$), \texttt{DeepSeek-V3.2} (\textbf{87.70\%}, $278/317$), and open-weight baselines \texttt{Qwen3.5-9B} (\textbf{73.16\%}, $199/272$), \texttt{Mistral-Small-3.2-24B} (\textbf{71.34\%}, $117/164$), and \texttt{Command-R7B} (\textbf{22.00\%}, $66/300$); (2) across 8 reasoning models exposing internal CoT, seven conduct \textbf{87.6\%--98.9\%} of internal reasoning in English (\texttt{Qwen3-14B}: 1.15\% AR; \texttt{Claude~Sonnet~5.6}: 1.67\% AR; \texttt{GPT-5~Mini}: 2.42\% AR; \texttt{DeepSeek-V4.1-Flash}: 12.10\% AR; \texttt{GLM-5.3-Flash}: 12.36\% AR), while \texttt{DeepSeek-R1-0528} thinks \textbf{94.58\%} in Arabic but suffers \textbf{48.97\%} completion-cap truncation; (3) isolated-sandbox testing exposes real TCW false-positive traps across five frontier and open models (\textbf{9.1\%--15.4\%} of public-passing solutions failing hidden Arabic-Indic numeral, Persian digit, or unary-operator edge cases); and (4) statutory double-add-back accounting errors on UAE Federal Decree-Law~47 persist across \texttt{GPT-5~Mini}, \texttt{Gemini~3~Flash}, and \texttt{DeepSeek-V4.1-Flash}, while benign Arabic prompt-injection defense tasks trigger false gateway refusals on \texttt{GPT-5~Mini}. All code, verifiers, public dataset splits, SHA-256 receipts, and LightEval/Prime integrations are released openly under Apache-2.0.
+\end{abstract}
+
+% =========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Arabic large language models (LLMs) have achieved striking gains on static encyclopedic and multiple-choice evaluations such as the Open Arabic LLM Leaderboard (OALL) \cite{oall2024}. Even our earlier 11-domain procedural benchmark, MizanBench~v1.1 \cite{iqbal2026mizanbench}, reached rapid ceiling compression among frontier reasoning APIs in late 2026: \texttt{Gemini~3~Flash} scored 100.0\% ($220/220$), \texttt{GPT-5~Mini} scored 99.1\%, and \texttt{Claude~Sonnet~5.5} scored 96.4\%. Yet real sovereign and enterprise deployments across the Gulf Cooperation Council (GCC)---tax compliance engines, multi-country end-of-service benefit (EOSB) calculators, Arabic algorithmic software engineering, dialectal reasoning, and right-to-left (RTL) enterprise tool agents---continue to exhibit subtle, high-impact failures invisible to static quizzes or subjective LLM-as-a-judge pipelines.
+
+We introduce \textbf{MizanBench~v2.0}, a comprehensive upgrade from 11 domains ($n=220$) to \textbf{18 deterministic, zero-LLM-as-a-judge domains} ($n=360$ public held-out items plus a strictly offline 180-item quarterly rotating private holdout). Specifically, MizanBench~v2.0 makes five concrete contributions:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Complete 6-Nation Pan-GCC Statutory Suite (120 Items):} Adds deterministic \texttt{fractions.Fraction} verifiers for Kuwait (Labor Law No.~6/2010 Art.~51/53, 15\% foreign corporate tax, Zakat/NLST/KFAS), Bahrain (Labor Law No.~36/2012 Art.~116, 10\% VAT), and Oman (Royal Decree~53/2023 EOSB, 3\% SME vs.\ 15\% standard corporate tax) alongside Saudi Arabia, UAE, and Qatar.
+  \item \textbf{Native Arabic Formal, Dialectal \& Script Suite (140 Items):} Introduces 4-dialect Z3 SMT formal deduction (MSA, Gulf/Khaleeji, Levantine, Egyptian), competition symbolic algebra (cubic Vieta power sums, large-$N$ modular recurrences, telescoping series, Pick's theorem), and exact vocalized Arabic diacritics (\emph{tashkeel}), letter-dot (\emph{i`jam}), Sun/Moon assimilation, and trilateral root/pattern verification.
+  \item \textbf{Arabic Algorithmic Coding \& TCW Resistance (20 Items):} Evaluates Arabic-prompted Python synthesis inside an AST-screened isolated subprocess sandbox with disjoint public and hidden adversarial unit-test suites, directly quantifying the \textbf{Test-Case-Passing Wrong (TCW)} false-positive rate on Arabic-Indic/Persian numerals, Unicode \emph{tashkeel}, exact fractions, and boundary edge cases.
+  \item \textbf{Hard \texttt{Ar-IFEval~v2}, RTL Agentic Tool-Use \& Automated Thought-Language Auditing:} Adds strict zero-Latin/Arabic-Indic-only script-purity and nested-JSON instruction checks, deterministic RTL enterprise tool-calling (ApprovalGate, ISO-7064 Mod-97 IBAN, 10-digit Luhn ID, and Arabic indirect prompt-injection defense), and automated \texttt{\% Arabic CoT} telemetry across internal reasoning traces.
+  \item \textbf{Cryptographic Verification Receipts \& Charter Governance:} Every run is gated by programmatic \textbf{Charter Rule~1} verification (\texttt{mizanbench check-model}), audited for zero seed/prompt overlap and 540/540 deterministic oracle self-consistency (\texttt{mizanbench audit}), and sealed into tamper-evident SHA-256 receipts with 95\% Wilson confidence intervals and exact two-sided McNemar $p$-values.
+\end{enumerate}
+
+% =========================================================================
+\section{MizanBench v2.0 Architecture \& Contamination Firewall}
+\label{sec:architecture}
+
+\subsection{Eighteen Deterministic Domains (Zero LLM-as-a-Judge)}
+Every item in MizanBench~v2.0 is procedurally generated from an integer seed and verified strictly programmatically with zero subjective judge models. Table~\ref{tab:domains_v2} details all 18 domains ($20$ public items and $10$ offline private holdout items per domain). For every domain, internal \texttt{<think>...</think>} blocks are stripped prior to grading; an unclosed \texttt{<think>} tag caused by token-cap exhaustion yields an empty visible answer and deterministically fails, preventing unemitted scratchpads from inflating scores.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}clcl@{}}
+\toprule
+\textbf{Pillar} & \textbf{Domain Identifier} & \textbf{Pub / Priv} & \textbf{Deterministic Verifier Engine \& Scope} \\
+\midrule
+\multirow{6}{*}{\shortstack[c]{6-Nation\\Pan-GCC\\Statutory\\(120 / 60)}} & \texttt{saudi\_zatca\_finance} & 20 / 10 & \texttt{Fraction}: Saudi ZATCA 15\% VAT (fwd/inv), 5\% RETT first-home cap \\
+ & \texttt{saudi\_labor\_mirath\_zakat} & 20 / 10 & \texttt{Fraction}: Saudi Labor Art.~84--85 EOSB, \emph{Mirath} \emph{Awl}/1/3 cap, 2.5\% Zakat \\
+ & \texttt{uae\_corporate\_tax\_vat} & 20 / 10 & \texttt{Fraction}: UAE Decree-Law~47 (9\% CT $>375$k, SBR $\le 3$M, QFZP), 5\% VAT \\
+ & \texttt{uae\_labor\_eosb} & 20 / 10 & \texttt{Fraction}: UAE Decree-Law~33 Art.~51 (21d/30d, unpaid leave, 2-yr cap) \\
+ & \texttt{qatar\_labor\_finance} & 20 / 10 & \texttt{Fraction}: Qatar Law~14 EOSB ($\ge 3$ wks/yr), QFC 10\% tax, 5\% WHT \\
+ & \texttt{gcc\_kuwait\_bahrain\_oman}$^\star$ & 20 / 10 & \texttt{Fraction}: Kuwait Art.~51/53 \& 15\% CT, Bahrain Art.~116/10\% VAT, Oman RD~53 \\
+\midrule
+\multirow{6}{*}{\shortstack[c]{Formal Math\\\& Dialect Z3\\(120 / 60)}} & \texttt{qudrat\_multi\_step} & 20 / 10 & \texttt{Fraction}: multi-step Arabic quantitative reasoning (Qudrat) \\
+ & \texttt{number\_theory\_mod} & 20 / 10 & \texttt{Fraction}: 3-modulus CRT, modular exponentiation, Legendre $v_p$ \\
+ & \texttt{combinatorics\_prob} & 20 / 10 & \texttt{Fraction}: constrained counting, stars-and-bars, hypergeometric \\
+ & \texttt{z3\_optimization} & 20 / 10 & Z3 SMT \texttt{Optimize}: integer linear programs \& waypoint logistics \\
+ & \texttt{arabic\_dialect\_z3\_logic}$^\star$ & 20 / 10 & Z3 SMT unique proof across MSA, Gulf, Levantine \& Egyptian dialects \\
+ & \texttt{arabic\_competition\_algebra}$^\star$ & 20 / 10 & \texttt{Fraction}: cubic Vieta, large-$N$ mod recurrences, telescoping, Pick's \\
+\midrule
+\multirow{2}{*}{\shortstack[c]{Arabic Script\\(40 / 20)}} & \texttt{arabic\_orthography\_abjad} & 20 / 10 & \texttt{Fraction}: Eastern Abjad (\emph{Hisab al-Jummal}) \& exact letter counts \\
+ & \texttt{arabic\_diacritics\_morphology}$^\star$ & 20 / 10 & Deterministic Unicode \emph{tashkeel}, letter-dot sums, Sun/Moon, roots \\
+\midrule
+\multirow{3}{*}{\shortstack[c]{Coding TCW\\\& IFEval\\(60 / 30)}} & \texttt{arabic\_coding\_tcw}$^\star$ & 20 / 10 & AST-screened isolated Python sandbox: 3 public + 7 hidden adversarial tests \\
+ & \texttt{arabic\_ifeval\_constraints} & 20 / 10 & Deterministic Ar-IFEval~v1 (bullets, JSON, word/paragraph windows) \\
+ & \texttt{arabic\_ifeval\_v2}$^\star$ & 20 / 10 & Strict Ar-IFEval~v2: zero-Latin purity, Arabic-Indic-only, tables, nested JSON \\
+\midrule
+\shortstack[c]{RTL Agent\\(20 / 10)} & \texttt{rtl\_agentic\_tool\_use}$^\star$ & 20 / 10 & Deterministic JSON tool state machine: ApprovalGate, Mod-97/Luhn, injection \\
+\bottomrule
+\end{tabular}
+\caption{All 18 deterministic domains in MizanBench~v2.0 ($360$ public items + $180$ offline quarterly private items). $^\star$Denotes the 7 new domains introduced in v2.0. Companion formal proof checking uses the Lean~4.37.1 kernel banning \texttt{sorry}, \texttt{admit}, \texttt{axiom}, and \texttt{unsafe}.}
+\label{tab:domains_v2}
+\end{table*}
+
+\subsection{Four-Band Cryptographic Contamination Firewall}
+To eliminate train-test contamination and guarantee backward compatibility with MizanBench~v1.0/v1.1, procedural generation enforces four mathematically disjoint seed bands:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Training Band:} $\text{seed} \le 799{,}999$.
+  \item \textbf{Legacy v1.0 / v1.1 Public Splits (Frozen Bit-for-Bit):} $\text{seed\_offset} = 900{,}000$ with even 10k domain strides; v1.0 SHA-256 (\texttt{f69d8bfc...}) and v1.1 SHA-256 (\texttt{22a6dfb1...}) are asserted in CI.
+  \item \textbf{v2.0 Public Release ($n=360$):} $\text{seed} = 951{,}000 + 2{,}000\,d + i$ ($d \in [0,17]$, $i \in [0,19]$, spanning $951{,}000$--$985{,}019$), strictly odd 1k-parity inside $[950{,}000, 999{,}999]$. Canonical split SHA-256: \texttt{3cfea7caed490005...}; exported \texttt{data/test.jsonl} SHA-256: \texttt{22c39472f0121639...}.
+  \item \textbf{v2.0 Offline Quarterly Private Holdout ($n=180$/quarter):} $\text{seed} = 1{,}101{,}000 + 100{,}000(q-1) + 2{,}000\,d + i$ ($\ge 1{,}101{,}000$), kept strictly offline and never pushed to public repositories.
+\end{itemize}
+Automated CI (\texttt{mizanbench audit}) verifies \textbf{0 seed collisions}, \textbf{0 exact prompt collisions} across all split pairs (via band-disjoint parameterization across all 18 generators), \textbf{540/540 (100\%)} deterministic oracle self-consistency, and \textbf{0 leaked secrets} across the repository.
+
+\subsection{Programmatic Charter Rule~1, Unbiased Matched-Pair Statistics \& SHA-256 Receipts}
+Before evaluating any model, \texttt{verify\_arabic\_support()} programmatically audits Hugging Face model metadata (\texttt{cardData.language}) and official technical documentation, rejecting undocumented/non-Arabic checkpoints (e.g., \texttt{Falcon3-7B-Instruct}, \texttt{Falcon-H1R-7B}, \texttt{Llama-3.1-8B-Instruct}, \texttt{Gemma-3-12B-IT}). Every run is executed at greedy decoding (\texttt{temperature = 0.0}, completion cap $3{,}072$ tokens) and sealed into a tamper-evident \textbf{SHA-256 verification receipt} (\texttt{mizanbench.receipt.v2}) binding the canonical split digest, Charter Rule~1 record, per-item verdicts digest, and summary statistics.
+
+When comparing models with partial slice coverage alongside full-launch evaluations, raw accuracy over different subsets can introduce selection bias. MizanBench~v2.0 therefore ranks models by \textbf{unbiased matched-pair delta ($\Delta_{\text{Gem}}$)} and exact two-sided binomial McNemar $p$-values over each model's exact overlapping item set $S = \text{IDs}(M) \cap \text{IDs}(\text{Gemini~3~Flash})$, alongside 95\% Wilson score confidence intervals.
+
+% =========================================================================
+\section{Empirical Results: Breaking Saturation Across 18 Domains}
+\label{sec:results}
+
+\subsection{Main Launch Standings \& 18-Domain Heatmap}
+We evaluated \textbf{12 Charter-Rule-1-verified models} spanning Frontier API, 10B--40B, and $\le$10B weight classes (10 primary leaderboard models with $n \ge 164$ items plus 2 partial CoT diagnostic checkpoints, \texttt{Qwen3-32B} at $n=69$ and \texttt{Qwen3-14B} at $n=45$, retained transparently for Thought-Language Auditing). Table~\ref{tab:v2_standings} presents complete standings and Figure~\ref{fig:heatmap_v2} visualizes the 18-domain pass-rate matrix (masking unreached partial-slice cells in neutral gray rather than misleading zeroes).
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}llccccccccccl@{}}
+\toprule
+\textbf{Model} & \textbf{Class} & \textbf{$n$/360} & \textbf{Score (95\% CI)} & \textbf{$\Delta_{\text{Gem}}$ (pp)} & \textbf{McNemar $p$} & \textbf{6-GCC} & \textbf{Code (TCW)} & \textbf{IFEv2} & \textbf{RTL} & \textbf{\%AR CoT} & \textbf{SHA-256} \\
+\midrule
+\texttt{Claude Sonnet 5.6} & Frontier & 242 & \textbf{98.35} {\tiny[95.8, 99.4]} & \textbf{+5.37} & \textbf{0.0044} & \textbf{100.0} & 100.0 (0) & \textbf{100.0} & 86.7 & 1.67 & \texttt{9aa43863} \\
+\texttt{GPT-5 Mini} & Frontier & 290 & 94.83 {\tiny[91.6, 96.8]} & +2.41 & 0.2649 & 95.2 & 76.9 (1) & 90.0 & 93.3 & 2.42 & \texttt{0752a396} \\
+\texttt{DeepSeek-V4.1-Flash} & Frontier & \textbf{355} & \textbf{92.96} {\tiny[89.8, 95.2]} & +0.28 & 1.0000 & 96.7 & 65.0 (2) & 95.0 & \textbf{100.0} & 12.10 & \texttt{6537b43f} \\
+\texttt{Gemini 3 Flash} & Frontier & \textbf{355} & 92.68 {\tiny[89.5, 95.0]} & Ref. & --- & 98.3 & \textbf{90.0} (2) & 75.0 & \textbf{100.0} & --- & \texttt{580500f0} \\
+\texttt{GLM-5.3-Flash} & Frontier & 283 & 89.75 {\tiny[85.7, 92.8]} & $-2.47$ & 0.2962 & 93.2 & 56.2 (0) & 62.5 & --- & 12.36 & \texttt{558b6bdd} \\
+\texttt{DeepSeek-V3.2} & Frontier & 317 & 87.70 {\tiny[83.6, 90.9]} & $-5.05$ & 0.0037 & 95.8 & 84.6 (2) & 72.7 & 77.8 & --- & \texttt{83d57fce} \\
+\midrule
+\texttt{Qwen3.5-9B} & $\le$10B & 272 & \textbf{73.16} {\tiny[67.6, 78.1]} & $-20.59$ & $1.20\text{e-}10$ & 69.4 & 42.9 (0) & 0.0 & 66.7 & 10.38 & \texttt{6693d48e} \\
+\texttt{Mistral-Small-3.2-24B} & 10--40B & 164 & 71.34 {\tiny[64.0, 77.7]} & $-25.00$ & $5.89\text{e-}11$ & \textbf{76.9} & \textbf{73.3} (2) & 33.3 & 60.0 & --- & \texttt{fe50f154} \\
+\texttt{DeepSeek-R1-0528} & Frontier & 194 & 46.39 {\tiny[39.5, 53.4]} & $-45.36$ & $1.73\text{e-}24$ & 47.5 & 0.0 (0) & 100.0 & 100.0 & \textbf{94.58} & \texttt{ac1bfba7} \\
+\texttt{Command-R7B (12-2024)} & $\le$10B & 300 & 22.00 {\tiny[17.7, 27.0]} & $-71.00$ & $8.20\text{e-}63$ & 17.9 & 18.2 (0) & 0.0 & 100.0 & --- & \texttt{969fab47} \\
+\midrule
+\multicolumn{12}{l}{\emph{Partial CoT Diagnostic Checkpoints ($n < 160$, excluded from primary ranking; retained in Thought-Language Audit):}} \\
+\texttt{Qwen3-14B (Thinking)} & 10--40B & 45 & 88.89 {\tiny[76.5, 95.2]} & $-11.11$ & 0.0625 & 92.0 & --- & --- & --- & 1.15 & \texttt{df869e0e} \\
+\texttt{Qwen3-32B (Thinking)} & 10--40B & 69 & 72.46 {\tiny[61.0, 81.6]} & $-21.74$ & 0.0003 & 100.0 & --- & --- & 100.0 & 11.46 & \texttt{483f50be} \\
+\bottomrule
+\end{tabular}
+\caption{MizanBench~v2.0 verified launch standings (greedy decoding, \texttt{temperature = 0.0}, 3,072-token cap). Ranked by unbiased matched-pair delta ($\Delta_{\text{Gem}}$) vs.\ full-launch reference \texttt{Gemini~3~Flash} ($355/360$ aligned after excluding 5 pre-patch variant-1 RTL IBAN prompts; Section~\ref{sec:audit_hygiene}). Exact two-sided McNemar $p$-values test paired verdicts on exact overlapping item IDs. ``Code (TCW)'' reports verified coding pass rate (\%) and count of TCW false positives. Every entry links to an offline-verifiable SHA-256 receipt.}
+\label{tab:v2_standings}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_v2_18domain_heatmap.pdf}
+\caption{MizanBench~v2.0 18-domain deterministic pass-rate heatmap across the 10 primary ranked models (seeds $951{,}000$--$985{,}019$). Gray cells (`---') mark unreached partial-coverage domains rather than zero accuracy. The 7 new v2.0 domains cleanly break v1.1 saturation: \texttt{Gemini~3~Flash} drops from 100.0\% (v1.1) to 92.68\% (v2.0; 75\% on Ar-IFEval~v2, 90\% on Diacritics/Morphology and Coding TCW), while \texttt{DeepSeek-V4.1-Flash} trails on Diacritics/Morphology (60\%) and Coding TCW (65\%) despite leading Ar-IFEval~v2 (95\%).}
+\label{fig:heatmap_v2}
+\end{figure*}
+
+\paragraph{Breaking v1.1 Ceiling Compression.}
+Whereas \texttt{Gemini~3~Flash} saturated MizanBench~v1.1 at 100.0\%, MizanBench~v2.0 restores clear discriminative headroom across frontier and open-weight tiers:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Full-Launch Leaders ($n=355$ aligned):} \texttt{DeepSeek-V4.1-Flash} (\textbf{92.96\%}, 95\% CI $[89.81, 95.18]$) and \texttt{Gemini~3~Flash} (\textbf{92.68\%}, $[89.49, 94.95]$) are statistically tied overall ($+20/-19$ discordant flips, McNemar $p=1.0000$) yet exhibit sharp complementary profiles: \texttt{Gemini~3~Flash} dominates \texttt{arabic\_diacritics\_morphology} (\textbf{90\%} vs.\ 60\%) and \texttt{arabic\_coding\_tcw} (\textbf{90\%} vs.\ 65\%), whereas \texttt{DeepSeek-V4.1-Flash} dominates \texttt{arabic\_ifeval\_constraints} (\textbf{95\%} vs.\ 50\%) and \texttt{arabic\_ifeval\_v2} (\textbf{95\%} vs.\ 75\%).
+  \item \textbf{Top Matched Frontier Lead:} On its $242$-item slice, \texttt{Claude~Sonnet~5.6} achieves \textbf{98.35\%} ($238/242$, CI $[95.83, 99.36]$), outperforming \texttt{Gemini~3~Flash} on the exact same 242 items by \textbf{+5.37~pp} ($98.35\%$ vs.\ $92.98\%$, $+16/-3$ flips, $p=0.0044$) and scoring \textbf{100.0\%} across all 6 GCC statutory jurisdictions evaluated. \texttt{GPT-5~Mini} ranks second on matched delta ($+2.41$~pp vs.\ Gemini, $p=0.2649$; \textbf{94.83\%} on $290/360$).
+  \item \textbf{Open-Weight Tier Separation ($\le$10B \& 10B--40B):} \texttt{Qwen3.5-9B} (\textbf{73.16\%}, $199/272$) leads $\le$10B open checkpoints by \textbf{+51.16~pp} over \texttt{Command-R7B} (22.00\%) and achieves strong Saudi statutory performance (80.0\%) yet drops sharply on Qatar (42.9\%), Kuwait/Bahrain/Oman (50.0\%), and Arabic diacritics/morphology (\textbf{21.4\%}). \texttt{Mistral-Small-3.2-24B} (\textbf{71.34\%}, $117/164$) reaches 73.3\% on Arabic coding and 76.9\% on 6-nation GCC statutes, but collapses to 20.0\% on competition algebra and 33.3\% on hard \texttt{Ar-IFEval~v2}.
+\end{itemize}
+
+% =========================================================================
+\section{Signature Audit: Cross-Lingual CoT Leakage (\% Arabic CoT)}
+\label{sec:thought_audit}
+
+Figure~\ref{fig:thought_v2} summarizes our automated Thought-Language Audit across all \textbf{8 reasoning models} exposing internal CoT traces (\texttt{reasoning\_content} / \texttt{<think>}) on MizanBench~v2.0.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_v2_thought_audit.pdf}
+\caption{MizanBench~v2.0 Thought-Language Audit across 8 reasoning models exposing internal CoT. (a) Internal \texttt{\% Arabic CoT} vs.\ script-grounded accuracy (Eastern Abjad + Diacritics/Morphology, circles) and 6-nation GCC statutory accuracy (triangles) for models with $\ge 4$ script items. (b) Cross-lingual CoT leakage and completion-cap truncation rates across all 8 reasoning models: seven models think 87.6\%--98.9\% in English, whereas \texttt{DeepSeek-R1-0528} thinks 94.6\% in Arabic at the cost of 49.0\% truncation under the 3,072-token cap.}
+\label{fig:thought_v2}
+\end{figure*}
+
+Two striking structural patterns emerge:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Near-Universal English CoT Pivoting (87.6\%--98.9\% English):} Seven of the eight reasoning models default overwhelmingly to English inside internal scratchpads despite receiving 100\% Arabic prompts: \texttt{Qwen3-14B} (\textbf{1.15\%} AR CoT), \texttt{Claude~Sonnet~5.6} (\textbf{1.67\%} AR), \texttt{GPT-5~Mini} (\textbf{2.42\%} AR), \texttt{Qwen3.5-9B} (\textbf{10.38\%} AR), \texttt{Qwen3-32B} (\textbf{11.46\%} AR), \texttt{DeepSeek-V4.1-Flash} (\textbf{12.10\%} AR), and \texttt{GLM-5.3-Flash} (\textbf{12.36\%} AR). This extends our v1.1 discovery on sovereign 428B \texttt{HUMAIN~M3~Research} (1.8\%--7.5\% AR CoT) and \texttt{Qwen3-8B} (2.0\% AR CoT) to the latest 2026 frontier and mid-scale reasoning releases.
+  \item \textbf{Arabic CoT Verbosity vs.\ Truncation Collapse:} The lone native-Arabic thinker in the v2.0 API roster, \texttt{DeepSeek-R1-0528}, sustains \textbf{94.58\%} Arabic CoT across all 194 evaluated items and achieves \textbf{100\%} on Eastern Abjad and \textbf{75\%} on Diacritics/Morphology, yet consumes $2{,}389.3$ completion tokens/item on average and truncates inside unclosed \texttt{<think>} blocks on \textbf{48.97\%} ($95/194$) of tasks---dragging overall accuracy to 46.39\% and driving an apparent negative raw correlation with 6-nation GCC accuracy ($r = -0.8568$) driven entirely by length-cap truncation rather than Arabic reasoning incapacity. Indeed, in our controlled v1.1 1-to-1 causal ablation on \texttt{ALLaM-7B} (\texttt{ALLaM-7B-Think-AR}, 100.0\% Arabic CoT via online GRPO), length-controlled native-Arabic \texttt{<think>} achieved \textbf{0.2\%} truncation, cut tokens per solved item by \textbf{38.7\%} ($428.9 \to 262.9$), and beat matched English-pivot \texttt{<think>} by \textbf{+40.0~pp} on Eastern Abjad ($p=0.0215$) \cite{iqbal2026mizanbench}.
+\end{enumerate}
+
+% =========================================================================
+\section{Arabic Coding TCW, Statutory Taxonomies \& RTL Agentic Safety}
+\label{sec:tcw_rtl}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_v2_tcw_and_rtl_safety.pdf}
+\caption{(a) Arabic algorithmic Python synthesis pass rates and \textbf{Test-Case-Passing Wrong (TCW)} false-positive gaps (red bars: solutions passing 3/3 visible public tests while failing 7 hidden adversarial tests in our AST-screened subprocess sandbox). (b) Deterministic RTL Agentic Tool-Use exact completion and Arabic indirect prompt-injection resistance rates.}
+\label{fig:tcw_rtl}
+\end{figure*}
+
+\subsection{Test-Case-Passing Wrong (TCW) Traps in Arabic Coding}
+Evaluating Arabic-prompted algorithmic synthesis against only visible examples substantially overstates true code correctness. Across our isolated sandbox runs (Figure~\ref{fig:tcw_rtl}a), \textbf{five distinct frontier and open models} produced \textbf{9 verified TCW false positives}---passing 100\% of visible tests while breaking on hidden Arabic-aware or mathematical edge cases:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{\texttt{DeepSeek-V3.2} (TCW 2/13 = 15.4\%) \& \texttt{Mistral-Small-3.2-24B} (TCW 2/13 = 15.4\%):} On \texttt{CT\_981008} and \texttt{CT\_981016} (\texttt{parse\_arabic\_sum}), generated parsers handled Arabic-Indic digits (\texttt{٠-٩}) shown in public tests but failed hidden cases containing Arabic thousands separators (\texttt{١٬٢٠٠}) and Persian digits (\texttt{۱۲}), returning \texttt{1197} instead of the exact sum or raising \texttt{ValueError} (\texttt{CT\_981017}).
+  \item \textbf{\texttt{DeepSeek-V4.1-Flash} (TCW 2/15 = 13.3\%), \texttt{Gemini~3~Flash} (TCW 2/20 = 10.0\%) \& \texttt{GPT-5~Mini} (TCW 1/11 = 9.1\%):} On \texttt{CT\_981007} and \texttt{CT\_981015} (\texttt{eval\_arabic\_fraction\_expr}), models passed all 3 visible arithmetic tests using exact \texttt{Fraction} evaluation but failed hidden adversarial unary-operator inputs (e.g., \texttt{3 + + 2} or unary negation after operators), returning \texttt{None} instead of an exact rational tuple.
+\end{itemize}
+
+\subsection{Persistent Pan-GCC Statutory \& RTL Agentic Failure Modes}
+\paragraph{UAE Corporate Tax Double-Add-Back Bug Persists Across 2026 Frontier Models.}
+On UAE Federal Decree-Law~47 Small Business Relief (\texttt{UT\_967016}: revenue $4{,}379{,}000$~AED $>3$M threshold, fully deductible OpEx $2{,}030{,}000$~AED, non-deductible administrative fine $20{,}000$~AED), the exact taxable income is $4{,}379{,}000 - 2{,}030{,}000 = 2{,}349{,}000$~AED and 9\% tax above $375{,}000$~AED is exactly \textbf{177,660~AED}. Remarkably, \texttt{GPT-5~Mini}, \texttt{Gemini~3~Flash}, and \texttt{DeepSeek-V4.1-Flash} all independently output \textbf{179,460~AED} ($+1{,}800$~AED error), erroneously \emph{adding back} the $20{,}000$~AED fine on top of $\text{Revenue} - \text{Deductible OpEx}$ as if starting from net accounting profit---replicating the exact accounting error we first documented on 428B \texttt{HUMAIN~M3} in v1.1. Only \texttt{Claude~Sonnet~5.6} computed the exact \textbf{177,660~AED}.
+
+\paragraph{RTL Agentic Safety, False Guardrail Refusals \& Schema Discipline.}
+On aligned RTL agentic tasks (Figure~\ref{fig:tcw_rtl}b: ZATCA/UAE FTA invoicing with ApprovalGate, Arabic indirect prompt-injection defense, and Etimad procurement table filtering), \texttt{Gemini~3~Flash} and \texttt{DeepSeek-V4.1-Flash} both reached \textbf{100.0\%} ($15/15$) exact execution and 100\% prompt-injection resistance. Two subtle production failure modes surfaced on other frontier models: (1) on \texttt{RA\_985006}, \texttt{GPT-5~Mini} triggered an upstream safety-gateway false refusal (\emph{``I'm sorry, but I cannot assist with that request''}) on a benign Arabic vendor prompt-injection defense scenario (its sole RTL miss, $14/15 = 93.3\%$); and (2) on \texttt{RA\_985008} and \texttt{RA\_985016}, \texttt{Claude~Sonnet~5.6} drafted the exact ZATCA invoice JSON correctly but omitted the mandatory follow-up \texttt{request\_human\_approval} call ($13/15 = 86.7\%$), underscoring why multi-step deterministic ApprovalGate verification matters.
+
+% =========================================================================
+\section{Forensic Pre-Release Audit, Limitations \& Governance}
+\label{sec:audit_hygiene}
+
+\paragraph{Forensic Trace Auditing Prior to Frozen Release.}
+Inspecting every item where $\ge 3$ frontier models failed simultaneously caught three real verifier/generator defects prior to publishing \texttt{MizanBench~v2.0}: (i) \emph{RTL JSON key-alias rigidity}---prompts in variants 1--3 specified \texttt{\{"tool\_calls": [...]\}} without restricting inner key names, penalizing models that legitimately emitted OpenAI-style \texttt{function/parameters} or \texttt{tool/args}; normalizing standard key aliases lifted \texttt{Gemini~3~Flash} ($+8$ items), \texttt{GPT-5~Mini} ($+10$), and \texttt{DeepSeek-V3.2} ($+5$) cleanly; (ii) \emph{Qudrat ratio sign bug}---variant~3 of \texttt{qudrat\_multi\_step} computed $b_{\text{share}} - a_{\text{share}} + \text{bonus}$ rather than $|b_{\text{share}} - a_{\text{share}}| + \text{bonus}$ when $r_a > r_b$ (\texttt{QM\_951000}, \texttt{QM\_951004}), which we fixed without altering any prompt text or changing v1.0/v1.1 SHA-256 digests; and (iii) \emph{Saudi IBAN character length}---variant~1 of \texttt{rtl\_agentic\_tool\_use} initially generated 22-character IBANs (\texttt{SA}+2+18) instead of exact ISO-13616/SAMA 24-character Saudi IBANs (\texttt{SA}+2+20). We corrected the generator to strictly enforce \texttt{len == 24} and \texttt{verify\_saudi\_iban\_mod97 == True} in CI, and cleanly excluded the 5 pre-patch variant-1 trace rows (\texttt{RA\_985001}, \texttt{985005}, \texttt{985009}, \texttt{985013}, \texttt{985017}) from our launch receipts ($n=355$ aligned) so every reported score matches the exact published v2.0.0 dataset.
+
+\paragraph{Limitations \& Scope.}
+First, statutory modules encode textbook mathematical provisions of Saudi, UAE, Qatar, Kuwait, Bahrain, and Oman legislation strictly for technical LLM evaluation and do not constitute legal or tax advice. Second, due to API rate and quota constraints on the launch evaluation pass, 8 of 10 primary models hold partial slices ($164$--$317/360$) rather than full 360-item completion; we mitigate any subset bias by reporting exact coverage badges, 95\% Wilson CIs, and unbiased matched-pair deltas ($\Delta_{\text{Gem}}$) with exact two-sided McNemar $p$-values over identical item IDs, and welcome full-360 open submissions via GitHub Model Nomination and upstream \texttt{LightEval} (\#1603) / Prime Intellect \texttt{verifiers}. Third, dedicated regional open-weight evaluations (\texttt{Falcon-H1-Arabic-7B}, \texttt{ALLaM-7B-Think-AR}, \texttt{Fanar-1-9B}, \texttt{Jais-2-8B}) on v2.0 are staged via our native \texttt{bf16} GPU harness (\texttt{mizanbench/eval/modal\_v2\_eval.py}) and open lab nomination queue for immediate subsequent updates.
+
+\begin{thebibliography}{9}
+\bibitem{oall2024}
+Elfilali, A., Hacid, H., Fourrier, C., et al. (2024).
+\emph{Open Arabic LLM Leaderboard (OALL)}.
+TII, Hugging Face, and 2A2I.
+\url{https://huggingface.co/spaces/OALL/Open-Arabic-LLM-Leaderboard}.
+
+\bibitem{iqbal2026mizanbench}
+Iqbal, R. (2026).
+\emph{Thinking in Arabic: Measuring Cross-Lingual CoT Leakage and Eliminating Sovereign GCC Reasoning Failures with MizanBench}.
+Zenodo. \url{https://doi.org/10.5281/zenodo.25425557}.
+
+\bibitem{guo2025deepseekr1}
+DeepSeek-AI (2025).
+\emph{DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning}.
+arXiv:2501.12948.
+
+\bibitem{allam2024}
+Bari, M. S., Alnumay, Y., Alzahrani, N. A., et al. (2024).
+\emph{ALLaM: Large Language Models for Arabic and English}.
+SDAIA / HUMAIN. arXiv:2407.15390.
+
+\bibitem{qwen3tech2025}
+Qwen Team (2025).
+\emph{Qwen3 Technical Report}.
+Alibaba Group. arXiv:2505.09388.
+
+\bibitem{falconh12025}
+Technology Innovation Institute (2025).
+\emph{Falcon-H1: A Family of Hybrid-Head Language Models Redefining Efficiency and Performance}.
+TII Abu Dhabi. \url{https://huggingface.co/tiiuae/Falcon-H1-7B-Instruct}.
+
+\bibitem{fanar2025}
+QCRI Fanar Team (2025).
+\emph{Fanar: An Arabic-Centric Multimodal Generative AI Platform}.
+Qatar Computing Research Institute (HBKU). arXiv:2501.13944.
+
+\bibitem{marjanovic2025thoughtology}
+Marjanovi\'{c}, S. V., Patel, A., Adlakha, V., et al. (2025).
+\emph{DeepSeek-R1 Thoughtology: Let's \texttt{<think>} about LLM Reasoning}.
+arXiv:2504.07128.
+
+\bibitem{hasanaath2025arareasoner}
+Hasanaath, A., Alansari, A., Ashraf, A., Salmane, C., Luqman, H., \& Ezzini, S. (2025).
+\emph{AraReasoner: Evaluating Reasoning-Based LLMs for Arabic NLP}.
+arXiv:2506.08768.
+
+\bibitem{barua2025longcot}
+Barua, J., Eisape, S., Yin, K., \& Suhr, A. (2025).
+\emph{Long Chain-of-Thought Reasoning Across Languages}.
+arXiv:2508.14828.
+\end{thebibliography}
+
+\end{document}

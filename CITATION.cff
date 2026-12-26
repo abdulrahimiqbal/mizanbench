@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-title: "MizanBench: Deterministic Arabic & Sovereign GCC RLVR Benchmark"
-message: "If you use MizanBench, its verifiers, or leaderboard artifacts, please cite this repository."
+title: "MizanBench v2: Deterministic Pan-GCC Arabic RLVR, Coding TCW, Thought-Language & RTL Agentic Benchmark"
+message: "If you use MizanBench, its verifiers, dataset splits, or leaderboard artifacts, please cite this repository."
 type: software
 authors:
   - family-names: Iqbal
@@ -9,12 +9,12 @@ authors:
 repository-code: "https://github.com/abdulrahimiqbal/mizanbench"
 url: "https://huggingface.co/spaces/MizanBench/Leaderboard"
 license: Apache-2.0
-version: "1.1.0"
-date-released: "2026-12-19"
+version: "2.0.0"
+date-released: "2026-12-26"
 doi: "10.5281/zenodo.25425557"
 preferred-citation:
   type: article
-  title: "Thinking in Arabic: Measuring Cross-Lingual CoT Leakage and Eliminating Sovereign GCC Reasoning Failures with MizanBench"
+  title: "MizanBench v2: Deterministic Pan-GCC Statutory, Multi-Dialect Z3, Arabic Coding TCW, Thought-Language, and RTL Agentic Evaluation"
   authors:
     - family-names: Iqbal
       given-names: Rahim
@@ -29,3 +29,6 @@ keywords:
   - rlvr
   - benchmark
   - formal-verification
+  - coding-tcw
+  - gcc
+  - rtl-agents

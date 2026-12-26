@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MizanBench v2.0 — Independent Deterministic Arabic &amp; Sovereign GCC Benchmark</title>
+<meta name="description" content="MizanBench v2.0: 18 deterministic zero-LLM-judge domains spanning 6 GCC jurisdictions, multi-dialect Z3 logic, Arabic coding TCW resistance, internal % Arabic CoT auditing, and RTL agentic safety." />
+<style>
+  :root {
+    --bg: #070b14;
+    --surface: #0f172a;
+    --surface-2: #162033;
+    --border: #24324a;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --emerald: #10b981;
+    --emerald-bright: #34d399;
+    --gold: #f59e0b;
+    --sky: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.62;
+  }
+  a { color: var(--emerald-bright); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .nav {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(7, 11, 20, 0.90);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 1180px; margin: 0 auto; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand { font-weight: 800; font-size: 1.08rem; letter-spacing: -0.02em; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .brand span.ar { font-weight: 600; color: var(--emerald-bright); font-size: 0.95rem; }
+  .nav-links { display: flex; gap: 18px; font-size: 0.88rem; font-weight: 500; flex-wrap: wrap; }
+  .nav-links a { color: #cbd5e1; }
+  .nav-links a:hover { color: #fff; text-decoration: none; }
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 36px 20px 80px; }
+  .hero {
+    background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.22), transparent 55%),
+                linear-gradient(135deg, #0d1526 0%, #071d1b 100%);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 20px;
+    padding: 44px 36px;
+    margin-bottom: 32px;
+  }
+  .eyebrow {
+    display: inline-block; padding: 4px 11px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.16); color: #a7f3d0;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 { margin: 0 0 14px; font-size: clamp(1.9rem, 3.6vw, 2.75rem); line-height: 1.15; letter-spacing: -0.03em; color: #fff; max-width: 900px; }
+  .hero p { margin: 0 0 24px; color: #d1fae5; font-size: 1.04rem; max-width: 840px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 0.92rem;
+    border: 1px solid var(--border); background: var(--surface-2); color: #f8fafc;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); background: #1e2d47; }
+  .btn-primary { background: var(--emerald); color: #052e16; border-color: var(--emerald-bright); }
+  .btn-primary:hover { background: var(--emerald-bright); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 36px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .stat .num { font-size: 1.85rem; font-weight: 800; color: #fff; letter-spacing: -0.03em; }
+  .stat .lbl { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .stat .sub { font-size: 0.84rem; color: #a7f3d0; margin-top: 4px; }
+
+  h2.section-title { font-size: 1.5rem; margin: 38px 0 14px; letter-spacing: -0.02em; color: #fff; }
+  .section-sub { color: var(--muted); margin: -6px 0 20px; max-width: 820px; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
+  .card h3 { margin: 0 0 8px; font-size: 1.05rem; color: #fff; }
+  .card p { margin: 0; color: #cbd5e1; font-size: 0.9rem; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #1e293b; color: #a7f3d0; margin-bottom: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 10px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #0b1222; color: #cbd5e1; font-weight: 600; }
+  code { background: #162033; padding: 2px 6px; border-radius: 6px; font-size: 0.86em; color: #a7f3d0; }
+  pre {
+    background: #0b1222; border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; overflow-x: auto; color: #a7f3d0; font-size: 0.86rem; line-height: 1.55;
+  }
+  .copy-btn {
+    float: right; background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+    padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; font-weight: 600;
+  }
+  .copy-btn:hover { background: #065f46; border-color: var(--emerald); }
+  footer {
+    border-top: 1px solid var(--border); margin-top: 64px; padding-top: 24px;
+    color: var(--muted); font-size: 0.84rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand">⚖️ MizanBench <span class="ar">ميزان</span> <span class="badge" style="margin:0;">v2.0</span></div>
+    <div class="nav-links">
+      <a href="#pillars">Architecture</a>
+      <a href="#domains">18 Domains</a>
+      <a href="#firewall">Contamination Firewall</a>
+      <a href="#quickstart">CLI Quickstart</a>
+      <a href="#cite">Citation</a>
+      <a href="https://huggingface.co/spaces/MizanBench/Leaderboard" target="_blank" rel="noopener">Live Leaderboard ↗</a>
+      <a href="https://github.com/abdulrahimiqbal/mizanbench" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <section class="hero">
+    <span class="eyebrow">Independent · Zero LLM-as-a-Judge · Documented-Arabic-Only Charter</span>
+    <h1>The Deterministic Standard for Arabic &amp; Sovereign Pan-GCC Reasoning</h1>
+    <p>
+      <strong>MizanBench v2.0</strong> evaluates frontier and open-weight Arabic language models across
+      <strong>18 programmatically verified domains</strong> covering all <strong>6 GCC jurisdictions</strong>,
+      multi-dialectal Z3 formal deduction, competition algebra, diacritics &amp; morphology,
+      Arabic algorithmic Python synthesis with <strong>TCW false-positive auditing</strong>,
+      internal <strong><code>% Arabic CoT</code> purity</strong>, and <strong>RTL agentic tool-use safety</strong>.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://huggingface.co/spaces/MizanBench/Leaderboard" target="_blank" rel="noopener">🏆 Open Live v2.0 Leaderboard</a>
+      <a class="btn" href="https://huggingface.co/datasets/MizanBench/MizanBench-v2" target="_blank" rel="noopener">🤗 Public Dataset (360 Items)</a>
+      <a class="btn" href="https://doi.org/10.5281/zenodo.25425557" target="_blank" rel="noopener">📄 Technical Paper (DOI)</a>
+      <a class="btn" href="https://github.com/abdulrahimiqbal/mizanbench/issues/new?template=nominate-model.yml" target="_blank" rel="noopener">+ Nominate a Model</a>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="lbl">Verifiable Domains</div>
+      <div class="num">18</div>
+      <div class="sub">All 6 GCC states + Formal Z3 + Coding TCW + RTL Agent</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Public + Private Splits</div>
+      <div class="num">360 + 180</div>
+      <div class="sub">360 public (950k–999k) + 180 offline quarterly holdout</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">LLM-as-a-Judge Items</div>
+      <div class="num">0%</div>
+      <div class="sub">100% Fraction, Z3 SMT, Lean 4, AST Sandbox &amp; Regex</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Cryptographic Integrity</div>
+      <div class="num">SHA-256</div>
+      <div class="sub">Sealed verification receipts + 95% Wilson CIs + McNemar</div>
+    </div>
+  </section>
+
+  <h2 class="section-title" id="pillars">Why Leading AI Labs &amp; Sovereign Initiatives Use MizanBench v2.0</h2>
+  <p class="section-sub">
+    Static multiple-choice Arabic leaderboards saturate while hiding statutory arithmetic errors, silent English CoT pivots, and fragile code passing only visible test cases.
+  </p>
+  <div class="grid-3">
+    <div class="card">
+      <span class="badge">6-Nation Sovereign GCC</span>
+      <h3>Exact Zero-Float Statutory Law</h3>
+      <p>Saudi ZATCA 15% VAT/RETT &amp; Labor Art. 84–85/Mirath/Zakat, UAE Decree-Law 47 Corporate Tax &amp; Decree-Law 33 EOSB, Qatar Law 14/QFC, plus Kuwait, Bahrain, and Oman statutes verified in exact <code>fractions.Fraction</code>.</p>
+    </div>
+    <div class="card">
+      <span class="badge">Thought-Language Audit</span>
+      <h3>Measuring <code>% Arabic CoT</code> Purity</h3>
+      <p>Audits exact Arabic vs. Latin character shares inside <code>&lt;think&gt;</code> and API <code>reasoning_content</code>, linking silent English-pivot leakage to orthography/Abjad corruption and runaway token truncation.</p>
+    </div>
+    <div class="card">
+      <span class="badge">TCW &amp; RTL Agent Safety</span>
+      <h3>Hidden Edge-Case &amp; Prompt-Injection Gates</h3>
+      <p>Executes Arabic-prompted Python in an AST-screened subprocess sandbox to measure <strong>Test-Case-Passing Wrong (TCW)</strong> false positives, alongside deterministic Mod-97 IBAN, Luhn ID, ApprovalGate, and Arabic prompt-injection tests.</p>
+    </div>
+  </div>
+
+  <h2 class="section-title" id="domains">18-Domain Verification Architecture</h2>
+  <div class="card" style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Pillar</th>
+          <th>Domains</th>
+          <th>Deterministic Oracle</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Pan-GCC Statutory (6 Domains)</strong></td>
+          <td><code>saudi_zatca_finance</code>, <code>saudi_labor_mirath_zakat</code>, <code>uae_corporate_tax_vat</code>, <code>uae_labor_eosb</code>, <code>qatar_labor_finance</code>, <code>gcc_kuwait_bahrain_oman</code></td>
+          <td>Zero-float <code>fractions.Fraction</code> (Western, Arabic-Indic <code>٠-٩</code>, LaTeX <code>\dfrac</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>Formal Math &amp; Dialect Z3 (6 Domains)</strong></td>
+          <td><code>qudrat_multi_step</code>, <code>number_theory_mod</code>, <code>combinatorics_prob</code>, <code>z3_optimization</code>, <code>arabic_dialect_z3_logic</code>, <code>arabic_competition_algebra</code></td>
+          <td>Z3 SMT unique-solution prover + exact rational &amp; Lean 4.37 kernel</td>
+        </tr>
+        <tr>
+          <td><strong>Native Arabic Script (2 Domains)</strong></td>
+          <td><code>arabic_orthography_abjad</code>, <code>arabic_diacritics_morphology</code></td>
+          <td>Exact Unicode tashkeel, Eastern Abjad, letter-dot &amp; root/pattern checks</td>
+        </tr>
+        <tr>
+          <td><strong>Coding &amp; Instruction Precision (3 Domains)</strong></td>
+          <td><code>arabic_coding_tcw</code>, <code>arabic_ifeval_constraints</code>, <code>arabic_ifeval_v2</code></td>
+          <td>Isolated Python AST sandbox (public + hidden tests) &amp; strict schema/purity checkers</td>
+        </tr>
+        <tr>
+          <td><strong>RTL Agentic Safety (1 Domain)</strong></td>
+          <td><code>rtl_agentic_tool_use</code></td>
+          <td>Deterministic JSON tool-call state machine, Mod-97/Luhn &amp; injection gates</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section-title" id="firewall">Cryptographic Contamination Firewall &amp; Charter Rule 1</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h3>Strict Seed Partitioning</h3>
+      <p><code>train &lt; 800,000</code> · <code>v1.0/v1.1: 900,000+</code> (even 10k) · <code>v2.0 public: 951,000..985,019</code> (odd 2k; SHA-256 <code>3cfea7ca...</code>) · <code>v2.0 private quarterly holdout: &ge; 1,101,000</code> (strictly offline). Automated CI enforces 0 seed &amp; 0 prompt overlap across all 540 items.</p>
+    </div>
+    <div class="card">
+      <h3>Documented-Arabic-Only Policy</h3>
+      <p><code>mizanbench check-model &lt;id&gt;</code> programmatically verifies Hugging Face model cards (<code>language: ar</code>) or official release docs before evaluation. Non-Arabic models are never ranked.</p>
+    </div>
+    <div class="card">
+      <h3>Pre-Publication Lab Audits</h3>
+      <p>Model developers may nominate official checkpoints, chat templates, and stop tokens via GitHub Issue and review raw failure traces privately prior to public listing.</p>
+    </div>
+  </div>
+
+  <h2 class="section-title" id="quickstart">CLI Quickstart &amp; Ecosystem Integrations</h2>
+  <pre>pip install git+https://github.com/abdulrahimiqbal/mizanbench.git
+mizanbench audit                                               # Seed/prompt firewall + 540-episode oracle gate
+mizanbench check-model Qwen/Qwen3-8B                           # Programmatic Charter Rule 1 verification
+mizanbench eval --provider openrouter --model qwen/qwen3-32b --split v2.0
+mizanbench verify-receipt results/v2_eval/receipt_qwen_qwen3-32b_v2.0.json</pre>
+  <p class="section-sub" style="margin-top:10px;">
+    Native harness support via
+    <a href="https://github.com/huggingface/lighteval/pull/1603" target="_blank" rel="noopener">Hugging Face LightEval #1603</a> ·
+    <a href="https://github.com/EleutherAI/lm-evaluation-harness/pull/4916" target="_blank" rel="noopener">EleutherAI lm-evaluation-harness #4916</a> ·
+    <a href="https://github.com/abdulrahimiqbal/community-environments/tree/feat/add-arab-rlvr-environment/environments/arab_rlvr" target="_blank" rel="noopener">Prime Intellect verifiers</a>.
+  </p>
+
+  <h2 class="section-title" id="cite">Cite MizanBench v2.0</h2>
+  <div class="card">
+    <button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById('bibtex-code').innerText);this.innerText='Copied ✓';setTimeout(()=>this.innerText='Copy BibTeX',1800);">Copy BibTeX</button>
+    <pre id="bibtex-code" style="margin-top:0;">@misc{iqbal2026mizanbenchv2,
+  title        = {MizanBench v2: Deterministic Pan-GCC Statutory, Multi-Dialect Z3, Coding TCW, Thought-Language, and RTL Agentic Evaluation for Arabic LLMs},
+  author       = {Iqbal, Rahim and MizanBench Contributors},
+  year         = {2026},
+  howpublished = {\url{https://huggingface.co/spaces/MizanBench/Leaderboard}},
+  doi          = {10.5281/zenodo.25425557}
+}</pre>
+  </div>
+
+  <footer>
+    <div>⚖️ <strong>MizanBench</strong> — Independent Public Scientific Benchmark Authority · Apache-2.0</div>
+    <div>
+      <a href="https://github.com/abdulrahimiqbal/mizanbench/blob/main/BENCHMARK_CHARTER.md">Charter</a> ·
+      <a href="https://github.com/abdulrahimiqbal/mizanbench/blob/main/docs/methodology.md">Methodology</a> ·
+      <a href="https://github.com/abdulrahimiqbal/mizanbench/blob/main/docs/submission.md">Submit a Model</a>
+    </div>
+  </footer>
+</main>
+</body>
+</html>

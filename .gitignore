@@ -7,5 +7,7 @@ __pycache__/
 dist/
 build/
 results/raw_traces/
+results_v2_eval/
+private_holdout/
 checkpoints/
 .DS_Store
