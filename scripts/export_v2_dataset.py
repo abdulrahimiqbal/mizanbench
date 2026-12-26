@@ -28,7 +28,6 @@ license: apache-2.0
 task_categories:
   - question-answering
   - text-generation
-  - text2text-generation
 pretty_name: MizanBench v2.0 (Deterministic Pan-GCC Arabic RLVR, Coding TCW & RTL Agentic Benchmark)
 size_categories:
   - n<1K

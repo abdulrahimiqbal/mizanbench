@@ -30,7 +30,7 @@ tags:
   - coding-tcw
   - rtl-agent
   - mizanbench
-short_description: "18-domain deterministic Pan-GCC Arabic, Coding TCW & CoT audit"
+short_description: "18-domain Pan-GCC Arabic, Coding TCW & CoT Leaderboard"
 ---
 
 # ⚖️ MizanBench `v2.0` — Deterministic Pan-GCC Arabic RLVR, Coding TCW & Thought-Language Leaderboard
