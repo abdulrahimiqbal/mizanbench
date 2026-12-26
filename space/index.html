@@ -84,8 +84,8 @@
   .note { font-size: 0.82rem; color: var(--muted); margin: 10px 0 0; }
 
   .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-  th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  th, td { padding: 8px 5px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
   th { background: #0b1222; color: #cbd5e1; font-weight: 600; position: sticky; top: 0; }
   th.sortable { cursor: pointer; user-select: none; }
   th.sortable:hover { color: #34d399; }
@@ -214,16 +214,16 @@
               <th class="left">Model</th>
               <th class="left">Org</th>
               <th>Class</th>
-              <th>Coverage</th>
-              <th class="sortable" data-sort="matched_delta_vs_gemini">Matched Δ vs Gemini ▾</th>
+              <th>Cov.</th>
+              <th class="sortable" data-sort="matched_delta_vs_gemini">Δ vs Gemini ▾</th>
               <th class="sortable" data-sort="overall_pct">v2.0 Score (95% CI)</th>
-              <th class="sortable" data-sort="pan_gcc_6nation_pct">6-Nation GCC</th>
+              <th class="sortable" data-sort="pan_gcc_6nation_pct">6-GCC</th>
               <th class="sortable" data-sort="coding_pct">Coding (TCW)</th>
-              <th class="sortable" data-sort="ifeval_v2_pct">IFEval v2</th>
-              <th class="sortable" data-sort="rtl_agent_pct">RTL Agent</th>
-              <th class="sortable" data-sort="cot_ar_pct">% AR CoT</th>
-              <th>McNemar <em>p</em></th>
-              <th>Receipt</th>
+              <th class="sortable" data-sort="ifeval_v2_pct">IFEv2</th>
+              <th class="sortable" data-sort="rtl_agent_pct">RTL</th>
+              <th class="sortable" data-sort="cot_ar_pct">% AR</th>
+              <th><em>p</em>-val</th>
+              <th>SHA-256</th>
             </tr>
           </thead>
           <tbody id="lb-body"></tbody>
