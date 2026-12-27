@@ -453,6 +453,7 @@ function classPill(wc) {
 
 function getFilteredModels() {
   if (activeClass === "ALL") return DATA.models;
+  if (activeClass === "REGIONAL_AR") return DATA.models.filter(m => m.is_regional_arabic);
   if (activeClass === "FULL_360") return DATA.models.filter(m => m.is_full_360);
   return DATA.models.filter(m => m.weight_class === activeClass);
 }
@@ -744,7 +745,8 @@ async function init() {
 
   const classes = [
     ["ALL", "All Ranked Models"],
-    ["FULL_360", "Full Launch (355/360)"],
+    ["REGIONAL_AR", "Regional Arabic Flagships (360/360)"],
+    ["FULL_360", "Full Coverage (355–360)"],
     ["Frontier API", "Frontier API"],
     ["10B–40B", "10B–40B"],
     ["<=10B", "<=10B"],

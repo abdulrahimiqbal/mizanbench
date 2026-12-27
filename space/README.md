@@ -8,6 +8,12 @@ app_file: index.html
 pinned: false
 license: apache-2.0
 models:
+  - tiiuae/Falcon-H1-7B-Instruct
+  - QCRI/Fanar-1-9B-Instruct
+  - MizanBench/ALLaM-7B-Think-AR
+  - Rahimiqbal/ALLaM-7B-ArabRLVR-v2
+  - humain-ai/ALLaM-7B-Instruct-preview
+  - silma-ai/SILMA-9B-Instruct-v1.0
   - Qwen/Qwen3-32B
   - Qwen/Qwen3-14B
   - Qwen/Qwen3.5-9B
@@ -15,8 +21,6 @@ models:
   - CohereLabs/c4ai-command-r7b-12-2024
   - deepseek-ai/DeepSeek-R1-0528
   - deepseek-ai/DeepSeek-V3.2
-  - tiiuae/Falcon-H1-7B-Instruct
-  - MizanBench/ALLaM-7B-Think-AR
 datasets:
   - MizanBench/MizanBench-v2
   - MizanBench/ArabRLVR-Test

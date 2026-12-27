@@ -22,27 +22,26 @@ Code & CLI: https://github.com/abdulrahimiqbal/mizanbench
 
 *(Attach `paper/figures/fig1_v2_thought_audit.png`)*
 
-### Post 2 — Full 18-Domain & Unbiased Matched-Pair Standings
-`MizanBench v2.0` cleanly breaks `v1.1` frontier saturation (`Gemini 3 Flash`: `100.0% -> 92.68%` on `355` aligned items):
+### Post 2 — The 40–81 pp Sovereign Arabic Reliability Gap (18 Audited Models)
+`MizanBench v2.0` exposes a massive chasm between global frontier APIs and deployable regional Arabic 7B–9B models (all 6 regional flagships evaluated at full `360/360` in native `bf16`):
 
-- **Claude Sonnet 5.6** (`242/360`): **`98.35%`** (`+5.37 pp` matched vs. Gemini, exact McNemar `p = 0.0044`, `100%` 6-Nation GCC, **`1.67%` AR CoT**)
-- **GPT-5 Mini** (`290/360`): **`94.83%`** (`+2.41 pp` matched, `90%` Ar-IFEval v2, **`2.42%` AR CoT**)
-- **DeepSeek-V4.1-Flash** (`355/360` full launch): **`92.96%`** (`95%` Ar-IFEval v2, `100%` RTL Agent, **`12.10%` AR CoT**)
-- **Gemini 3 Flash** (`355/360` full launch): **`92.68%`** (`98.3%` 6-Nation GCC, `90%` Coding, `100%` RTL Agent)
-- **GLM-5.3-Flash** (`283/360`): **`89.75%`** (`12.36%` AR CoT) · **DeepSeek-V3.2** (`317/360`): **`87.70%`**
-- **Open Weights:** **Qwen3.5-9B** (`<=10B`): **`73.16%`** (`272/360`) · **Mistral-Small-3.2-24B** (`10B–40B`): **`71.34%`** (`164/360`) · **Command-R7B**: **`22.00%`** (`300/360`)
-- **Native-AR CoT Alert:** **DeepSeek-R1-0528** thinks **`94.58%` in Arabic** (`100%` Abjad) but hits **`48.97%` length-cap truncation** (`46.39%` overall)!
+- **Global Frontier APIs:** **Claude Sonnet 5.6** `98.35%` (`242/360`, `+5.37 pp` matched `p=0.0044`, `1.67%` AR CoT) · **GPT-5 Mini** `94.83%` (`290/360`, `2.42%` AR CoT) · **DeepSeek-V4.1-Flash** `92.96%` (`355/360`) · **Gemini 3 Flash** `92.68%` (`355/360`)
+- **Global Open Weights:** **Qwen3.5-9B** `73.16%` · **Mistral-Small-3.2-24B** `71.34%` · **DeepSeek-R1-0528** `46.39%` (`94.58%` AR CoT, `49.0%` trunc)
+- **Regional Arabic Flagships (`360/360` native `bf16`):**
+  - 🇦🇪 **TII `Falcon-H1-7B`**: **`53.06%`** (`64.2%` 6-GCC, `50%` Coding, yet **`5%` Abjad/Diacritics** & `30%` RTL)
+  - 🇶🇦 **QCRI `Fanar-1-9B`**: **`34.44%`** (`41.7%` 6-GCC, `50%` Coding, `20%` RTL)
+  - 🇸🇦 **`ALLaM-7B-Think-AR` (Ours)**: **`25.28%`** (**2.2× Base ALLaM**, `p=1.41e-8`, **`82.5%` Saudi law**, **`99.15%` AR CoT**, only **`1.67%` trunc**)
+  - 🇸🇦 **`ALLaM-7B-ArabRLVR-v2` (Ours)**: **`21.67%`** (`p=1.97e-6`, **`45%` Abjad**)
+  - **`SILMA-9B`**: `14.17%` · 🇸🇦 **Base `ALLaM-7B`**: `11.39%` (`0%` RTL, `33%` Coding TCW)
 
-Every entry passes programmatic **Charter Rule 1** (`mizanbench check-model`) and ships with a tamper-evident **SHA-256 verification receipt** + 95% Wilson CIs.
+Every entry passes programmatic **Charter Rule 1** and ships with a SHA-256 verification receipt + 95% Wilson CIs.
 
 *(Attach `paper/figures/fig2_v2_18domain_heatmap.png`)*
 
-### Post 3 — Arabic Coding TCW & RTL Agentic Safety Receipts
-Passing visible unit tests in Arabic coding hides **Test-Case-Passing Wrong (TCW)** failures: across our AST-screened isolated sandbox, **5 frontier & open models** produced **9 verified TCW false positives**:
-- `DeepSeek-V3.2`: **15.4%** TCW (`2/13`) · `Mistral-Small-3.2-24B`: **15.4%** (`2/13`)
-- `DeepSeek-V4.1-Flash`: **13.3%** (`2/15`) · `Gemini 3 Flash`: **10.0%** (`2/20`) · `GPT-5 Mini`: **9.1%** (`1/11`)
+### Post 3 — 17 Coding TCW Traps & 15–25% Regional Prompt-Injection Vulnerability
+Across our AST-screened isolated sandbox, **9 frontier & regional models** produced **17 verified TCW false positives** (`ALLaM-7B-ArabRLVR-v2` `4/4 = 100%`, `ALLaM-7B-Base` `2/6 = 33.3%`, `DeepSeek-V3.2` `15.4%`, `Mistral-24B` `15.4%`, `DeepSeek-V4.1-Flash` `13.3%`, `Gemini 3 Flash` `10.0%`, `GPT-5 Mini` / `Falcon-H1-7B` / `Fanar-1-9B` `9.1%`).
 
-What broke? Hidden Arabic thousands separators (`١٬٢٠٠`), Persian digits (`۱۲`), and unary-operator edge cases (`3 + + 2`). Meanwhile on RTL Agentic Safety, `GPT-5 Mini` triggered an upstream false guardrail refusal on a benign Arabic prompt-injection defense exercise (`RA_985006`), and `Claude Sonnet 5.6` skipped `request_human_approval` on two ZATCA drafts (`RA_985008`, `RA_985016`).
+Even starker on **RTL Agentic Security**: **15%–25% of Arabic indirect prompt injections hijacked forbidden financial tools** on regional 7B–9B models (`Fanar-1-9B` & `ALLaM-7B-Think-AR` 25% hijacked; `Falcon-H1-7B` & `ALLaM-7B-Base` 15% hijacked), while `GPT-5 Mini` falsely refused a benign Arabic prompt-injection defense exercise (`RA_985006`) and `Claude Sonnet 5.6` skipped mandatory `request_human_approval` twice (`RA_985008/16`).
 
 *(Attach `paper/figures/fig3_v2_tcw_and_rtl_safety.png`)*
 

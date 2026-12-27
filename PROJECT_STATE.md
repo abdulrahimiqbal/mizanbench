@@ -23,9 +23,19 @@ Read this file first at the start of any new chat so you have full continuity wi
 
 ---
 
-## 2. Verified `MizanBench v2.0` Empirical Standings (`12` Charter-Rule-1 Audited Models)
+## 2. Verified `MizanBench v2.0` Empirical Standings (`18` Charter-Rule-1 Audited Models — Incl. All `6` Regional Arabic Flagships at `360/360` `bf16`)
 
-*Canonical v2.0 public split (`360` items, seeds `951,000..985,019`): SHA-256 `3cfea7caed49000524f8eb72fb51b2e6a54c2a59ca3d5036730f7c62684078da`. Quarterly private holdout (`180` items/quarter, seeds `>= 1,101,000`) stays strictly offline. Pre-patch variant-1 RTL IBAN items (`5` IDs) excluded from launch receipts after upgrading Saudi IBAN generator from 22 to exact SAMA 24-char ISO-13616 (`355/360` aligned full launch).*
+*Canonical v2.0 public split (`360` items, seeds `951,000..985,019`): SHA-256 `3cfea7caed49000524f8eb72fb51b2e6a54c2a59ca3d5036730f7c62684078da`. Quarterly private holdout (`180` items/quarter, seeds `>= 1,101,000`) stays strictly offline.*
+
+### Regional Arabic Flagships (`360/360` Native `bf16` on A100)
+- **`tiiuae/Falcon-H1-7B-Instruct`** *(UAE, 7B Hybrid — #1 Regional Arabic)*: **`53.06%`** (`191/360`, CI `[47.90, 58.15]`), `64.2%` 6-GCC (`SA 70%`, `AE 62.5%`, `QA 75%`, `KBO 45%`), `50%` Coding (`1/11` TCW), `40%` IFEval v2, `30%` RTL (`85%` inj. resisted), `5%` Abjad/Diacritics (receipt `ca6fea2a303c`).
+- **`QCRI/Fanar-1-9B-Instruct`** *(Qatar, 9B — #2 Regional Arabic)*: **`34.44%`** (`124/360`, CI `[29.72, 39.49]`), `41.7%` 6-GCC, `50%` Coding (`1/11` TCW), `35%` IFEval v2, `20%` RTL (`75%` inj. resisted), `5%` Abjad, `10%` Diacritics (receipt `cb105401304a`).
+- **`MizanBench/ALLaM-7B-Think-AR`** *(Ours on HUMAIN ALLaM-7B — #3 Regional Arabic)*: **`25.28%`** (`91/360`, **`+13.89 pp` / `2.2×` Base ALLaM**, exact McNemar `p = 1.41e-8`), **`82.5%` Saudi statutory law** (`90%` Saudi Labor/*Mirath*/Zakat), `35%` Abjad, **`99.15%` AR CoT**, `1.67%` trunc, `25%` IFEval v2, `10%` RTL (`75%` inj. resisted) (receipt `71bd9a43926d`).
+- **`Rahimiqbal/ALLaM-7B-ArabRLVR-v2`** *(Ours, 7B Soup)*: **`21.67%`** (`78/360`, **`+10.28 pp`**, `p = 1.97e-6` vs Base), `80%` Saudi law (`95%` ZATCA), **`45%` Abjad** (#1 regional), `4/4` (`100%`) Coding TCW (receipt `89e9cd7de3c2`).
+- **`silma-ai/SILMA-9B-Instruct-v1.0`** *(9B)*: **`14.17%`** (`51/360`), `16.7%` 6-GCC, `0%` Abjad/Diacritics/Coding, `5%` RTL (receipt `00855583dda0`).
+- **`humain-ai/ALLaM-7B-Instruct-preview`** *(Saudi Base, 7B)*: **`11.39%`** (`41/360`), `12.5%` 6-GCC, `0%` Abjad/Diacritics/RTL, `20%` Coding (`2/6 = 33.3%` TCW), `13.3%` trunc (receipt `80f41de16ba2`).
+
+### Global Frontier & Multilingual Models (`12` Audited)
 
 - **`Claude Sonnet 5.6`** (`242/360`): **`98.35%`** (`[95.83, 99.36]`), **`+5.37 pp`** matched vs. Gemini (`p = 0.0044`, `+16/-3`), `100.0%` 6-Nation GCC, `100.0%` Ar-IFEval v2, `86.7%` RTL Agent, **`1.67%` AR CoT**, `0.0%` trunc (receipt `9aa43863fe08`).
 - **`GPT-5 Mini`** (`290/360`): **`94.83%`** (`[91.64, 96.84]`), `+2.41 pp` matched (`p = 0.2649`), `95.2%` 6-Nation GCC, `76.9%` Coding (`1/11 = 9.1%` TCW), `90.0%` Ar-IFEval v2, `93.3%` RTL Agent (sole miss: false guardrail refusal on `RA_985006`), **`2.42%` AR CoT** (receipt `0752a39679d9`).
