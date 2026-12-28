@@ -1,7 +1,7 @@
 ---
 title: MizanBench v2.0 — Pan-GCC Arabic RLVR, Coding TCW & Thought Audit
 emoji: ⚖️
-colorFrom: green
+colorFrom: blue
 colorTo: gray
 sdk: static
 app_file: index.html
@@ -37,7 +37,7 @@ tags:
 short_description: "18-domain Pan-GCC Arabic, Coding TCW & CoT Leaderboard"
 ---
 
-# ⚖️ MizanBench `v2.0` — Deterministic Pan-GCC Arabic RLVR, Coding TCW & Thought-Language Leaderboard
+# MizanBench v2.0 — Pan-GCC Arabic RLVR, Coding TCW & Thought-Language Leaderboard
 
 **MizanBench v2.0** (*Mizan* / ميزان — "The Scale") is an independent, zero-LLM-as-a-judge, contamination-resistant benchmark suite spanning **18 deterministic domains** (`360` public held-out items in `951,000..985,019` + `180` strictly offline quarterly rotating private holdout items `>= 1,101,000`):
 

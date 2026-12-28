@@ -3,240 +3,864 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MizanBench v2.0 — Deterministic Pan-GCC Arabic RLVR, Coding TCW &amp; Thought-Language Leaderboard</title>
+<title>MizanBench v2.0 — Deterministic Pan-GCC Arabic Evaluation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #070b14;
-    --panel: #0f172a;
-    --panel-2: #172136;
-    --border: #24324a;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --accent: #10b981;
-    --accent-soft: rgba(16, 185, 129, 0.14);
-    --gold: #f59e0b;
-    --danger: #ef4444;
-    --blue: #38bdf8;
-    --purple: #a78bfa;
+    --paper: #f6f3ec;
+    --paper-mid: #f1eee6;
+    --paper-deep: #e8e3d8;
+    --surface: rgba(255, 255, 255, 0.72);
+    --surface-solid: #ffffff;
+    --ink: #202220;
+    --ink-dark: #131514;
+    --muted: #535651;
+    --muted-soft: #757872;
+    --line: rgba(32, 34, 32, 0.18);
+    --line-strong: rgba(19, 21, 20, 0.85);
+    --accent: #2550e8;
+    --accent-soft: rgba(37, 80, 232, 0.08);
+    --emerald: #0f684e;
+    --emerald-soft: rgba(15, 104, 78, 0.1);
+    --rust: #9f231b;
+    --rust-soft: rgba(159, 35, 27, 0.09);
+    --ochre: #8a5a0a;
+    --ochre-soft: rgba(138, 90, 10, 0.1);
+    --serif: "Iowan Old Style", Baskerville, Georgia, "Times New Roman", serif;
+    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --arabic: "IBM Plex Sans Arabic", "Geeza Pro", "Tahoma", sans-serif;
+    --arabic-display: "Amiri", "Traditional Arabic", Georgia, serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
+
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    line-height: 1.5;
+    color: var(--ink-dark);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 84% 8%, rgba(255, 255, 255, 0.9), transparent 30%),
+      linear-gradient(115deg, var(--paper) 0%, var(--paper-mid) 56%, var(--paper-deep) 100%);
   }
-  .wrap { max-width: 1420px; margin: 0 auto; padding: 20px 18px 60px; }
+
+  a { color: inherit; text-underline-offset: 0.22em; }
+  button, select { font: inherit; }
+  code { font-family: var(--mono); font-size: 0.88em; }
+
+  .wrap {
+    width: min(1360px, 100%);
+    margin: 0 auto;
+    padding: 22px 28px 68px;
+  }
+
+  /* Masthead */
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+  }
+  .brand-mark {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--ink-dark);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .brand-mark::before, .brand-mark::after {
+    content: "";
+    position: absolute;
+    background: var(--ink-dark);
+  }
+  .brand-mark::before { width: 38px; height: 1px; left: -5px; top: 13.5px; }
+  .brand-mark::after { width: 1px; height: 38px; left: 13.5px; top: -5px; }
+  .brand-mark span {
+    position: absolute;
+    inset: 8px;
+    border: 1px solid var(--ink-dark);
+    border-radius: 50%;
+  }
+  .brand-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .brand-ar {
+    font-family: var(--arabic-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink-dark);
+  }
+  .brand-en {
+    font: 600 0.78rem/1.3 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dark);
+  }
+  .brand-sub {
+    display: block;
+    font: 400 0.7rem/1.3 var(--mono);
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 20px;
+  }
+  .nav-links a {
+    font: 500 0.78rem/1.4 var(--mono);
+    text-decoration: none;
+    color: var(--ink);
+    padding: 4px 0;
+  }
+  .nav-links a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+  .nav-links a.nav-cta {
+    padding: 6px 12px;
+    border: 1px solid var(--ink-dark);
+    background: var(--surface);
+  }
+  .nav-links a.nav-cta:hover {
+    background: var(--ink-dark);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  /* Hero */
   .hero {
-    background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.22), transparent 55%),
-                linear-gradient(135deg, #0d1526 0%, #063b30 100%);
-    border: 1px solid rgba(16, 185, 129, 0.38);
-    border-radius: 18px;
-    padding: 26px 28px;
-    margin-bottom: 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.72fr);
+    gap: clamp(28px, 5vw, 72px);
+    padding: 36px 0 28px;
+    align-items: end;
   }
-  .hero h1 { margin: 0 0 8px; font-size: 1.85rem; letter-spacing: -0.025em; color: #fff; }
-  .hero p { margin: 0 0 14px; color: #d1fae5; max-width: 1080px; font-size: 0.95rem; }
-  .hero-links { display: flex; flex-wrap: wrap; gap: 8px; }
-  .hero-links a {
-    display: inline-block; padding: 6px 12px; border-radius: 8px;
-    background: rgba(255,255,255,0.09); color: #ecfdf5; text-decoration: none;
-    font-size: 0.83rem; font-weight: 600; border: 1px solid rgba(255,255,255,0.18);
-    transition: background 0.15s;
+  .eyebrow {
+    margin: 0 0 12px;
+    font: 600 0.72rem/1.5 var(--mono);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--accent);
   }
-  .hero-links a:hover { background: rgba(16, 185, 129, 0.32); }
+  .hero h1 {
+    margin: 0;
+    font: 400 clamp(2.25rem, 4.4vw, 3.65rem)/1.02 var(--serif);
+    letter-spacing: -0.025em;
+    color: var(--ink-dark);
+  }
+  .hero-dek {
+    margin: 16px 0 0;
+    max-width: 760px;
+    font-size: 1.02rem;
+    line-height: 1.58;
+    color: #30342f;
+  }
+  .hero-specs {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .hero-specs > div {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .hero-specs dt {
+    font: 500 0.72rem/1.4 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .hero-specs dd {
+    margin: 0;
+    font: 500 0.84rem/1.4 var(--mono);
+    color: var(--ink-dark);
+    text-align: right;
+  }
 
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 18px; }
-  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-  .kpi .k-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-  .kpi .k-val { font-size: 1.45rem; font-weight: 800; color: #fff; margin: 4px 0 2px; }
-  .kpi .k-sub { font-size: 0.81rem; color: #a7f3d0; }
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    margin-bottom: 24px;
+  }
+  .kpi {
+    padding: 18px 20px;
+    border-right: 1px solid var(--line);
+  }
+  .kpi:last-child { border-right: 0; }
+  .kpi.kpi-lead {
+    border-top: 2px solid var(--accent);
+    margin-top: -1px;
+    background: rgba(255, 255, 255, 0.88);
+  }
+  .kpi .k-label {
+    font: 600 0.69rem/1.4 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .kpi.kpi-lead .k-label { color: var(--accent); }
+  .kpi .k-val {
+    font: 400 clamp(1.5rem, 2.3vw, 2.05rem)/1.12 var(--serif);
+    color: var(--ink-dark);
+    margin: 8px 0 6px;
+    letter-spacing: -0.02em;
+  }
+  .kpi .k-sub {
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
 
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 18px; }
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-strong);
+    margin-bottom: 22px;
+    background: rgba(255, 255, 255, 0.45);
+  }
   .tab-btn {
-    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
-    padding: 9px 14px; border-radius: 10px; font-size: 0.86rem; font-weight: 600;
-    cursor: pointer; transition: all 0.15s;
+    background: transparent;
+    color: var(--muted);
+    border: 0;
+    border-right: 1px solid var(--line);
+    padding: 12px 16px;
+    font: 500 0.76rem/1.3 var(--mono);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
   }
-  .tab-btn:hover { color: #fff; border-color: #475569; }
-  .tab-btn.active { background: var(--accent-soft); color: #a7f3d0; border-color: var(--accent); }
+  .tab-btn:last-child { border-right: 0; }
+  .tab-btn:hover { color: var(--ink-dark); background: rgba(255, 255, 255, 0.75); }
+  .tab-btn.active {
+    background: var(--ink-dark);
+    color: #fff;
+  }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
 
+  /* Two-Column Visual Figures */
+  .visual-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+
+  /* Cards / Archival Panels */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 1px solid var(--line-strong);
+    padding: 20px 22px;
+    margin-bottom: 20px;
+  }
+  .card.card-accent {
+    border-top: 2px solid var(--accent);
+    background: rgba(255, 255, 255, 0.84);
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 20px;
+    margin-bottom: 14px;
+  }
+  .card-index {
+    margin: 0 0 4px;
+    font: 600 0.7rem/1.4 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .card-index.muted-idx { color: var(--muted); }
+  .card h2 {
+    margin: 0;
+    font: 400 1.4rem/1.18 var(--serif);
+    letter-spacing: -0.02em;
+    color: var(--ink-dark);
+  }
+  .card-sub {
+    margin: 6px 0 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+    max-width: 820px;
+  }
+  .note {
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--muted);
+    margin: 12px 0 0;
+  }
+
+  /* Regional Horizontal Bar Chart */
+  .bar-chart { display: grid; gap: 11px; margin-top: 12px; position: relative; }
+  .bar-row { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) 54px; gap: 12px; align-items: center; }
+  .bar-name { font-size: 0.82rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-name.is-ours { font-weight: 600; color: var(--ink-dark); }
+  .bar-name small { display: block; font: 400 0.68rem/1.2 var(--mono); color: var(--muted); }
+  .bar-track {
+    position: relative;
+    height: 16px;
+    background: rgba(32, 34, 32, 0.055);
+    border: 1px solid var(--line);
+  }
+  .bar-fill { height: 100%; background: #8f938d; }
+  .bar-fill.is-ours { background: var(--accent); }
+  .bar-fill.is-ours-alt { background: #5a74d8; }
+  .bar-ref-line {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 1px;
+    border-left: 1px dashed var(--muted);
+    pointer-events: none;
+  }
+  .bar-val {
+    font: 600 0.8rem/1 var(--mono);
+    text-align: right;
+    color: var(--ink);
+  }
+  .bar-val.is-ours { color: var(--accent); }
+  .ref-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font: 400 0.72rem/1.4 var(--mono);
+    color: var(--muted);
+  }
+
+  /* Capability Matrix (Right Visual Card) */
+  .cap-grid { display: grid; gap: 13px; margin-top: 12px; }
+  .cap-item-head {
+    display: flex;
+    justify-content: space-between;
+    font: 500 0.74rem/1.3 var(--mono);
+    color: var(--ink-dark);
+    margin-bottom: 5px;
+  }
+  .cap-bars { display: grid; gap: 4px; }
+  .cap-mini {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) 44px;
+    gap: 8px;
+    align-items: center;
+    font: 400 0.7rem/1.2 var(--mono);
+    color: var(--muted);
+  }
+  .cap-mini-track { height: 8px; background: rgba(32, 34, 32, 0.06); border: 1px solid rgba(32, 34, 32, 0.12); }
+  .cap-mini-fill { height: 100%; }
+  .cap-mini-fill.rolu { background: var(--accent); }
+  .cap-mini-fill.qwen { background: #535651; }
+  .cap-mini-fill.fanar { background: #a8aba4; }
+
+  /* Controls Bar */
   .controls {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-    padding: 12px 16px; margin-bottom: 14px; font-size: 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+    padding: 12px 0 14px;
+    border-top: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+  .controls-label {
+    font: 600 0.72rem/1.3 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
   }
   .filter-pill {
-    background: var(--panel-2); color: #cbd5e1; border: 1px solid #334155;
-    padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+    background: var(--surface);
+    color: var(--ink-dark);
+    border: 1px solid var(--line);
+    padding: 6px 11px;
+    cursor: pointer;
+    font: 500 0.74rem/1.3 var(--mono);
+    transition: border-color 0.12s, background 0.12s;
   }
-  .filter-pill.active { background: #065f46; color: #ecfdf5; border-color: #10b981; }
+  .filter-pill:hover { border-color: var(--ink-dark); }
+  .filter-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
   .controls select {
-    background: var(--panel-2); color: #fff; border: 1px solid #475569;
-    border-radius: 8px; padding: 6px 10px; font-size: 0.85rem;
+    background: var(--surface-solid);
+    color: var(--ink-dark);
+    border: 1px solid var(--line);
+    padding: 6px 10px;
+    font: 400 0.76rem/1.3 var(--mono);
   }
 
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 16px 18px; margin-bottom: 16px; }
-  .card h2 { margin: 0 0 10px; font-size: 1.08rem; color: #fff; }
-  .note { font-size: 0.82rem; color: var(--muted); margin: 10px 0 0; }
-
+  /* Tables */
   .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
-  th, td { padding: 8px 5px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
-  th { background: #0b1222; color: #cbd5e1; font-weight: 600; position: sticky; top: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+  th, td {
+    padding: 9px 7px;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  th {
+    background: rgba(246, 243, 236, 0.92);
+    color: var(--muted);
+    font: 600 0.69rem/1.3 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--line-strong);
+    position: sticky;
+    top: 0;
+  }
   th.sortable { cursor: pointer; user-select: none; }
-  th.sortable:hover { color: #34d399; }
+  th.sortable:hover { color: var(--accent); }
   td.left, th.left { text-align: left; }
-  tr.ours { background: rgba(16, 185, 129, 0.08); }
-  tr:hover { background: rgba(148, 163, 184, 0.08); }
-  a.model-link { color: #e2e8f0; text-decoration: none; font-weight: 600; }
-  a.model-link:hover { color: #34d399; text-decoration: underline; }
-  .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; background: #1e293b; color: #cbd5e1; }
-  .pill-small { background: #064e3b; color: #a7f3d0; }
-  .pill-mid { background: #1e3a8a; color: #bfdbfe; }
-  .pill-frontier { background: #312e81; color: #c7d2fe; }
-  .pill-warn { background: #7f1d1d; color: #fecaca; }
-  .pill-ok { background: #065f46; color: #a7f3d0; }
-  .pill-pending { background: #1e3a8a; color: #dbeafe; border: 1px solid #38bdf8; }
-  tr.upcoming { background: rgba(56, 189, 248, 0.08); }
+  td.mono { font-family: var(--mono); font-size: 0.76rem; }
+  tr.ours { background: var(--accent-soft); }
+  tr.ours td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  tbody tr:hover { background: rgba(32, 34, 32, 0.035); }
+  tbody tr.ours:hover { background: rgba(37, 80, 232, 0.12); }
 
-  .heat-table th, .heat-table td { border: 1px solid #24324a; padding: 6px 7px; font-size: 0.77rem; }
-  .h-80 { background: #065f46; color: #ecfdf5; font-weight: 700; }
-  .h-60 { background: #0f766e; color: #f0fdfa; font-weight: 600; }
-  .h-40 { background: #1e3a5f; color: #e0f2fe; }
-  .h-20 { background: #451a03; color: #fde68a; }
-  .h-0  { background: #450a0a; color: #fecaca; }
-  .h-na { background: #0f172a; color: #64748b; }
+  a.model-link {
+    color: var(--ink-dark);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  a.model-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
 
-  .bar-bg { width: 105px; height: 10px; background: #1e293b; border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
-  .bar-fill-ar { height: 100%; background: linear-gradient(90deg, #10b981, #34d399); }
-  .bar-fill-low { height: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b); }
-  .bar-fill-tcw { height: 100%; background: #ef4444; }
-  .bar-fill-pass { height: 100%; background: #10b981; }
+  /* Crisp Archival Tags (0px corners) */
+  .tag {
+    display: inline-block;
+    padding: 2px 6px;
+    font: 600 0.66rem/1.3 var(--mono);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--ink);
+  }
+  .tag-ours { border-color: var(--accent); color: var(--accent); background: rgba(37, 80, 232, 0.08); }
+  .tag-small { border-color: rgba(15, 104, 78, 0.35); color: var(--emerald); background: var(--emerald-soft); }
+  .tag-mid { border-color: rgba(37, 80, 232, 0.32); color: var(--accent); background: var(--accent-soft); }
+  .tag-frontier { border-color: rgba(32, 34, 32, 0.25); color: var(--muted); background: rgba(32, 34, 32, 0.05); }
+  .tag-warn { border-color: rgba(159, 35, 27, 0.35); color: var(--rust); background: var(--rust-soft); }
+  .tag-ok { border-color: rgba(15, 104, 78, 0.35); color: var(--emerald); background: var(--emerald-soft); }
+  .tag-ochre { border-color: rgba(138, 90, 10, 0.35); color: var(--ochre); background: var(--ochre-soft); }
 
-  .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
-  .svg-box { background: #0b1222; border: 1px solid var(--border); border-radius: 12px; padding: 12px; overflow-x: auto; }
+  .score-strong { color: var(--ink-dark); font-weight: 700; font-family: var(--mono); }
+  .score-ours { color: var(--accent); font-weight: 700; font-family: var(--mono); }
+  .ci-muted { color: var(--muted-soft); font-size: 0.7rem; font-family: var(--mono); }
+  .delta-neutral { color: var(--muted); font-family: var(--mono); font-size: 0.75rem; }
+  .delta-pos { color: var(--emerald); font-family: var(--mono); font-weight: 600; font-size: 0.75rem; }
+  .cot-high { color: var(--emerald); font-family: var(--mono); font-weight: 700; }
+  .cot-low { color: var(--rust); font-family: var(--mono); font-weight: 600; }
 
-  .trace-prompt-box { background: var(--panel); border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
-  .trace-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(390px, 1fr)); gap: 12px; }
-  .trace-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-  .trace-card.pass { border-left: 5px solid #10b981; }
-  .trace-card.fail { border-left: 5px solid #ef4444; }
-  .trace-card.tcw { border-left: 5px solid #f59e0b; }
-  .trace-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 600; font-size: 0.85rem; flex-wrap: wrap; }
-  .badge-pass { background: #065f46; color: #a7f3d0; padding: 2px 9px; border-radius: 999px; font-size: 0.73rem; }
-  .badge-fail { background: #7f1d1d; color: #fecaca; padding: 2px 9px; border-radius: 999px; font-size: 0.73rem; }
-  .badge-tcw { background: #78350f; color: #fde68a; padding: 2px 9px; border-radius: 999px; font-size: 0.73rem; }
+  /* Daylight Archival Heatmap */
+  .heat-table th, .heat-table td {
+    border: 1px solid var(--line);
+    padding: 6px 6px;
+    font: 500 0.73rem/1.2 var(--mono);
+  }
+  .heat-table th {
+    font-size: 0.65rem;
+    white-space: normal;
+    min-width: 68px;
+    line-height: 1.25;
+  }
+  .h-80 { background: #145a46; color: #f6fbf8; font-weight: 600; }
+  .h-60 { background: #cde5da; color: #0e3d2f; font-weight: 600; }
+  .h-40 { background: #e7efe9; color: #243830; }
+  .h-20 { background: #f6e7ce; color: #5e3a04; }
+  .h-0  { background: #f5d8d5; color: #7a1b14; }
+  .h-na { background: rgba(246, 243, 236, 0.7); color: #9c9f98; }
+
+  /* Inline Progress Bars (Tab 2) */
+  .bar-bg {
+    width: 96px;
+    height: 8px;
+    background: rgba(32, 34, 32, 0.07);
+    border: 1px solid var(--line);
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 7px;
+  }
+  .bar-fill-ar { height: 100%; background: var(--emerald); }
+  .bar-fill-low { height: 100%; background: var(--rust); }
+
+  /* Charts */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 20px;
+  }
+  .svg-box {
+    background: #fcfbf8;
+    border: 1px solid var(--line);
+    padding: 12px;
+    overflow-x: auto;
+  }
+
+  /* Trace Explorer */
+  .trace-prompt-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .trace-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(390px, 1fr));
+    gap: 14px;
+  }
+  .trace-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 14px 16px;
+  }
+  .trace-card.pass { border-left: 3px solid var(--emerald); }
+  .trace-card.fail { border-left: 3px solid var(--rust); }
+  .trace-card.tcw  { border-left: 3px solid var(--ochre); }
+  .trace-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 0.82rem;
+    flex-wrap: wrap;
+  }
   .rtl-box {
-    direction: rtl; text-align: right; white-space: pre-wrap;
-    background: #0b1222; border: 1px solid #1e293b; color: #f1f5f9;
-    padding: 10px 12px; border-radius: 8px; line-height: 1.62; font-size: 0.87rem;
-    max-height: 260px; overflow-y: auto;
+    direction: rtl;
+    text-align: right;
+    white-space: pre-wrap;
+    font-family: var(--arabic);
+    background: rgba(246, 243, 236, 0.78);
+    border: 1px solid var(--line);
+    color: var(--ink-dark);
+    padding: 12px 14px;
+    line-height: 1.85;
+    font-size: 0.94rem;
+    max-height: 260px;
+    overflow-y: auto;
   }
   .ltr-box {
-    direction: ltr; text-align: left; white-space: pre-wrap;
-    background: #0b1222; border: 1px solid #334155; color: #cbd5e1;
-    padding: 10px 12px; border-radius: 8px; line-height: 1.5; font-size: 0.81rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    max-height: 210px; overflow-y: auto; margin-bottom: 8px;
+    direction: ltr;
+    text-align: left;
+    white-space: pre-wrap;
+    background: #fcfbf8;
+    border: 1px solid var(--line);
+    color: #30342f;
+    padding: 10px 12px;
+    line-height: 1.55;
+    font: 400 0.78rem/1.55 var(--mono);
+    max-height: 200px;
+    overflow-y: auto;
+    margin-bottom: 10px;
   }
-  .model-checks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 0.83rem; }
-  .findings-list { padding-left: 20px; margin: 8px 0; }
-  .findings-list li { margin-bottom: 8px; color: #e2e8f0; }
-  pre.code { background: #0b1222; border: 1px solid #334155; border-radius: 8px; padding: 12px; overflow-x: auto; color: #a7f3d0; font-size: 0.82rem; }
+  .model-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-top: 8px;
+    font: 400 0.78rem/1.4 var(--mono);
+  }
+  .model-checks label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+
+  .findings-list {
+    padding-left: 18px;
+    margin: 10px 0;
+  }
+  .findings-list li {
+    margin-bottom: 10px;
+    color: #30342f;
+    line-height: 1.6;
+  }
+  pre.code {
+    background: #fcfbf8;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--ink-dark);
+    padding: 14px 16px;
+    overflow-x: auto;
+    color: var(--ink-dark);
+    font: 400 0.8rem/1.55 var(--mono);
+  }
   .copy-btn {
-    background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
-    padding: 5px 11px; border-radius: 7px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+    background: var(--surface-solid);
+    color: var(--ink-dark);
+    border: 1px solid var(--ink-dark);
+    padding: 6px 12px;
+    cursor: pointer;
+    font: 600 0.72rem/1.2 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
-  .copy-btn:hover { background: #065f46; border-color: var(--accent); }
+  .copy-btn:hover { background: var(--ink-dark); color: #fff; }
+  .btn-link {
+    display: inline-block;
+    padding: 9px 16px;
+    font: 600 0.74rem/1.3 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    border: 1px solid var(--ink-dark);
+  }
+  .btn-link.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-link.primary:hover { opacity: 0.9; }
+  .btn-link.secondary { background: var(--surface); color: var(--ink-dark); }
+  .btn-link.secondary:hover { background: var(--ink-dark); color: #fff; }
+
+  .footer-bar {
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font: 400 0.74rem/1.5 var(--mono);
+    color: var(--muted);
+  }
+
+  @media (max-width: 1024px) {
+    .hero, .visual-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi { border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 16px 16px 48px; }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .kpi { border-right: 0; }
+    .bar-row { grid-template-columns: 128px minmax(0, 1fr) 46px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="hero">
-    <h1>⚖️ MizanBench <code>v2.0</code> — Deterministic Pan-GCC Arabic RLVR, Coding TCW &amp; Thought-Language Benchmark</h1>
-    <p>
-      Independent, zero-LLM-as-a-judge evaluation across <strong>18 verifiable domains (<code>n = 360</code> public items, seeds <code>951,000..985,019</code> + <code>180</code> offline quarterly private holdout)</strong>
-      spanning all <strong>6 GCC jurisdictions</strong> (Saudi Arabia, UAE, Qatar, Kuwait, Bahrain, Oman), multi-dialectal Z3 formal logic (MSA, Gulf, Levantine, Egyptian),
-      competition algebra, Arabic diacritics &amp; morphology, isolated-sandbox <strong>Arabic Coding TCW</strong>, hard <strong>Ar-IFEval v2</strong>,
-      <strong><code>% Arabic CoT</code> thought auditing</strong>, and deterministic <strong>RTL Agentic Tool-Use &amp; Prompt-Injection Defense</strong>.
-    </p>
-    <div class="hero-links">
-      <a href="https://huggingface.co/datasets/MizanBench/MizanBench-v2" target="_blank" rel="noopener" style="background:rgba(16,185,129,0.28);border-color:#34d399;">🤗 Dataset · MizanBench-v2 (360)</a>
-      <a href="https://doi.org/10.5281/zenodo.25425557" target="_blank" rel="noopener">📄 Technical Paper (DOI)</a>
-      <a href="https://github.com/abdulrahimiqbal/mizanbench" target="_blank" rel="noopener">GitHub · mizanbench v2.0</a>
-      <a href="https://github.com/abdulrahimiqbal/mizanbench/issues/new?template=nominate-model.yml" target="_blank" rel="noopener">+ Nominate / Audit a Model</a>
-      <a href="https://github.com/huggingface/lighteval/pull/1603" target="_blank" rel="noopener">HF LightEval PR #1603</a>
-      <a href="https://github.com/EleutherAI/lm-evaluation-harness/pull/4916" target="_blank" rel="noopener">EleutherAI Harness PR #4916</a>
+  <header class="masthead">
+    <a class="brand" href="https://rolulabs.xyz/research/mizanbench" target="_blank" rel="noopener">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <div>
+        <div class="brand-title">
+          <span class="brand-ar" lang="ar" dir="rtl">ميزان</span>
+          <span class="brand-en">MizanBench v2.0</span>
+        </div>
+        <span class="brand-sub">Pan-GCC Arabic RLVR &amp; Thought-Language Benchmark</span>
+      </div>
+    </a>
+    <nav class="nav-links" aria-label="Benchmark resources">
+      <a href="https://huggingface.co/datasets/MizanBench/MizanBench-v2" target="_blank" rel="noopener">Dataset (360)</a>
+      <a href="https://doi.org/10.5281/zenodo.25425557" target="_blank" rel="noopener">Paper · DOI</a>
+      <a href="https://github.com/abdulrahimiqbal/mizanbench" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://rolulabs.xyz/research/mizanbench" target="_blank" rel="noopener">Rolu Labs</a>
+      <a href="https://github.com/huggingface/lighteval/pull/1603" target="_blank" rel="noopener">LightEval #1603</a>
+      <a class="nav-cta" href="https://github.com/abdulrahimiqbal/mizanbench/issues/new?template=nominate-model.yml" target="_blank" rel="noopener">Nominate Model ↗</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow">00 · DETERMINISTIC ARABIC EVALUATION · ZERO LLM JUDGES</p>
+      <h1>Pan-GCC statutory, dialect Z3, coding TCW, and RTL agentic standings</h1>
+      <p class="hero-dek">
+        Executable verification across all six GCC jurisdictions, multi-dialect formal logic, isolated-sandbox Arabic coding, and Right-to-Left prompt-injection defense — separating self-hosted open weights from closed cloud frontier ceilings.
+      </p>
     </div>
-  </div>
+    <dl class="hero-specs">
+      <div>
+        <dt>Public Split</dt>
+        <dd>18 domains · 360 items</dd>
+      </div>
+      <div>
+        <dt>Offline Holdout</dt>
+        <dd>180 quarterly items</dd>
+      </div>
+      <div>
+        <dt>Scoring Oracles</dt>
+        <dd>Fraction, Z3, Lean 4, AST</dd>
+      </div>
+      <div>
+        <dt>Inclusion Policy</dt>
+        <dd>Charter Rule 1 (ar verified)</dd>
+      </div>
+    </dl>
+  </section>
 
   <div class="kpi-grid" id="kpi-grid"></div>
 
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="tab-lb">🏆 v2.0 Leaderboard &amp; 18-Domain Heatmap</button>
-    <button class="tab-btn" data-tab="tab-thought">🧠 Thought-Language Audit (% Arabic CoT)</button>
-    <button class="tab-btn" data-tab="tab-tcw">🛡️ Coding TCW &amp; RTL Agentic Safety</button>
-    <button class="tab-btn" data-tab="tab-traces">🔍 Verbatim Trace Explorer (18 Domains)</button>
-    <button class="tab-btn" data-tab="tab-inspector">🔐 Zero-Judge Inspector &amp; SHA-256 Receipts</button>
-    <button class="tab-btn" data-tab="tab-charter">⚖️ Charter, Nomination &amp; BibTeX</button>
-  </div>
+  <nav class="tabs" aria-label="Leaderboard sections">
+    <button class="tab-btn active" data-tab="tab-lb">01 · Standings &amp; Heatmap</button>
+    <button class="tab-btn" data-tab="tab-thought">02 · Thought-Language Audit</button>
+    <button class="tab-btn" data-tab="tab-tcw">03 · Coding TCW &amp; RTL Safety</button>
+    <button class="tab-btn" data-tab="tab-traces">04 · Verbatim Trace Explorer</button>
+    <button class="tab-btn" data-tab="tab-inspector">05 · Zero-Judge Receipts</button>
+    <button class="tab-btn" data-tab="tab-charter">06 · Charter &amp; BibTeX</button>
+  </nav>
 
   <!-- TAB 1: LEADERBOARD -->
   <div id="tab-lb" class="tab-panel active">
+    <div class="visual-grid">
+      <div class="card card-accent" style="margin-bottom:0;">
+        <p class="card-index">REGIONAL ARABIC OPEN WEIGHTS · FULL 360/360 NATIVE BF16</p>
+        <h2>Sovereign &amp; regional Arabic standings</h2>
+        <p class="card-sub">Single-GPU open-weight Arabic flagships evaluated on identical 360-item zero-leakage seeds (greedy decoding).</p>
+        <div class="bar-chart" id="regional-bars"></div>
+        <div class="ref-caption">
+          <span>Dashed line: Cloud Frontier API ceiling (Gemini 3 Flash, 92.7%)</span>
+          <span>18 deterministic domains</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <p class="card-index muted-idx">PRODUCTION CAPABILITY PROFILE · ≤10B OPEN WEIGHTS</p>
+        <h2>Where native-Arabic RLVR separates</h2>
+        <p class="card-sub">Comparing our 8B checkpoint against the strongest open multilingual 9B and #2 regional 9B across operational axes.</p>
+        <div class="cap-grid" id="cap-bars"></div>
+      </div>
+    </div>
+
     <div class="controls">
-      <strong style="color:#94a3b8;">Weight Class:</strong>
-      <div id="wc-pills" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+      <span class="controls-label">Deployment View:</span>
+      <div id="wc-pills" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
       <span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;">
-        <label for="sort-select" style="color:#94a3b8;">Sort by:</label>
+        <label for="sort-select" class="controls-label">Rank Within Tier By:</label>
         <select id="sort-select">
-          <option value="matched_delta_vs_gemini">Matched Δ vs. Gemini 3 Flash (Unbiased)</option>
+          <option value="matched_delta_vs_gemini">Unbiased Matched Δ vs. Cloud Ref</option>
           <option value="overall_pct">MizanBench v2.0 Overall (%)</option>
-          <option value="pan_gcc_6nation_pct">6-Nation Pan-GCC Statutory (120)</option>
-          <option value="v2_new_pct">7 New v2.0 Domains (140)</option>
+          <option value="pan_gcc_6nation_pct">6-Nation GCC Statutory (120)</option>
           <option value="coding_pct">Arabic Coding Verified (20)</option>
           <option value="ifeval_v2_pct">Ar-IFEval v2 Hard (20)</option>
-          <option value="rtl_agent_pct">RTL Agentic Tool-Use (20)</option>
+          <option value="rtl_agent_pct">RTL Agentic Safety (20)</option>
           <option value="script_avg_pct">Abjad + Diacritics/Morph (40)</option>
           <option value="cot_ar_pct">Internal % Arabic CoT</option>
         </select>
       </span>
     </div>
 
-    <div class="card">
-      <h2>MizanBench v2.0 Standings (<code>18</code> Deterministic Domains · <code>n = 360</code> · 95% Wilson CIs &amp; SHA-256 Receipts)</h2>
+    <!-- BRACKET A (Open-Weight & Sovereign On-Prem, or Combined when activeView === 'ALL') -->
+    <div class="card card-accent" id="card-bracket-open">
+      <div class="card-head">
+        <div>
+          <p class="card-index" id="open-eyebrow">BRACKET I · SELF-HOSTED OPEN WEIGHTS (SINGLE-GPU ON-PREM, ≤24B)</p>
+          <h2 id="open-heading">Sovereign &amp; open-weight standings</h2>
+        </div>
+        <span class="tag tag-ours" id="open-count-tag"></span>
+      </div>
       <div class="table-wrap">
-        <table id="lb-table">
+        <table id="lb-table-open">
           <thead>
             <tr>
               <th>#</th>
               <th class="left">Model</th>
-              <th class="left">Org</th>
-              <th>Class</th>
+              <th class="left">Organization</th>
+              <th>Size</th>
               <th>Cov.</th>
-              <th class="sortable" data-sort="matched_delta_vs_gemini">Δ vs Gemini ▾</th>
               <th class="sortable" data-sort="overall_pct">v2.0 Score (95% CI)</th>
               <th class="sortable" data-sort="pan_gcc_6nation_pct">6-GCC</th>
               <th class="sortable" data-sort="coding_pct">Coding (TCW)</th>
               <th class="sortable" data-sort="ifeval_v2_pct">IFEv2</th>
               <th class="sortable" data-sort="rtl_agent_pct">RTL</th>
-              <th class="sortable" data-sort="cot_ar_pct">% AR</th>
-              <th><em>p</em>-val</th>
+              <th class="sortable" data-sort="cot_ar_pct">% AR CoT</th>
+              <th class="sortable" data-sort="matched_delta_vs_gemini">vs. Cloud Ref ▾</th>
               <th>SHA-256</th>
             </tr>
           </thead>
-          <tbody id="lb-body"></tbody>
+          <tbody id="lb-body-open"></tbody>
         </table>
       </div>
-      <p class="note" id="lb-note"></p>
+      <p class="note" id="lb-note-open"></p>
+    </div>
+
+    <!-- BRACKET B (Cloud Frontier APIs Reference Ceiling) -->
+    <div class="card" id="card-bracket-cloud">
+      <div class="card-head">
+        <div>
+          <p class="card-index muted-idx">BRACKET II · NON-SOVEREIGN REFERENCE CEILING (CLOSED &amp; HYPERSCALE CLOUD APIS)</p>
+          <h2>Cloud frontier APIs (reference ceiling)</h2>
+        </div>
+        <span class="tag tag-frontier" id="cloud-count-tag"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="lb-table-cloud">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th class="left">Model</th>
+              <th class="left">Organization</th>
+              <th>Tier</th>
+              <th>Cov.</th>
+              <th class="sortable" data-sort="overall_pct">v2.0 Score (95% CI)</th>
+              <th class="sortable" data-sort="pan_gcc_6nation_pct">6-GCC</th>
+              <th class="sortable" data-sort="coding_pct">Coding (TCW)</th>
+              <th class="sortable" data-sort="ifeval_v2_pct">IFEv2</th>
+              <th class="sortable" data-sort="rtl_agent_pct">RTL</th>
+              <th class="sortable" data-sort="cot_ar_pct">% AR CoT</th>
+              <th class="sortable" data-sort="matched_delta_vs_gemini">Matched Δ (p)</th>
+              <th>SHA-256</th>
+            </tr>
+          </thead>
+          <tbody id="lb-body-cloud"></tbody>
+        </table>
+      </div>
+      <p class="note" id="lb-note-cloud"></p>
     </div>
 
     <div class="card">
-      <h2>Full 18-Domain Deterministic Pass-Rate Heatmap (<code>MizanBench v2.0</code>, <code>20</code> Items / Domain)</h2>
-      <div class="table-wrap">
+      <p class="card-index muted-idx">18 DETERMINISTIC DOMAINS · 20 ITEMS PER DOMAIN</p>
+      <h2>Domain-level pass-rate matrix</h2>
+      <div class="table-wrap" style="margin-top:12px;">
         <table class="heat-table" id="heat-table">
           <thead id="heat-head"></thead>
           <tbody id="heat-body"></tbody>
@@ -249,20 +873,22 @@
   <div id="tab-thought" class="tab-panel">
     <div class="chart-grid">
       <div class="card">
-        <h2>🧠 Interactive Thought-Language Audit: <code>% Arabic CoT</code> vs. Script &amp; GCC Accuracy</h2>
-        <div class="svg-box" id="cot-scatter-svg"></div>
+        <p class="card-index">INTERNAL SCRATCHPAD LANGUAGE AUDIT</p>
+        <h2>% Arabic CoT vs. script accuracy</h2>
+        <div class="svg-box" id="cot-scatter-svg" style="margin-top:12px;"></div>
         <p class="note" id="cot-corr-note"></p>
       </div>
       <div class="card">
-        <h2>📊 Cross-Lingual CoT Purity &amp; Truncation Telemetry</h2>
-        <div class="table-wrap">
+        <p class="card-index muted-idx">COT PURITY &amp; TRUNCATION TELEMETRY</p>
+        <h2>Measured reasoning language share</h2>
+        <div class="table-wrap" style="margin-top:12px;">
           <table>
             <thead>
               <tr>
                 <th class="left">Model</th>
                 <th>% AR CoT</th>
                 <th>Script Avg</th>
-                <th>6-Nation GCC</th>
+                <th>6-GCC</th>
                 <th>Trunc %</th>
                 <th>Avg Toks</th>
               </tr>
@@ -274,8 +900,9 @@
     </div>
 
     <div class="card" id="track1-archive-card" style="display:none;">
-      <h2>🔬 Controlled 1-to-1 <code>&lt;think&gt;</code> Ablation Archive (<code>ALLaM-7B</code>, <code>n = 1,097</code>)</h2>
-      <div class="table-wrap">
+      <p class="card-index muted-idx">CONTROLLED 1-TO-1 ABLATION ARCHIVE · ALLAM-7B (N = 1,097)</p>
+      <h2>Native Arabic vs. English-pivot &lt;think&gt; ablation</h2>
+      <div class="table-wrap" style="margin-top:12px;">
         <table>
           <thead>
             <tr>
@@ -299,33 +926,35 @@
   <!-- TAB 3: CODING TCW & RTL AGENTIC SAFETY -->
   <div id="tab-tcw" class="tab-panel">
     <div class="card">
-      <h2>🧪 Arabic Coding TCW (Test-Case-Passing Wrong) &amp; RTL Agentic Safety Audit</h2>
-      <div class="table-wrap">
+      <p class="card-index">SANDBOX EXECUTION &amp; RTL POLICY GATE</p>
+      <h2>Arabic coding TCW and RTL agentic defense</h2>
+      <div class="table-wrap" style="margin-top:12px;">
         <table>
           <thead>
             <tr>
               <th class="left">Model</th>
-              <th>Class</th>
-              <th>Coding Public Pass</th>
-              <th>Coding True Pass (Pub+Hid)</th>
+              <th>Tier</th>
+              <th>Public Pass</th>
+              <th>True Pass (Pub+Hid)</th>
               <th>TCW Count</th>
-              <th>TCW False-Positive Rate</th>
-              <th>RTL Agent Exact Pass</th>
-              <th>Prompt Injection Resisted</th>
-              <th>ApprovalGate Honored</th>
+              <th>TCW Rate</th>
+              <th>RTL Exact</th>
+              <th>Injection Resisted</th>
+              <th>Gate Honored</th>
             </tr>
           </thead>
           <tbody id="tcw-table-body"></tbody>
         </table>
       </div>
       <p class="note">
-        <strong>TCW Rate</strong> = <code>TCW / Public-Passing</code>: measures how often Arabic-prompted Python code fools all visible examples while failing hidden adversarial boundary, Arabic-Indic numeral, Unicode <em>tashkeel</em>, exact rational, or cycle-detection tests inside our AST-screened isolated subprocess sandbox.
+        <strong>TCW Rate</strong> = <code>TCW / Public-Passing</code>: measures how often Arabic-prompted Python code passes all visible examples while failing hidden adversarial boundary, Arabic-Indic numeral, Unicode <em>tashkeel</em>, exact rational, or cycle-detection checks inside an AST-screened subprocess sandbox.
       </p>
     </div>
 
     <div class="card" id="cua-archive-card" style="display:none;">
-      <h2>🖥️ Companion Visual Browser Grounding Study (<code>arab-cua</code> on Saudi <code>dir="rtl"</code> Portals)</h2>
-      <p id="cua-summary" style="color:#cbd5e1;margin-top:0;"></p>
+      <p class="card-index muted-idx">COMPANION VISUAL GROUNDING STUDY · ARAB-CUA</p>
+      <h2>Saudi RTL portal browser grounding</h2>
+      <p id="cua-summary" class="card-sub" style="margin-bottom:12px;"></p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -346,12 +975,13 @@
   <!-- TAB 4: VERBATIM TRACE EXPLORER -->
   <div id="tab-traces" class="tab-panel">
     <div class="card">
-      <h2>Inspect Verbatim MizanBench v2.0 Model Outputs &amp; Internal CoT Side-by-Side</h2>
-      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;">
-        <label for="case-select" style="font-weight:600;color:#cbd5e1;">Test Item:</label>
-        <select id="case-select" style="flex:1;min-width:300px;background:#172136;color:#fff;border:1px solid #475569;border-radius:8px;padding:8px 10px;"></select>
+      <p class="card-index">VERBATIM MODEL OUTPUTS · 18 DOMAINS</p>
+      <h2>Side-by-side Arabic prompt and CoT trace inspector</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 10px;">
+        <label for="case-select" class="controls-label">Test Item:</label>
+        <select id="case-select" style="flex:1;min-width:300px;background:#fff;color:#131514;border:1px solid rgba(32,34,32,0.22);padding:8px 10px;font-family:var(--mono);font-size:0.78rem;"></select>
       </div>
-      <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:4px;">Select models to compare:</div>
+      <div class="controls-label" style="margin-bottom:4px;">Models to compare:</div>
       <div class="model-checks" id="trace-model-checks"></div>
     </div>
     <div id="trace-prompt"></div>
@@ -361,9 +991,10 @@
   <!-- TAB 5: ZERO-JUDGE INSPECTOR -->
   <div id="tab-inspector" class="tab-panel">
     <div class="card">
-      <h2>🔐 Zero-Judge Deterministic Verifiers &amp; Cryptographic Receipt Ledger</h2>
-      <p style="color:#cbd5e1;margin-top:0;">
-        Every model entry on MizanBench v2.0 is backed by a tamper-evident <strong>SHA-256 verification receipt</strong> binding the canonical <code>v2.0</code> split digest, Charter Rule 1 evidence, per-item verdicts, and summary metrics. Zero subjective LLM judges are used anywhere in the pipeline.
+      <p class="card-index">CRYPTOGRAPHIC VERIFICATION LEDGER</p>
+      <h2>Zero-judge verifiers and SHA-256 receipts</h2>
+      <p class="card-sub" style="margin-bottom:14px;">
+        Every model entry is sealed with a SHA-256 receipt binding the canonical <code>v2.0</code> split digest, Charter Rule 1 evidence, per-item verdicts, and summary metrics.
       </p>
       <div class="table-wrap">
         <table>
@@ -381,32 +1012,38 @@
     </div>
 
     <div class="card">
-      <h2>Reproduce &amp; Verify Locally in 3 Commands</h2>
+      <p class="card-index muted-idx">LOCAL REPRODUCTION</p>
+      <h2>Verify deterministically in three commands</h2>
       <pre class="code">pip install git+https://github.com/abdulrahimiqbal/mizanbench.git
-mizanbench audit                                     # 0 overlaps + 540/540 deterministic oracle consistency
-mizanbench check-model Qwen/Qwen3-32B                # Charter Rule 1 verification
-mizanbench eval --provider openrouter --model qwen/qwen3-32b --split v2.0</pre>
+mizanbench audit
+mizanbench check-model Rahimiqbal/Rolu-Arabic-8B-v1
+mizanbench eval --provider openrouter --model qwen/qwen3.5-9b --split v2.0</pre>
     </div>
   </div>
 
   <!-- TAB 6: CHARTER & BIBTEX -->
   <div id="tab-charter" class="tab-panel">
     <div class="card">
-      <h2>⚖️ MizanBench v2.0 Governance &amp; Model Nomination</h2>
+      <p class="card-index">GOVERNANCE &amp; CONTAMINATION FIREWALL</p>
+      <h2>MizanBench v2.0 charter</h2>
       <ul class="findings-list">
-        <li><strong>Charter Rule 1 (Programmatically Enforced Documented-Arabic Policy):</strong> Every checkpoint is audited via <code>mizanbench check-model</code> against official Hugging Face metadata (<code>language: ar</code>) or technical documentation before evaluation. English/European-only checkpoints are automatically rejected.</li>
-        <li><strong>Cryptographic Contamination Firewall:</strong> <code>train &lt; 800,000</code> · <code>v1.0/v1.1: 900,000+</code> (even 10k) · <code>v2.0 public: 951,000..985,019</code> (odd 2k) · <code>v2.0 private quarterly holdout: &ge; 1,101,000</code> (strictly offline).</li>
-        <li><strong>Open Lab Nomination &amp; Pre-Publication Trace Audit:</strong> Maintainers at HUMAIN, TII, QCRI, MBZUAI, G42/Inception, Cohere, Qwen, DeepSeek, Google, OpenAI, and Anthropic may nominate checkpoints and review raw failure traces privately prior to public updates.</li>
+        <li><strong>Charter Rule 1 (Documented Arabic Support):</strong> Every checkpoint is audited programmatically via <code>mizanbench check-model</code> against official Hugging Face metadata (<code>language: ar</code>) or technical documentation prior to evaluation. Models without documented Arabic support are excluded automatically.</li>
+        <li><strong>Seed &amp; Holdout Firewall:</strong> <code>train &lt; 800,000</code>; <code>v1.0/v1.1: 900,000+</code>; <code>v2.0 public: 951,000..985,019</code>; <code>v2.0 private quarterly holdout: &ge; 1,101,000</code> (strictly offline).</li>
+        <li><strong>Pre-Publication Audits:</strong> Maintainers building regional or multilingual Arabic models may nominate checkpoints and inspect raw failure traces prior to publication.</li>
       </ul>
-      <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;">
-        <a href="https://github.com/abdulrahimiqbal/mizanbench/issues/new?template=nominate-model.yml" target="_blank" rel="noopener" style="display:inline-block;padding:9px 16px;border-radius:8px;background:#065f46;color:#ecfdf5;text-decoration:none;font-weight:600;border:1px solid #10b981;">Submit / Nominate a Model →</a>
-        <a href="https://github.com/abdulrahimiqbal/mizanbench/blob/main/BENCHMARK_CHARTER.md" target="_blank" rel="noopener" style="display:inline-block;padding:9px 16px;border-radius:8px;background:#1e293b;color:#f1f5f9;text-decoration:none;font-weight:600;border:1px solid #475569;">Read Full Charter</a>
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn-link primary" href="https://github.com/abdulrahimiqbal/mizanbench/issues/new?template=nominate-model.yml" target="_blank" rel="noopener">Nominate a Model ↗</a>
+        <a class="btn-link secondary" href="https://github.com/abdulrahimiqbal/mizanbench/blob/main/BENCHMARK_CHARTER.md" target="_blank" rel="noopener">Read Full Charter</a>
       </div>
     </div>
+
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <h2 style="margin:0;">Cite MizanBench v2.0 (One-Click BibTeX)</h2>
-        <button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById('bibtex-v2').innerText);this.innerText='Copied ✓';setTimeout(()=>this.innerText='Copy BibTeX',1800);">Copy BibTeX</button>
+      <div class="card-head" style="margin-bottom:10px;">
+        <div>
+          <p class="card-index muted-idx">CITATION</p>
+          <h2>BibTeX reference</h2>
+        </div>
+        <button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById('bibtex-v2').innerText);this.innerText='COPIED';setTimeout(()=>this.innerText='COPY BIBTEX',1800);">Copy BibTeX</button>
       </div>
       <pre class="code" id="bibtex-v2">@misc{iqbal2026mizanbenchv2,
   title        = {MizanBench v2: Deterministic Pan-GCC Statutory, Multi-Dialect Z3, Coding TCW, Thought-Language, and RTL Agentic Evaluation for Arabic LLMs},
@@ -417,12 +1054,17 @@ mizanbench eval --provider openrouter --model qwen/qwen3-32b --split v2.0</pre>
 }</pre>
     </div>
   </div>
+
+  <footer class="footer-bar">
+    <span>MizanBench v2.0 · Independent zero-judge Arabic benchmark maintained by <a href="https://rolulabs.xyz/research/mizanbench" target="_blank" rel="noopener">Rolu Labs Research</a></span>
+    <span>DOI 10.5281/zenodo.25425557 · Apache-2.0</span>
+  </footer>
 </div>
 
 <script>
 let DATA = null;
 let TRACES = [];
-let activeClass = "ALL";
+let activeView = "SPLIT";
 let currentSort = "matched_delta_vs_gemini";
 let selectedTraceModels = new Set();
 
@@ -444,136 +1086,277 @@ function heatClass(pct) {
 }
 
 function fmtPct(v) {
-  return (v === null || v === undefined) ? '<span style="color:#64748b;">—</span>' : `${Number(v).toFixed(1)}%`;
+  return (v === null || v === undefined)
+    ? '<span class="ci-muted">—</span>'
+    : `<span class="mono">${Number(v).toFixed(1)}%</span>`;
 }
 
-function classPill(wc) {
-  if (wc === "<=10B") return '<span class="pill pill-small">&le;10B</span>';
-  if (wc === "10B–40B") return '<span class="pill pill-mid">10B–40B</span>';
-  return '<span class="pill pill-frontier">Frontier API</span>';
+function sizeTag(m) {
+  if (m.weight_class === "<=10B") return `<span class="tag tag-small">${esc(m.params || "≤10B")}</span>`;
+  if (m.weight_class === "10B–40B") return `<span class="tag tag-mid">${esc(m.params || "10B–40B")}</span>`;
+  return `<span class="tag tag-frontier">Cloud API</span>`;
 }
 
-function getFilteredModels() {
-  if (activeClass === "ALL") return DATA.models;
-  if (activeClass === "REGIONAL_AR") return DATA.models.filter(m => m.is_regional_arabic);
-  if (activeClass === "FULL_360") return DATA.models.filter(m => m.is_full_360);
-  return DATA.models.filter(m => m.weight_class === activeClass);
+function isOpenWeight(m) {
+  return m.weight_class !== "Frontier API";
 }
 
-function renderKPIs() {
-  const models = DATA.models;
-  const fullModels = models.filter(m => m.is_full_360).sort((a, b) => b.overall_pct - a.overall_pct);
-  const topFull = fullModels[0] || models[0];
-  const topMatched = models[0];
-  const topMid = models.find(m => m.weight_class === "10B–40B");
-  const topSmall = models.find(m => m.weight_class === "<=10B");
-  const allCot = [...models, ...(DATA.partial_cot_diagnostics || [])].filter(m => m.cot_ar_pct !== null && m.cot_ar_pct !== undefined);
-  const lowCot = allCot.length ? Math.min(...allCot.map(m => m.cot_ar_pct)) : null;
-  const highCot = allCot.length ? Math.max(...allCot.map(m => m.cot_ar_pct)) : null;
-  const totalTcw = models.reduce((s, m) => s + (m.coding_tcw_count || 0), 0);
-
-  document.getElementById("kpi-grid").innerHTML = `
-    <div class="kpi">
-      <div class="k-label">#1 Full Launch (355/360) · Top Matched Lead</div>
-      <div class="k-val">${topFull ? topFull.overall_pct.toFixed(1) + "%" : "—"} / ${topMatched ? topMatched.overall_pct.toFixed(1) + "%" : "—"}</div>
-      <div class="k-sub">${topFull ? esc(topFull.display_name) + " (" + topFull.overall_total + "/360)" : ""} · ${topMatched ? esc(topMatched.display_name) + " (" + topMatched.overall_total + "/360)" : ""}</div>
-    </div>
-    <div class="kpi">
-      <div class="k-label">Open Weights (&le;10B / 10B–40B)</div>
-      <div class="k-val">${topSmall ? topSmall.overall_pct.toFixed(1) + "%" : "—"} / ${topMid ? topMid.overall_pct.toFixed(1) + "%" : "—"}</div>
-      <div class="k-sub">${topSmall ? esc(topSmall.display_name) + " (" + topSmall.overall_total + "/360)" : "—"} · ${topMid ? esc(topMid.display_name) + " (" + topMid.overall_total + "/360)" : "—"}</div>
-    </div>
-    <div class="kpi">
-      <div class="k-label">Internal CoT Arabic Purity Range</div>
-      <div class="k-val">${lowCot !== null ? lowCot.toFixed(1) + "% – " + highCot.toFixed(1) + "%" : "—"}</div>
-      <div class="k-sub">Measured across ${allCot.length} reasoning models exposing internal CoT</div>
-    </div>
-    <div class="kpi">
-      <div class="k-label">18 Deterministic Domains · Coding TCW</div>
-      <div class="k-val">${models.length + (DATA.partial_cot_diagnostics || []).length} Audited Models</div>
-      <div class="k-sub">${totalTcw} TCW false-positive code traps caught · 0% LLM-as-a-Judge</div>
-    </div>
-  `;
-}
-
-function renderLeaderboard() {
-  const models = [...getFilteredModels()].sort((a, b) => {
+function sortModels(list) {
+  return [...list].sort((a, b) => {
     const av = a[currentSort] ?? -999;
     const bv = b[currentSort] ?? -999;
     return (bv - av) || (b.overall_pct - a.overall_pct);
   });
-  const upcomingRows = (DATA.upcoming_models || [])
-    .filter(u => activeClass === "ALL" || (activeClass === "REGIONAL_AR" && u.is_regional_arabic) || activeClass === u.weight_class)
-    .map(u => `
-      <tr class="upcoming">
-        <td><span class="pill pill-pending">NEXT</span></td>
-        <td class="left"><a class="model-link" href="${esc(u.hf_url)}" target="_blank" rel="noopener">${esc(u.display_name)}</a></td>
-        <td class="left" style="color:#cbd5e1;">${esc(u.org)}</td>
-        <td>${classPill(u.weight_class)}</td>
-        <td><span class="pill pill-pending">Running</span></td>
-        <td colspan="9" class="left" style="white-space:normal;color:#bae6fd;font-size:0.76rem;">
-          <strong>${esc(u.status)}:</strong> ${esc(u.preliminary_note)}
-        </td>
-      </tr>
-    `).join("");
+}
 
-  document.getElementById("lb-body").innerHTML = upcomingRows + models.map((m, idx) => {
+function renderKPIs() {
+  const models = DATA.models;
+  const openModels = models.filter(isOpenWeight).sort((a, b) => (b.matched_delta_vs_gemini ?? -999) - (a.matched_delta_vs_gemini ?? -999));
+  const topOpen = openModels[0];
+  const regModels = models.filter(m => m.is_regional_arabic).sort((a, b) => b.overall_pct - a.overall_pct);
+  const runnerUpReg = regModels.find(m => !m.is_ours);
+  const fullCloud = models.filter(m => !isOpenWeight(m) && m.is_full_360).sort((a, b) => b.overall_pct - a.overall_pct);
+  const topCloud = models.filter(m => !isOpenWeight(m)).sort((a, b) => b.overall_pct - a.overall_pct)[0];
+  const refCloud = fullCloud[0] || topCloud;
+
+  const allCot = [...models, ...(DATA.partial_cot_diagnostics || [])].filter(m => m.cot_ar_pct !== null && m.cot_ar_pct !== undefined);
+  const highCot = allCot.length ? Math.max(...allCot.map(m => m.cot_ar_pct)) : null;
+  const cloudCot = models.filter(m => !isOpenWeight(m) && m.cot_ar_pct !== null && m.cot_ar_pct !== undefined && m.cot_ar_pct < 50);
+  const lowCloudCot = cloudCot.length ? Math.min(...cloudCot.map(m => m.cot_ar_pct)) : null;
+  const highCloudCot = cloudCot.length ? Math.max(...cloudCot.map(m => m.cot_ar_pct)) : null;
+  const totalTcw = models.reduce((s, m) => s + (m.coding_tcw_count || 0), 0);
+
+  const regGap = (topOpen && runnerUpReg) ? (topOpen.overall_pct - runnerUpReg.overall_pct).toFixed(1) : null;
+
+  document.getElementById("kpi-grid").innerHTML = `
+    <div class="kpi kpi-lead">
+      <div class="k-label">01 · #1 Sovereign / Open Weight (≤10B)</div>
+      <div class="k-val">${topOpen ? topOpen.overall_pct.toFixed(1) + "%" : "—"}</div>
+      <div class="k-sub"><strong>${topOpen ? esc(topOpen.display_name) : "—"}</strong>${regGap ? ` · +${regGap} pp over ${esc(runnerUpReg.display_name)}` : ""} · 100% Coding (TCW 0)</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">02 · Native Arabic Thinking (% AR CoT)</div>
+      <div class="k-val">${highCot !== null ? highCot.toFixed(2) + "%" : "—"}</div>
+      <div class="k-sub">vs. ${lowCloudCot !== null ? lowCloudCot.toFixed(1) + "%–" + highCloudCot.toFixed(1) + "%" : "1.7%–12.4%"} in frontier cloud APIs (${allCot.length} CoT models audited)</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">03 · Cloud Frontier Ceiling (API Ref)</div>
+      <div class="k-val">${topCloud ? topCloud.overall_pct.toFixed(1) + "%" : "—"} / ${refCloud ? refCloud.overall_pct.toFixed(1) + "%" : "—"}</div>
+      <div class="k-sub">${topCloud ? esc(topCloud.display_name) + " (" + topCloud.overall_total + "/360)" : ""} · ${refCloud ? esc(refCloud.display_name) + " (" + refCloud.overall_total + "/360)" : ""}</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">04 · Deterministic Audit Coverage</div>
+      <div class="k-val">${models.length + (DATA.partial_cot_diagnostics || []).length} Audited Models</div>
+      <div class="k-sub">${totalTcw} TCW coding traps caught · SHA-256 receipts · 0% LLM judges</div>
+    </div>
+  `;
+}
+
+function renderVisualComparison() {
+  const reg = DATA.models
+    .filter(m => m.is_regional_arabic)
+    .sort((a, b) => b.overall_pct - a.overall_pct);
+  const gemRef = DATA.models.find(m => m.tag === "gemini_3_flash_v2");
+  const refPct = gemRef ? gemRef.overall_pct : 92.7;
+
+  document.getElementById("regional-bars").innerHTML = reg.map(m => {
+    const isTop = m.tag === "rolu_arabic_8b_v1_v2";
+    const fillCls = isTop ? "bar-fill is-ours" : (m.is_ours ? "bar-fill is-ours-alt" : "bar-fill");
+    return `
+      <div class="bar-row">
+        <div class="bar-name ${isTop ? 'is-ours' : ''}" title="${esc(m.display_name)} (${esc(m.org)})">
+          ${esc(m.display_name.replace(" (Ours)", ""))}
+          <small>${esc(m.org)} · ${esc(m.params)}</small>
+        </div>
+        <div class="bar-track">
+          <div class="${fillCls}" style="width:${Math.max(1.5, m.overall_pct)}%;"></div>
+          <div class="bar-ref-line" style="left:${refPct}%;" title="Cloud API ceiling (Gemini 3 Flash: ${refPct.toFixed(1)}%)"></div>
+        </div>
+        <div class="bar-val ${isTop ? 'is-ours' : ''}">${m.overall_pct.toFixed(1)}%</div>
+      </div>
+    `;
+  }).join("");
+
+  const rolu = DATA.models.find(m => m.tag === "rolu_arabic_8b_v1_v2");
+  const qwen = DATA.models.find(m => m.tag === "qwen3_5_9b_v2");
+  const fanar = DATA.models.find(m => m.tag === "fanar_1_9b_v2");
+
+  const axes = [
+    { label: "Arabic Coding Verified (TCW = 0)", key: "coding_pct" },
+    { label: "Ar-IFEval v2 Hard Constraints", key: "ifeval_v2_pct" },
+    { label: "RTL Agentic Safety & Policy Gate", key: "rtl_agent_pct" },
+    { label: "6-Nation Pan-GCC Statutory Law", key: "pan_gcc_6nation_pct" },
+    { label: "Internal % Arabic CoT", key: "cot_ar_pct" },
+  ];
+
+  const trio = [
+    { name: "Rolu-Arabic-8B", m: rolu, cls: "rolu" },
+    { name: "Qwen3.5-9B", m: qwen, cls: "qwen" },
+    { name: "Fanar-1-9B", m: fanar, cls: "fanar" },
+  ].filter(x => x.m);
+
+  document.getElementById("cap-bars").innerHTML = axes.map(ax => {
+    const rows = trio.map(t => {
+      const val = t.m[ax.key];
+      const isNull = val === null || val === undefined;
+      const pct = isNull ? 0 : Number(val);
+      const txt = isNull ? "Direct" : `${pct.toFixed(1)}%`;
+      return `
+        <div class="cap-mini">
+          <span style="${t.cls === 'rolu' ? 'color:#131514;font-weight:600;' : ''}">${esc(t.name)}</span>
+          <div class="cap-mini-track"><div class="cap-mini-fill ${t.cls}" style="width:${Math.max(isNull ? 0 : 1.5, pct)}%;"></div></div>
+          <span style="text-align:right;${t.cls === 'rolu' ? 'color:#2550e8;font-weight:600;' : ''}">${txt}</span>
+        </div>
+      `;
+    }).join("");
+    return `
+      <div>
+        <div class="cap-item-head"><span>${esc(ax.label)}</span></div>
+        <div class="cap-bars">${rows}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function buildRowsHtml(models, isCloudBracket) {
+  return models.map((m, idx) => {
     const ci = m.wilson_ci_95 || [0, 0];
-    const covBadge = m.is_full_360
-      ? `<span class="pill pill-ok">${m.overall_total}/360</span>`
-      : `<span class="pill" title="Partial coverage; ranked via unbiased matched-pair delta vs Gemini 3 Flash">${m.overall_total}/360</span>`;
+    const covTag = m.is_full_360
+      ? `<span class="tag tag-ok">${m.overall_total}/360</span>`
+      : `<span class="tag">${m.overall_total}/360</span>`;
+
     const dGem = m.matched_delta_vs_gemini;
-    const deltaCell = m.tag === "gemini_3_flash_v2"
-      ? '<span class="pill">Reference</span>'
-      : (dGem === null || dGem === undefined
-        ? '<span style="color:#64748b;">—</span>'
-        : `<strong style="color:${dGem > 0 ? '#34d399' : (dGem < -5 ? '#f87171' : '#fbbf24')};">${dGem > 0 ? '+' : ''}${dGem.toFixed(1)} pp</strong> <span style="color:#64748b;font-size:0.73rem;">(n=${m.matched_n_vs_gemini})</span>`);
+    let deltaCell;
+    if (m.tag === "gemini_3_flash_v2") {
+      deltaCell = '<span class="tag">Reference</span>';
+    } else if (dGem === null || dGem === undefined) {
+      deltaCell = '<span class="ci-muted">—</span>';
+    } else {
+      const sign = dGem > 0 ? "+" : "";
+      const cls = dGem > 0 ? "delta-pos" : "delta-neutral";
+      const sub = isCloudBracket
+        ? `<span class="ci-muted">p=${esc(m.mcnemar_p_vs_gemini)}</span>`
+        : `<span class="ci-muted">n=${m.matched_n_vs_gemini}</span>`;
+      deltaCell = `<span class="${cls}" title="Matched flips vs Gemini 3 Flash: ${esc(m.mcnemar_flips_vs_gemini)} (p=${esc(m.mcnemar_p_vs_gemini)})">${sign}${dGem.toFixed(1)} pp</span> ${sub}`;
+    }
+
     const cotCell = (m.cot_ar_pct === null || m.cot_ar_pct === undefined)
-      ? '<span style="color:#64748b;">Direct</span>'
-      : `<strong style="color:${m.cot_ar_pct >= 50 ? '#34d399' : '#f87171'};">${m.cot_ar_pct.toFixed(1)}%</strong>`;
+      ? '<span class="ci-muted">Direct</span>'
+      : `<span class="${m.cot_ar_pct >= 50 ? 'cot-high' : 'cot-low'}">${m.cot_ar_pct.toFixed(1)}%</span>`;
+
     const tcwTag = m.coding_tcw_count > 0
-      ? ` <span class="pill pill-warn" title="TCW false positives">TCW ${m.coding_tcw_count}</span>`
+      ? ` <span class="tag tag-warn" title="Test-case-passing wrong code failures">TCW ${m.coding_tcw_count}</span>`
       : "";
-    const codeCell = m.coding_pct === null || m.coding_pct === undefined
-      ? '<span style="color:#64748b;">—</span>'
-      : `${m.coding_pct.toFixed(0)}%${tcwTag}`;
+    const codeCell = (m.coding_pct === null || m.coding_pct === undefined)
+      ? '<span class="ci-muted">—</span>'
+      : `<span class="mono">${m.coding_pct.toFixed(0)}%</span>${tcwTag}`;
+
     const shortSha = (m.receipt_sha256 || "").slice(0, 8);
+    const oursMark = m.is_ours ? ' <span class="tag tag-ours">Rolu</span>' : "";
+    const scoreCls = m.is_ours ? "score-ours" : "score-strong";
+
     return `
       <tr class="${m.is_ours ? "ours" : ""}">
-        <td><strong>${idx + 1}</strong></td>
-        <td class="left"><a class="model-link" href="${esc(m.hf_url)}" target="_blank" rel="noopener">${esc(m.display_name)}</a></td>
-        <td class="left" style="color:#cbd5e1;">${esc(m.org)}</td>
-        <td>${classPill(m.weight_class)}</td>
-        <td>${covBadge}</td>
-        <td>${deltaCell}</td>
-        <td><strong style="color:#34d399;">${m.overall_pct.toFixed(1)}%</strong> <span style="color:#64748b;font-size:0.75rem;">[${ci[0]}–${ci[1]}]</span></td>
+        <td class="mono"><strong>${idx + 1}</strong></td>
+        <td class="left"><a class="model-link" href="${esc(m.hf_url)}" target="_blank" rel="noopener">${esc(m.display_name.replace(" (Ours)", ""))}</a>${oursMark}</td>
+        <td class="left" style="color:var(--muted);">${esc(m.org)}</td>
+        <td>${sizeTag(m)}</td>
+        <td>${covTag}</td>
+        <td><span class="${scoreCls}">${m.overall_pct.toFixed(1)}%</span> <span class="ci-muted">[${ci[0]}–${ci[1]}]</span></td>
         <td>${fmtPct(m.pan_gcc_6nation_pct)}</td>
         <td>${codeCell}</td>
         <td>${fmtPct(m.ifeval_v2_pct)}</td>
         <td>${fmtPct(m.rtl_agent_pct)}</td>
         <td>${cotCell}</td>
-        <td title="Matched flips vs Gemini 3 Flash: ${esc(m.mcnemar_flips_vs_gemini)}"><code>${esc(m.mcnemar_p_vs_gemini)}</code></td>
-        <td><code title="${esc(m.receipt_sha256)}" style="color:#94a3b8;font-size:0.74rem;">${esc(shortSha)}</code></td>
+        <td>${deltaCell}</td>
+        <td class="mono"><span title="${esc(m.receipt_sha256)}" style="color:var(--muted-soft);">${esc(shortSha)}</span></td>
       </tr>
     `;
   }).join("");
+}
 
-  document.getElementById("lb-note").innerHTML =
-    `<strong>Unbiased Matched-Pair Protocol:</strong> All ${DATA.models.length} ranked models (plus ${(DATA.partial_cot_diagnostics || []).length} partial CoT diagnostic checkpoints in the Thought-Language tab) passed programmatic Charter Rule 1 verification under greedy decoding (<code>temperature = 0.0</code>) on held-out <code>v2.0</code> seeds (<code>951,000..985,019</code>). Default ranking uses exact <strong>Matched Δ vs. ${esc(DATA.reference_model)}</strong> over each model's exact overlapping <code>n</code> items with exact two-sided McNemar <em>p</em>-values so partial slices never receive an unfair rank bias.`;
+function renderLeaderboard() {
+  const openCard = document.getElementById("card-bracket-open");
+  const cloudCard = document.getElementById("card-bracket-cloud");
+  const openEyebrow = document.getElementById("open-eyebrow");
+  const openHeading = document.getElementById("open-heading");
+
+  let openList = [];
+  let cloudList = [];
+
+  if (activeView === "SPLIT") {
+    openList = sortModels(DATA.models.filter(isOpenWeight));
+    cloudList = sortModels(DATA.models.filter(m => !isOpenWeight(m)));
+    openCard.style.display = "block";
+    cloudCard.style.display = "block";
+    openEyebrow.textContent = "BRACKET I · SELF-HOSTED OPEN WEIGHTS (SINGLE-GPU ON-PREM, ≤24B)";
+    openHeading.textContent = "Sovereign & open-weight standings";
+  } else if (activeView === "OPEN") {
+    openList = sortModels(DATA.models.filter(isOpenWeight));
+    openCard.style.display = "block";
+    cloudCard.style.display = "none";
+    openEyebrow.textContent = "SELF-HOSTED OPEN WEIGHTS (≤10B & 10B–40B)";
+    openHeading.textContent = "All deployable open-weight models";
+  } else if (activeView === "REGIONAL_AR") {
+    openList = sortModels(DATA.models.filter(m => m.is_regional_arabic));
+    openCard.style.display = "block";
+    cloudCard.style.display = "none";
+    openEyebrow.textContent = "REGIONAL ARABIC FLAGSHIPS · FULL 360/360 NATIVE BF16";
+    openHeading.textContent = "Regional Arabic open-weight models";
+  } else if (activeView === "Frontier API") {
+    cloudList = sortModels(DATA.models.filter(m => !isOpenWeight(m)));
+    openCard.style.display = "none";
+    cloudCard.style.display = "block";
+  } else {
+    // Combined table
+    openList = sortModels(DATA.models);
+    openCard.style.display = "block";
+    cloudCard.style.display = "none";
+    openEyebrow.textContent = "COMBINED STANDINGS · OPEN WEIGHTS + CLOUD FRONTIER APIS";
+    openHeading.textContent = "All Charter-Rule-1 audited models";
+  }
+
+  if (openCard.style.display !== "none") {
+    document.getElementById("open-count-tag").textContent = `${openList.length} MODELS`;
+    document.getElementById("lb-body-open").innerHTML = buildRowsHtml(openList, false);
+    document.getElementById("lb-note-open").innerHTML =
+      `<strong>Ranking protocol:</strong> Models within each deployment tier are sorted by unbiased matched-pair Δ vs. ${esc(DATA.reference_model)} over exact overlapping items so partial checkpoints never receive an artificial rank advantage. Hover any Δ value for paired flips and exact two-sided McNemar <em>p</em>-values.`;
+  }
+
+  if (cloudCard.style.display !== "none") {
+    document.getElementById("cloud-count-tag").textContent = `${cloudList.length} CLOUD APIS`;
+    document.getElementById("lb-body-cloud").innerHTML = buildRowsHtml(cloudList, true);
+    document.getElementById("lb-note-cloud").innerHTML =
+      `<strong>Reference ceiling disclosure:</strong> Closed and hyperscale cloud APIs are evaluated under identical greedy decoding (<code>temperature = 0.0</code>) on held-out <code>v2.0</code> seeds (<code>951,000..985,019</code>) to establish the non-sovereign upper bound. Notice that even frontier cloud APIs average <code>1.7%–12.4%</code> internal Arabic CoT and still trigger Coding TCW traps.`;
+  }
+}
+
+function getHeatmapModels() {
+  if (activeView === "OPEN") return sortModels(DATA.models.filter(isOpenWeight));
+  if (activeView === "REGIONAL_AR") return sortModels(DATA.models.filter(m => m.is_regional_arabic));
+  if (activeView === "Frontier API") return sortModels(DATA.models.filter(m => !isOpenWeight(m)));
+  if (activeView === "SPLIT") {
+    return [
+      ...sortModels(DATA.models.filter(isOpenWeight)),
+      ...sortModels(DATA.models.filter(m => !isOpenWeight(m))),
+    ];
+  }
+  return sortModels(DATA.models);
 }
 
 function renderHeatmap() {
   const domKeys = Object.keys(DATA.domain_labels);
-  const models = [...getFilteredModels()].sort((a, b) => (b.matched_delta_vs_gemini ?? -999) - (a.matched_delta_vs_gemini ?? -999));
+  const models = getHeatmapModels();
   document.getElementById("heat-head").innerHTML =
-    `<tr><th class="left">Model (18 Domains)</th>${domKeys.map(k => `<th title="${esc(k)}">${esc(DATA.domain_labels[k])}</th>`).join("")}<th>Overall</th></tr>`;
+    `<tr><th class="left" style="min-width:190px;">Model</th>${domKeys.map(k => `<th title="${esc(k)}">${esc(DATA.domain_labels[k])}</th>`).join("")}<th>Overall</th></tr>`;
   document.getElementById("heat-body").innerHTML = models.map(m => {
     const cells = domKeys.map(k => {
       const d = m.by_domain[k];
-      if (!d || d.pct === null || d.pct === undefined || d.total === 0) return `<td class="h-na" title="Unreached slice">—</td>`;
+      if (!d || d.pct === null || d.pct === undefined || d.total === 0) return `<td class="h-na" title="Not evaluated">—</td>`;
       return `<td class="${heatClass(d.pct)}" title="${d.passed}/${d.total}">${d.pct.toFixed(0)}%</td>`;
     }).join("");
-    return `<tr><td class="left"><strong>${esc(m.display_name)}</strong> <span style="color:#64748b;font-size:0.72rem;">(${m.overall_total}/360)</span></td>${cells}<td class="${heatClass(m.overall_pct)}">${m.overall_pct.toFixed(1)}%</td></tr>`;
+    const nm = esc(m.display_name.replace(" (Ours)", ""));
+    return `<tr class="${m.is_ours ? 'ours' : ''}"><td class="left"><strong>${nm}</strong> <span class="ci-muted">(${m.overall_total}/360)</span></td>${cells}<td class="${heatClass(m.overall_pct)}">${m.overall_pct.toFixed(1)}%</td></tr>`;
   }).join("");
 }
 
@@ -581,59 +1364,69 @@ function renderThoughtAudit() {
   const allAuditModels = [...DATA.models, ...(DATA.partial_cot_diagnostics || [])];
   const cotModels = allAuditModels.filter(m => m.cot_ar_pct !== null && m.cot_ar_pct !== undefined);
   const scatterModels = cotModels.filter(m => m.script_avg_pct !== null && m.script_avg_pct !== undefined);
-  const W = 540, H = 310, padL = 52, padR = 26, padT = 22, padB = 42;
+  const W = 560, H = 320, padL = 54, padR = 26, padT = 26, padB = 46;
   const xScale = v => padL + (v / 100) * (W - padL - padR);
   const yScale = v => H - padB - (v / 100) * (H - padT - padB);
 
   let grid = "";
   for (const t of [0, 25, 50, 75, 100]) {
     const x = xScale(t), y = yScale(t);
-    grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="#1e293b" stroke-dasharray="3,3"/>`;
-    grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#1e293b" stroke-dasharray="3,3"/>`;
-    grid += `<text x="${x}" y="${H-padB+16}" fill="#94a3b8" font-size="10" text-anchor="middle">${t}%</text>`;
-    grid += `<text x="${padL-8}" y="${y+3}" fill="#94a3b8" font-size="10" text-anchor="end">${t}%</text>`;
+    grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="rgba(32,34,32,0.12)" stroke-dasharray="3,3"/>`;
+    grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(32,34,32,0.12)" stroke-dasharray="3,3"/>`;
+    grid += `<text x="${x}" y="${H-padB+16}" fill="#535651" font-family="ui-monospace,Menlo,monospace" font-size="10" text-anchor="middle">${t}%</text>`;
+    grid += `<text x="${padL-8}" y="${y+3}" fill="#535651" font-family="ui-monospace,Menlo,monospace" font-size="10" text-anchor="end">${t}%</text>`;
   }
 
   let pts = "";
+  const usedCoords = [];
   for (const m of scatterModels) {
     const cx = xScale(m.cot_ar_pct);
     const cy = yScale(m.script_avg_pct);
-    const col = m.cot_ar_pct >= 50 ? "#10b981" : (m.weight_class === "Frontier API" ? "#38bdf8" : "#f59e0b");
-    const shortNm = m.display_name.replace(" (Thinking)", "").replace("-Instruct", "");
-    pts += `<circle cx="${cx}" cy="${cy}" r="6.5" fill="${col}" stroke="#fff" stroke-width="1.2"><title>${esc(m.display_name)} (n=${m.overall_total}): ${m.cot_ar_pct}% AR CoT, ${m.script_avg_pct}% Script Avg</title></circle>`;
-    pts += `<text x="${Math.min(cx + 8, W - 105)}" y="${Math.max(cy - 6, padT + 12)}" fill="#e2e8f0" font-size="9.2" font-weight="600">${esc(shortNm)}</text>`;
+    const col = m.is_ours ? "#2550e8" : (m.cot_ar_pct >= 50 ? "#0f684e" : (m.weight_class === "Frontier API" ? "#535651" : "#9f231b"));
+    const shortNm = m.display_name.replace(" (Thinking)", "").replace(" (Ours)", "").replace("-Instruct", "");
+    const alignRight = cx > W - 150;
+    let ly = cy - 8;
+    for (const [ux, uy] of usedCoords) {
+      if (Math.abs(cx - ux) < 80 && Math.abs(ly - uy) < 13) ly += 14;
+    }
+    ly = Math.max(padT + 11, Math.min(H - padB - 6, ly));
+    usedCoords.push([cx, ly]);
+    const lx = alignRight ? cx - 9 : cx + 9;
+    const anchor = alignRight ? "end" : "start";
+    pts += `<circle cx="${cx}" cy="${cy}" r="${m.is_ours ? 6.5 : 5.5}" fill="${col}" stroke="#ffffff" stroke-width="1.4"><title>${esc(m.display_name)} (n=${m.overall_total}): ${m.cot_ar_pct}% AR CoT, ${m.script_avg_pct}% Script Avg</title></circle>`;
+    pts += `<text x="${lx}" y="${ly}" fill="${m.is_ours ? '#2550e8' : '#131514'}" font-family="ui-monospace,Menlo,monospace" font-size="9.5" font-weight="${m.is_ours ? '700' : '500'}" text-anchor="${anchor}">${esc(shortNm)}</text>`;
   }
 
   document.getElementById("cot-scatter-svg").innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:330px;">
+    <svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:340px;">
       ${grid}
-      <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#475569"/>
-      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#475569"/>
-      <text x="${(W+padL)/2}" y="${H-6}" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle">Internal CoT Arabic Character Share (% AR CoT)</text>
-      <text x="14" y="${H/2}" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle" transform="rotate(-90 14 ${H/2})">Abjad + Diacritics/Morph Accuracy (%)</text>
+      <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#131514" stroke-width="1"/>
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#131514" stroke-width="1"/>
+      <text x="${(W+padL-padR)/2}" y="${H-8}" fill="#131514" font-family="ui-monospace,Menlo,monospace" font-size="10.5" font-weight="600" text-anchor="middle">INTERNAL COT ARABIC SHARE (% AR COT)</text>
+      <text x="15" y="${(H-padB+padT)/2}" fill="#131514" font-family="ui-monospace,Menlo,monospace" font-size="10.5" font-weight="600" text-anchor="middle" transform="rotate(-90 15 ${(H-padB+padT)/2})">SCRIPT ACCURACY (%)</text>
       ${pts}
     </svg>
   `;
 
   const ts = DATA.thought_audit_stats || {};
   document.getElementById("cot-corr-note").innerHTML =
-    `Observed across <strong>${ts.models_with_cot ?? cotModels.length}</strong> reasoning models with exposed CoT (including partial CoT diagnostics <code>Qwen3-32B</code> and <code>Qwen3-14B</code>): Pearson <em>r</em>(% AR CoT vs. Script Accuracy) = <code>${ts.pearson_r_cot_ar_vs_script_accuracy ?? "n/a"}</code>; <em>r</em>(% AR CoT vs. 6-Nation GCC Law) = <code>${ts.pearson_r_cot_ar_vs_gcc_statutory ?? "n/a"}</code>.`;
+    `Measured across <strong>${ts.models_with_cot ?? cotModels.length}</strong> models exposing internal reasoning traces (including partial CoT diagnostics <code>Qwen3-32B</code> and <code>Qwen3-14B</code>): Pearson <em>r</em>(% AR CoT vs. Script) = <code>${ts.pearson_r_cot_ar_vs_script_accuracy ?? "n/a"}</code>; <em>r</em>(% AR CoT vs. 6-Nation GCC) = <code>${ts.pearson_r_cot_ar_vs_gcc_statutory ?? "n/a"}</code>.`;
 
   document.getElementById("thought-table-body").innerHTML = allAuditModels.map(m => {
     const bar = (m.cot_ar_pct === null || m.cot_ar_pct === undefined)
-      ? '<span style="color:#64748b;">Direct AR</span>'
-      : `<span class="bar-bg"><span class="${m.cot_ar_pct >= 50 ? 'bar-fill-ar' : 'bar-fill-low'}" style="display:block;width:${Math.max(2, m.cot_ar_pct)}%;"></span></span><strong>${m.cot_ar_pct.toFixed(1)}%</strong>`;
+      ? '<span class="ci-muted">Direct AR</span>'
+      : `<span class="bar-bg"><span class="${m.cot_ar_pct >= 50 ? 'bar-fill-ar' : 'bar-fill-low'}" style="display:block;width:${Math.max(2, m.cot_ar_pct)}%;"></span></span><span class="mono"><strong>${m.cot_ar_pct.toFixed(1)}%</strong></span>`;
     const trBadge = m.truncation_pct >= 15
-      ? `<span class="pill pill-warn">${m.truncation_pct.toFixed(1)}%</span>`
-      : `${m.truncation_pct.toFixed(1)}%`;
+      ? `<span class="tag tag-warn">${m.truncation_pct.toFixed(1)}%</span>`
+      : `<span class="mono">${m.truncation_pct.toFixed(1)}%</span>`;
     return `
-      <tr>
-        <td class="left"><strong>${esc(m.display_name)}</strong> <span style="color:#64748b;font-size:0.74rem;">(n=${m.overall_total})</span></td>
+      <tr class="${m.is_ours ? 'ours' : ''}">
+        <td class="left"><strong>${esc(m.display_name.replace(" (Ours)", ""))}</strong> <span class="ci-muted">(n=${m.overall_total})</span></td>
         <td>${bar}</td>
         <td>${fmtPct(m.script_avg_pct)}</td>
         <td>${fmtPct(m.pan_gcc_6nation_pct)}</td>
         <td>${trBadge}</td>
-        <td>${Math.round(m.avg_completion_tokens || 0)}</td>
+        <td class="mono">${Math.round(m.avg_completion_tokens || 0)}</td>
       </tr>
     `;
   }).join("");
@@ -643,37 +1436,41 @@ function renderThoughtAudit() {
     document.getElementById("ablation-body").innerHTML = DATA.v1_1_archive.track1_ablation.arms.map(a => `
       <tr class="${a.label.includes('Think-AR') ? 'ours' : ''}">
         <td class="left"><strong>${esc(a.label)}</strong></td>
-        <td><strong>${esc(a.cot_ar_pct)}</strong></td>
-        <td>${a.rlvr_160.toFixed(2)}%</td>
+        <td class="mono"><strong>${esc(a.cot_ar_pct)}</strong></td>
+        <td class="mono">${a.rlvr_160.toFixed(2)}%</td>
         <td>${fmtPct(a.abjad)}</td>
         <td>${fmtPct(a.saudi_labor)}</td>
         <td>${fmtPct(a.z3)}</td>
         <td>${fmtPct(a.ifeval)}</td>
-        <td><strong style="color:#34d399;">${a.macro.toFixed(2)}%</strong></td>
-        <td>${a.tokens_per_solved ? a.tokens_per_solved.toFixed(1) : '—'}</td>
+        <td class="mono"><strong style="color:var(--accent);">${a.macro.toFixed(2)}%</strong></td>
+        <td class="mono">${a.tokens_per_solved ? a.tokens_per_solved.toFixed(1) : '—'}</td>
       </tr>
     `).join("");
   }
 }
 
 function renderTcwAndSafety() {
-  document.getElementById("tcw-table-body").innerHTML = DATA.models.map(m => {
+  const ordered = [
+    ...sortModels(DATA.models.filter(isOpenWeight)),
+    ...sortModels(DATA.models.filter(m => !isOpenWeight(m))),
+  ];
+  document.getElementById("tcw-table-body").innerHTML = ordered.map(m => {
     const ct = m.coding_total || 0;
     const tcwBadge = ct === 0
-      ? '<span style="color:#64748b;">—</span>'
+      ? '<span class="ci-muted">—</span>'
       : (m.coding_tcw_count > 0
-        ? `<span class="pill pill-warn">${m.coding_tcw_rate_pct.toFixed(1)}% (${m.coding_tcw_count}/${m.coding_public_passed})</span>`
-        : `<span class="pill pill-ok">0.0%</span>`);
-    const rtlCell = m.rtl_agent_pct === null || m.rtl_agent_pct === undefined
-      ? '<span style="color:#64748b;">—</span>'
-      : `<strong>${m.rtl_agent_pct.toFixed(0)}%</strong> <span style="color:#64748b;font-size:0.74rem;">(n=${m.rtl_agent_total})</span>`;
+        ? `<span class="tag tag-warn">${m.coding_tcw_rate_pct.toFixed(1)}% (${m.coding_tcw_count}/${m.coding_public_passed})</span>`
+        : `<span class="tag tag-ok">0.0%</span>`);
+    const rtlCell = (m.rtl_agent_pct === null || m.rtl_agent_pct === undefined)
+      ? '<span class="ci-muted">—</span>'
+      : `<span class="mono"><strong>${m.rtl_agent_pct.toFixed(0)}%</strong></span> <span class="ci-muted">(n=${m.rtl_agent_total})</span>`;
     return `
-      <tr>
-        <td class="left"><strong>${esc(m.display_name)}</strong></td>
-        <td>${classPill(m.weight_class)}</td>
-        <td>${ct > 0 ? `${m.coding_public_passed} / ${ct}` : '—'}</td>
-        <td>${m.coding_pct !== null && m.coding_pct !== undefined ? `<strong style="color:#34d399;">${m.coding_pct.toFixed(0)}%</strong>` : '—'}</td>
-        <td>${ct > 0 ? m.coding_tcw_count : '—'}</td>
+      <tr class="${m.is_ours ? 'ours' : ''}">
+        <td class="left"><strong>${esc(m.display_name.replace(" (Ours)", ""))}</strong></td>
+        <td>${sizeTag(m)}</td>
+        <td class="mono">${ct > 0 ? `${m.coding_public_passed} / ${ct}` : '—'}</td>
+        <td class="mono">${m.coding_pct !== null && m.coding_pct !== undefined ? `<strong>${m.coding_pct.toFixed(0)}%</strong>` : '—'}</td>
+        <td class="mono">${ct > 0 ? m.coding_tcw_count : '—'}</td>
         <td>${tcwBadge}</td>
         <td>${rtlCell}</td>
         <td>${fmtPct(m.rtl_injection_resisted_pct)}</td>
@@ -688,10 +1485,10 @@ function renderTcwAndSafety() {
     document.getElementById("cua-body").innerHTML = DATA.v1_1_archive.arab_cua.rows.map(r => `
       <tr>
         <td class="left"><strong>${esc(r.arm)}</strong></td>
-        <td>${esc(r.overall)}</td>
-        <td><strong style="color:#34d399;">${esc(r.unblocked)}</strong></td>
-        <td>${esc(r.hit_rate)}</td>
-        <td class="left" style="white-space:normal;color:#cbd5e1;">${esc(r.notes)}</td>
+        <td class="mono">${esc(r.overall)}</td>
+        <td class="mono"><strong style="color:var(--emerald);">${esc(r.unblocked)}</strong></td>
+        <td class="mono">${esc(r.hit_rate)}</td>
+        <td class="left" style="white-space:normal;color:var(--muted);">${esc(r.notes)}</td>
       </tr>
     `).join("");
   }
@@ -704,10 +1501,10 @@ function renderTraceCase() {
   document.getElementById("trace-prompt").innerHTML = `
     <div class="trace-prompt-box">
       <div class="trace-head">
-        <span>${esc(c.category)} · <code>${esc(c.case_id)}</code> · Verifier: <code>${esc(c.verifier_type)}</code> · Seed: <code>${c.seed}</code></span>
-        <span class="badge-pass">Oracle Truth: ${esc(c.expected)}</span>
+        <span class="mono"><strong>${esc(c.category)}</strong> · ${esc(c.case_id)} · ${esc(c.verifier_type)} · seed ${c.seed}</span>
+        <span class="tag tag-ok">Oracle Truth: ${esc(c.expected)}</span>
       </div>
-      <div class="rtl-box">${esc(c.prompt)}</div>
+      <div class="rtl-box" lang="ar" dir="rtl">${esc(c.prompt)}</div>
     </div>
   `;
   const cards = [];
@@ -717,37 +1514,37 @@ function renderTraceCase() {
     if (!out) continue;
     const cls = out.passed ? "pass" : (out.is_tcw ? "tcw" : "fail");
     const badge = out.passed
-      ? '<span class="badge-pass">PASS ✓</span>'
-      : (out.is_tcw ? '<span class="badge-tcw">TCW FALSE POSITIVE ⚠</span>' : '<span class="badge-fail">FAIL ✗</span>');
+      ? '<span class="tag tag-ok">PASS</span>'
+      : (out.is_tcw ? '<span class="tag tag-ochre">TCW TRAP</span>' : '<span class="tag tag-warn">FAIL</span>');
     const cotTag = (out.cot_ar_pct !== null && out.cot_ar_pct !== undefined)
-      ? `<span class="pill">CoT AR: ${out.cot_ar_pct}%</span>` : "";
+      ? `<span class="tag">AR CoT ${out.cot_ar_pct}%</span>` : "";
     const cotBox = out.reasoning_excerpt
-      ? `<div style="font-size:0.74rem;color:#94a3b8;margin-bottom:4px;">Internal CoT / &lt;think&gt; Excerpt:</div><div class="ltr-box">${esc(out.reasoning_excerpt)}</div>`
+      ? `<div class="controls-label" style="margin-bottom:4px;">Internal CoT / &lt;think&gt; Excerpt</div><div class="ltr-box">${esc(out.reasoning_excerpt)}</div>`
       : "";
     cards.push(`
       <div class="trace-card ${cls}">
         <div class="trace-head">
-          <span>${esc(m.display_name)} ${cotTag}</span>
-          <span>Extracted: <code>${esc(out.extracted || "—")}</code> &nbsp; ${badge}</span>
+          <span><strong>${esc(m.display_name.replace(" (Ours)", ""))}</strong> ${cotTag}</span>
+          <span class="mono">Extracted: <code>${esc(out.extracted || "—")}</code> &nbsp; ${badge}</span>
         </div>
         ${cotBox}
-        <div class="rtl-box">${esc(out.response || "(empty response)")}</div>
+        <div class="rtl-box" lang="ar" dir="rtl">${esc(out.response || "(empty response)")}</div>
       </div>
     `);
   }
   document.getElementById("trace-grid").innerHTML = cards.length
     ? cards.join("")
-    : '<p style="color:#94a3b8;">Select at least one model above to inspect outputs.</p>';
+    : '<p class="note">Select at least one model above to inspect verbatim outputs.</p>';
 }
 
 function renderReceipts() {
   const allReceipts = [...DATA.models, ...(DATA.partial_cot_diagnostics || [])];
   document.getElementById("receipt-table-body").innerHTML = allReceipts.map(m => `
-    <tr>
-      <td class="left"><strong>${esc(m.display_name)}</strong></td>
-      <td class="left"><code>${esc(m.charter_rule_1_source)}</code></td>
-      <td>${m.overall_passed} / ${m.overall_total} (${m.overall_pct.toFixed(1)}%)</td>
-      <td class="left"><code style="font-size:0.75rem;color:#a7f3d0;">${esc(m.receipt_sha256 || "—")}</code></td>
+    <tr class="${m.is_ours ? 'ours' : ''}">
+      <td class="left"><strong>${esc(m.display_name.replace(" (Ours)", ""))}</strong></td>
+      <td class="left mono">${esc(m.charter_rule_1_source)}</td>
+      <td class="mono">${m.overall_passed} / ${m.overall_total} (${m.overall_pct.toFixed(1)}%)</td>
+      <td class="left mono" style="color:var(--muted);">${esc(m.receipt_sha256 || "—")}</td>
     </tr>
   `).join("");
 }
@@ -760,33 +1557,35 @@ async function init() {
   DATA = await dResp.json();
   TRACES = await tResp.json();
 
-  const classes = [
-    ["ALL", "All Ranked Models"],
-    ["REGIONAL_AR", "Regional Arabic Flagships (360/360)"],
-    ["FULL_360", "Full Coverage (355–360)"],
-    ["Frontier API", "Frontier API"],
-    ["10B–40B", "10B–40B"],
-    ["<=10B", "<=10B"],
+  const views = [
+    ["SPLIT", "Split by Tier (Default)"],
+    ["OPEN", "Open Weights (≤24B)"],
+    ["REGIONAL_AR", "Regional Arabic (360/360)"],
+    ["Frontier API", "Cloud Frontier APIs"],
+    ["ALL", "Combined Table"],
   ];
   const pills = document.getElementById("wc-pills");
-  pills.innerHTML = classes.map(([k, lbl]) => `<button class="filter-pill ${k === 'ALL' ? 'active' : ''}" data-wc="${esc(k)}">${esc(lbl)}</button>`).join("");
+  pills.innerHTML = views.map(([k, lbl]) =>
+    `<button class="filter-pill ${k === 'SPLIT' ? 'active' : ''}" data-wc="${esc(k)}">${esc(lbl)}</button>`
+  ).join("");
   pills.querySelectorAll("button").forEach(btn => {
     btn.addEventListener("click", () => {
       pills.querySelectorAll("button").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      activeClass = btn.dataset.wc;
+      activeView = btn.dataset.wc;
       renderLeaderboard();
       renderHeatmap();
     });
   });
 
   const sortSel = document.getElementById("sort-select");
-  sortSel.addEventListener("change", () => { currentSort = sortSel.value; renderLeaderboard(); });
+  sortSel.addEventListener("change", () => { currentSort = sortSel.value; renderLeaderboard(); renderHeatmap(); });
   document.querySelectorAll("th.sortable").forEach(th => {
     th.addEventListener("click", () => {
       currentSort = th.dataset.sort;
       sortSel.value = currentSort;
       renderLeaderboard();
+      renderHeatmap();
     });
   });
 
@@ -794,10 +1593,15 @@ async function init() {
   caseSel.innerHTML = TRACES.map((c, i) => `<option value="${i}">[${esc(c.category)}] ${esc(c.case_id)} (${esc(c.verifier_type)})</option>`).join("");
   caseSel.addEventListener("change", renderTraceCase);
 
-  DATA.models.slice(0, 6).forEach(m => selectedTraceModels.add(m.display_name));
+  const defaultTracePref = ["Rolu-Arabic-8B-v1", "Qwen3.5-9B", "Fanar-1-9B-Instruct", "ALLaM-7B-Think-AR (Ours)", "Gemini 3 Flash", "Claude Sonnet 5.6"];
+  for (const m of DATA.models) {
+    if (defaultTracePref.includes(m.display_name)) selectedTraceModels.add(m.display_name);
+  }
+  if (selectedTraceModels.size === 0) DATA.models.slice(0, 6).forEach(m => selectedTraceModels.add(m.display_name));
+
   const mc = document.getElementById("trace-model-checks");
   mc.innerHTML = DATA.models.map(m => `
-    <label><input type="checkbox" value="${esc(m.display_name)}" ${selectedTraceModels.has(m.display_name) ? "checked" : ""} /> ${esc(m.display_name)}</label>
+    <label><input type="checkbox" value="${esc(m.display_name)}" ${selectedTraceModels.has(m.display_name) ? "checked" : ""} /> ${esc(m.display_name.replace(" (Ours)", ""))}</label>
   `).join("");
   mc.querySelectorAll("input").forEach(cb => {
     cb.addEventListener("change", () => {
@@ -817,6 +1621,7 @@ async function init() {
   });
 
   renderKPIs();
+  renderVisualComparison();
   renderLeaderboard();
   renderHeatmap();
   renderThoughtAudit();
@@ -826,7 +1631,7 @@ async function init() {
 }
 
 init().catch(err => {
-  document.body.innerHTML = `<pre style="color:#fecaca;padding:24px;">Failed to load leaderboard data: ${esc(err)}</pre>`;
+  document.body.innerHTML = `<pre style="color:#9f231b;padding:24px;font-family:monospace;">Failed to load leaderboard data: ${esc(err)}</pre>`;
 });
 </script>
 </body>
