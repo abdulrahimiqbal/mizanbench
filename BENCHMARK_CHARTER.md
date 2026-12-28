@@ -13,8 +13,8 @@
 ## Core Governance Principles
 
 ### 1. Strict Programmatic Documented-Arabic-Only Inclusion Policy (Charter Rule 1)
-- MizanBench **only** evaluates and ranks models whose official Hugging Face model card (`language: ar`), README, or technical release notes explicitly document Arabic support.
-- Enforced programmatically before every run via `mizanbench check-model <model_id>` (`mizanbench.eval.verify_arabic_support`). Non-Arabic models (e.g., `Falcon3-7B-Instruct`, `Falcon-H1R-7B`) are automatically rejected to ensure fair cross-lab comparisons.
+- MizanBench **only** evaluates and ranks models whose official Hugging Face model card (`language: ar`), README, or technical release notes explicitly document Arabic support (models with multilingual capability but omitted HF YAML language tags, such as DeepSeek checkpoints, are explicitly badged as `Implicit Multilingual`).
+- Enforced programmatically before every run via `mizanbench check-model <model_id>` (`mizanbench.eval.verify_arabic_support`). Models whose official cards declare non-Arabic scopes only — including `tiiuae/Falcon3-7B-Instruct` (`en/fr/es/pt`), `tiiuae/Falcon-H1R-7B` (`en`), and `z-ai/glm-5.3-flash` (`zai-org/GLM-5.3-Flash-BF16`: `en/zh` only) — are strictly excluded from the ranked leaderboard. General-purpose `tiiuae/Falcon-H1-7B-Instruct` was additionally removed from the regional Arabic bracket per TII maintainer guidance so it is not confused with dedicated Arabic-specialized Falcon models.
 
 ### 2. 100% Deterministic Zero-LLM-as-a-Judge Scoring
 - Every task across all 18 MizanBench v2.0 domains is scored programmatically with zero subjective LLM judges:
@@ -33,7 +33,7 @@
   - **`v2.0` quarterly rotating private holdout (`180` items/quarter):** `>= 1,101,000` (strictly offline, NEVER committed or pushed to any public repository or dataset)
 
 ### 4. Lab Model-Nomination & Pre-Publication Trace Review
-- Any research lab or model developer (HUMAIN, TII, QCRI, MBZUAI, G42/Inception, Cohere, Qwen, DeepSeek, OpenAI, Anthropic, Google, Mistral, Z.ai) may nominate their preferred Arabic checkpoint, chat template, and stop-token configuration via GitHub Issue (`nominate-model.yml`).
+- Any research lab or model developer (HUMAIN, TII, QCRI, MBZUAI, G42/Inception, Cohere, Qwen, DeepSeek, OpenAI, Anthropic, Google, Mistral) may nominate their preferred Arabic checkpoint, chat template, and stop-token configuration via GitHub Issue (`nominate-model.yml`).
 - Upon request, MizanBench shares per-domain scores, `% Arabic CoT` audits, TCW diagnostics, and verbatim failure traces with model maintainers **privately prior to public leaderboard updates**.
 
 ### 5. Reproducibility, Statistical Rigor & Cryptographic Receipts

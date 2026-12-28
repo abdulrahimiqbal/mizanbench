@@ -109,15 +109,17 @@ MODEL_META: dict[str, dict[str, Any]] = {
         "license": "MIT",
         "cot_type": "Direct AR",
     },
-    "glm_5_3_flash_v2": {
-        "display_name": "GLM-5.3-Flash",
-        "org": "Z.ai",
-        "region": "Global",
-        "params": "MoE API",
-        "weight_class": "Frontier API",
-        "hf_url": "https://z.ai",
-        "license": "API",
-        "cot_type": "API Reasoning",
+    "rolu_arabic_8b_v1_v2": {
+        "display_name": "Rolu-Arabic-8B-v1",
+        "org": "Rolu Labs",
+        "region": "GCC / Sovereign",
+        "params": "8B",
+        "weight_class": "<=10B",
+        "hf_url": "https://huggingface.co/Rahimiqbal/Rolu-Arabic-8B-v1",
+        "license": "Apache-2.0 (LoRA on Qwen3-8B)",
+        "cot_type": "Native AR <think>",
+        "is_ours": True,
+        "is_regional_arabic": True,
     },
     "qwen3_32b_v2": {
         "display_name": "Qwen3-32B (Thinking)",
@@ -412,6 +414,9 @@ def _build_model_record(
     }
 
 
+EXCLUDED_TAGS: frozenset[str] = frozenset({"glm_5_3_flash_v2", "falcon_h1_7b_v2"})
+
+
 def build_space_data(results_dir: Path, space_dir: Path, *, min_items: int = 160) -> dict[str, Any]:
     summary_files = sorted(results_dir.glob("summary_*.json"))
     if not summary_files:
@@ -421,6 +426,8 @@ def build_space_data(results_dir: Path, space_dir: Path, *, min_items: int = 160
     for sp in summary_files:
         s = json.loads(sp.read_text(encoding="utf-8"))
         tag = str(s["tag"])
+        if tag in EXCLUDED_TAGS:
+            continue
         ov = s.get("overall") or {}
         if int(ov.get("total") or 0) < 30:
             print(f"Skipping tiny run {tag} ({ov.get('total')} items)")

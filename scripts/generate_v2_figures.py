@@ -110,9 +110,9 @@ def build_figures(lb_json_path: Path, out_dir: Path) -> None:
             "GPT-5 Mini": (9, -12),
             "Qwen3.5-9B": (9, -3),
             "DeepSeek-V4.1-Flash": (9, -6),
-            "GLM-5.3-Flash": (9, 4),
-            "DeepSeek-R1-0528": (-98, 8),
-            "ALLaM-7B-Think-AR (Ours)": (-136, -3),
+            "DeepSeek-R1-0528": (-102, 8),
+            "Rolu-Arabic-8B-v1": (-118, 8),
+            "ALLaM-7B-Think-AR (Ours)": (-138, -6),
         }
         for x, y, m in zip(xs, ys_script, scatter_models, strict=True):
             sn = _short_name(m["display_name"])

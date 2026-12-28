@@ -27,7 +27,7 @@ from mizanbench.eval.thought_audit import (
 
 def test_charter_rule_1_rejects_non_arabic_models():
     # Hard blocklist models must ALWAYS be rejected
-    for bad_id in ("tiiuae/Falcon3-7B-Instruct", "tiiuae/Falcon-H1R-7B"):
+    for bad_id in ("tiiuae/Falcon3-7B-Instruct", "tiiuae/Falcon-H1R-7B", "z-ai/glm-5.3-flash"):
         chk = verify_arabic_support(bad_id, offline_only=True)
         assert not chk.supported
         assert chk.source == "explicit_blocklist"

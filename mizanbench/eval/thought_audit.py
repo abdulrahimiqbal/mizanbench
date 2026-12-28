@@ -60,6 +60,7 @@ GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 NON_ARABIC_EXCLUSION_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"^tiiuae/falcon3(?:-|$)", "Falcon3 base/instruct checkpoints document en/fr/es/pt only (no Arabic)."),
     (r"^tiiuae/falcon-h1r(?:-|$)", "Falcon-H1R documents language=['en'] only (no Arabic support)."),
+    (r"^(?:z-ai|zai-org)/glm-5\.3-flash(?:-|$)", "GLM-5.3-Flash HF model card declares language=['en', 'zh'] only (no documented Arabic support)."),
 )
 
 # Official documentation registry for closed APIs and models whose Arabic support
@@ -89,7 +90,6 @@ DOCUMENTED_ARABIC_REGISTRY: dict[str, str] = {
     "anthropic/claude-sonnet-5.5": "Anthropic Claude official multilingual documentation (broad Arabic `ar` support).",
     "anthropic/claude-sonnet-5.6": "Anthropic Claude official multilingual documentation (broad Arabic `ar` support).",
     "anthropic/claude-sonnet-4": "Anthropic Claude official multilingual documentation (broad Arabic `ar` support).",
-    "z-ai/glm-5.3-flash": "Z.ai GLM-5 official multilingual model documentation (multilingual reasoning including Arabic `ar`).",
     "cohere/command-r7b-12-2024": "Cohere Command R7B official model card explicitly listing Arabic (`ar`) among 23 supported languages.",
     "mistralai/mistral-small-3.2-24b-instruct": "Mistral Small 3.2 24B official HF model card (`mistralai/Mistral-Small-3.2-24B-Instruct-2506`) declaring Arabic (`ar`) support.",
     "qwen/qwen3-8b": "Qwen3 technical report (arXiv:2505.09388) & release docs explicitly documenting 119 languages including Modern Standard and Gulf/regional Arabic.",

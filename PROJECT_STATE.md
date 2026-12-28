@@ -23,7 +23,7 @@ Read this file first at the start of any new chat so you have full continuity wi
 
 ---
 
-## 2. Verified `MizanBench v2.0` Empirical Standings (`18` Charter-Rule-1 Audited Models — `Falcon-H1-7B` Removed Per TII Maintainer Guidance; `Rolu-Arabic-8B-v1` `#1 ≤10B / #1 Regional`)
+## 2. Verified `MizanBench v2.0` Empirical Standings (`17` Charter-Rule-1 Audited Models — `GLM-5.3-Flash` Excluded [`en/zh`], `Falcon-H1-7B` Removed Per TII Guidance; `Rolu-Arabic-8B-v1` `#1 ≤10B / #1 Regional`)
 
 *Canonical v2.0 public split (`360` items, seeds `951,000..985,019`): SHA-256 `3cfea7caed49000524f8eb72fb51b2e6a54c2a59ca3d5036730f7c62684078da`. Quarterly private holdout (`180` items/quarter, seeds `>= 1,101,000`) stays strictly offline.*
 
@@ -36,14 +36,13 @@ Read this file first at the start of any new chat so you have full continuity wi
 - **`silma-ai/SILMA-9B-Instruct-v1.0`** *(9B)*: **`14.17%`** (`51/360`), `16.7%` 6-GCC, `0%` Abjad/Diacritics/Coding, `5%` RTL (receipt `00855583dda0`).
 - **`humain-ai/ALLaM-7B-Instruct-preview`** *(Saudi Base, 7B)*: **`11.39%`** (`41/360`), `12.5%` 6-GCC, `0%` Abjad/Diacritics/RTL, `20%` Coding (`2/6 = 33.3%` TCW), `13.3%` trunc (receipt `80f41de16ba2`).
 
-### Global Frontier & Multilingual Models (`12` Audited)
+### Global Frontier & Multilingual Models (`11` Audited — `GLM-5.3-Flash` Excluded Under Charter Rule 1 [`en/zh`]; DeepSeek Badged `Implicit Multilingual`)
 
 - **`Claude Sonnet 5.6`** (`242/360`): **`98.35%`** (`[95.83, 99.36]`), **`+5.37 pp`** matched vs. Gemini (`p = 0.0044`, `+16/-3`), `100.0%` 6-Nation GCC, `100.0%` Ar-IFEval v2, `86.7%` RTL Agent, **`1.67%` AR CoT**, `0.0%` trunc (receipt `9aa43863fe08`).
 - **`GPT-5 Mini`** (`290/360`): **`94.83%`** (`[91.64, 96.84]`), `+2.41 pp` matched (`p = 0.2649`), `95.2%` 6-Nation GCC, `76.9%` Coding (`1/11 = 9.1%` TCW), `90.0%` Ar-IFEval v2, `93.3%` RTL Agent (sole miss: false guardrail refusal on `RA_985006`), **`2.42%` AR CoT** (receipt `0752a39679d9`).
-- **`DeepSeek-V4.1-Flash`** (**`355/360` Full Launch**): **`92.96%`** (`[89.81, 95.18]`), `+0.28 pp` matched vs. Gemini (`p = 1.0000`), `96.7%` 6-Nation GCC, `65.0%` Coding (`2/15 = 13.3%` TCW), `95.0%` Ar-IFEval v2, `100.0%` RTL Agent, `12.10%` AR CoT (receipt `6537b43fcbe6`).
+- **`DeepSeek-V4.1-Flash`** *(Implicit Multilingual)* (**`355/360` Full Launch**): **`92.96%`** (`[89.81, 95.18]`), `+0.28 pp` matched vs. Gemini (`p = 1.0000`), `96.7%` 6-Nation GCC, `65.0%` Coding (`2/15 = 13.3%` TCW), `95.0%` Ar-IFEval v2, `100.0%` RTL Agent, `12.10%` AR CoT (receipt `6537b43fcbe6`).
 - **`Gemini 3 Flash`** (**`355/360` Full Launch Reference**): **`92.68%`** (`[89.49, 94.95]`), `98.3%` 6-Nation GCC, `90.0%` Coding (`2/20 = 10.0%` TCW), `75.0%` Ar-IFEval v2, `100.0%` RTL Agent, `0.0%` trunc (receipt `580500f0b6ef`).
-- **`GLM-5.3-Flash`** (`283/360`): **`89.75%`** (`-2.47 pp` matched, `12.36%` AR CoT, receipt `558b6bdd8457`).
-- **`DeepSeek-V3.2`** (`317/360`): **`87.70%`** (`-5.05 pp` matched `p = 0.0037`, `84.6%` Coding with `2/13 = 15.4%` TCW, receipt `83d57fce965b`).
+- **`DeepSeek-V3.2`** *(Implicit Multilingual)* (`317/360`): **`87.70%`** (`-5.05 pp` matched `p = 0.0037`, `84.6%` Coding with `2/13 = 15.4%` TCW, receipt `83d57fce965b`).
 - **`Qwen3.5-9B`** (`<=10B`, `272/360`): **`73.16%`** (`69.4%` 6-Nation GCC, `21.4%` Diacritics/Morph, `10.38%` AR CoT, receipt `6693d48e8490`).
 - **`Mistral-Small-3.2-24B`** (`10B–40B`, `164/360`): **`71.34%`** (`76.9%` 6-Nation GCC, `73.3%` Coding with `2/13 = 15.4%` TCW, receipt `fe50f154a4af`).
 - **`DeepSeek-R1-0528`** (`194/360`): **`46.39%`** (**`94.58%` AR CoT**, `100%` Abjad, **`48.97%` length-cap truncation**, receipt `ac1bfba78b54`).

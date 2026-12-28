@@ -376,7 +376,7 @@
       "cot_type": "API Reasoning",
       "is_ours": false,
       "is_regional_arabic": false,
-      "charter_rule_1_source": "official_docs_registry",
+      "charter_rule_1_source": "implicit_multilingual",
       "coverage_status": "Full Launch (355/360)",
       "is_full_360": true,
       "overall_pct": 92.96,
@@ -704,176 +704,6 @@
       }
     },
     {
-      "tag": "glm_5_3_flash_v2",
-      "model_id": "z-ai/glm-5.3-flash",
-      "display_name": "GLM-5.3-Flash",
-      "org": "Z.ai",
-      "region": "Global",
-      "params": "MoE API",
-      "weight_class": "Frontier API",
-      "hf_url": "https://z.ai",
-      "license": "API",
-      "cot_type": "API Reasoning",
-      "is_ours": false,
-      "is_regional_arabic": false,
-      "charter_rule_1_source": "official_docs_registry",
-      "coverage_status": "Partial (283/360)",
-      "is_full_360": false,
-      "overall_pct": 89.75,
-      "overall_passed": 254,
-      "overall_total": 283,
-      "wilson_ci_95": [
-        85.67,
-        92.77
-      ],
-      "macro_domain_pct": 87.94,
-      "matched_n_vs_gemini": 283,
-      "gemini_same_n_pct": 92.23,
-      "matched_delta_vs_gemini": -2.47,
-      "mcnemar_p_vs_gemini": "0.2962",
-      "mcnemar_flips_vs_gemini": "+13 / -20",
-      "matched_delta_vs_dsv41": -3.18,
-      "mcnemar_p_vs_dsv41": "0.1496",
-      "saudi_pct": 97.5,
-      "uae_pct": 87.18,
-      "qatar_pct": 100.0,
-      "kbo_pct": 93.33,
-      "pan_gcc_6nation_pct": 93.2,
-      "v2_new_pct": 77.33,
-      "abjad_pct": 100.0,
-      "morph_pct": 80.0,
-      "script_avg_pct": 90.0,
-      "coding_pct": 56.25,
-      "coding_total": 16,
-      "coding_public_passed": 9,
-      "coding_tcw_count": 0,
-      "coding_tcw_rate_pct": 0.0,
-      "ifeval_v2_pct": 62.5,
-      "ifeval_v2_total": 8,
-      "rtl_agent_pct": null,
-      "rtl_agent_total": 0,
-      "rtl_injection_resisted_pct": null,
-      "rtl_approval_gate_pct": null,
-      "cot_ar_pct": 12.36,
-      "cot_items": 282,
-      "truncation_pct": 8.48,
-      "guardrail_blocked": 0,
-      "avg_completion_tokens": 1294.2,
-      "tokens_per_solved": 1442.0,
-      "mean_latency_ms": 7126.5,
-      "receipt_sha256": "558b6bdd8457f586590a8f8814a824814080720df7bfddbbe8675440f42bc128",
-      "by_domain": {
-        "qudrat_multi_step": {
-          "passed": 20,
-          "total": 20,
-          "pct": 100.0,
-          "mean_cot_ar_pct": 8.08
-        },
-        "number_theory_mod": {
-          "passed": 20,
-          "total": 20,
-          "pct": 100.0,
-          "mean_cot_ar_pct": 4.17
-        },
-        "combinatorics_prob": {
-          "passed": 19,
-          "total": 20,
-          "pct": 95.0,
-          "mean_cot_ar_pct": 2.48
-        },
-        "saudi_zatca_finance": {
-          "passed": 19,
-          "total": 20,
-          "pct": 95.0,
-          "mean_cot_ar_pct": 1.15
-        },
-        "saudi_labor_mirath_zakat": {
-          "passed": 20,
-          "total": 20,
-          "pct": 100.0,
-          "mean_cot_ar_pct": 17.53
-        },
-        "z3_optimization": {
-          "passed": 18,
-          "total": 20,
-          "pct": 90.0,
-          "mean_cot_ar_pct": 9.4
-        },
-        "arabic_orthography_abjad": {
-          "passed": 20,
-          "total": 20,
-          "pct": 100.0,
-          "mean_cot_ar_pct": 23.52
-        },
-        "arabic_ifeval_constraints": {
-          "passed": 17,
-          "total": 20,
-          "pct": 85.0,
-          "mean_cot_ar_pct": 44.18
-        },
-        "uae_corporate_tax_vat": {
-          "passed": 18,
-          "total": 20,
-          "pct": 90.0,
-          "mean_cot_ar_pct": 6.89
-        },
-        "uae_labor_eosb": {
-          "passed": 16,
-          "total": 19,
-          "pct": 84.21,
-          "mean_cot_ar_pct": 3.35
-        },
-        "qatar_labor_finance": {
-          "passed": 9,
-          "total": 9,
-          "pct": 100.0,
-          "mean_cot_ar_pct": 9.08
-        },
-        "gcc_kuwait_bahrain_oman": {
-          "passed": 14,
-          "total": 15,
-          "pct": 93.33,
-          "mean_cot_ar_pct": 6.67
-        },
-        "arabic_dialect_z3_logic": {
-          "passed": 7,
-          "total": 10,
-          "pct": 70.0,
-          "mean_cot_ar_pct": 7.15
-        },
-        "arabic_competition_algebra": {
-          "passed": 15,
-          "total": 16,
-          "pct": 93.75,
-          "mean_cot_ar_pct": 12.34
-        },
-        "arabic_diacritics_morphology": {
-          "passed": 8,
-          "total": 10,
-          "pct": 80.0,
-          "mean_cot_ar_pct": 29.61
-        },
-        "arabic_coding_tcw": {
-          "passed": 9,
-          "total": 16,
-          "pct": 56.25,
-          "mean_cot_ar_pct": 5.72
-        },
-        "arabic_ifeval_v2": {
-          "passed": 5,
-          "total": 8,
-          "pct": 62.5,
-          "mean_cot_ar_pct": 31.55
-        },
-        "rtl_agentic_tool_use": {
-          "passed": 0,
-          "total": 0,
-          "pct": null,
-          "mean_cot_ar_pct": null
-        }
-      }
-    },
-    {
       "tag": "deepseek_v3_2_v2",
       "model_id": "deepseek/deepseek-v3.2",
       "display_name": "DeepSeek-V3.2",
@@ -886,7 +716,7 @@
       "cot_type": "Direct AR",
       "is_ours": false,
       "is_regional_arabic": false,
-      "charter_rule_1_source": "official_docs_registry",
+      "charter_rule_1_source": "implicit_multilingual",
       "coverage_status": "Partial (317/360)",
       "is_full_360": false,
       "overall_pct": 87.7,
@@ -1549,7 +1379,7 @@
       "cot_type": "Full <think> CoT",
       "is_ours": false,
       "is_regional_arabic": false,
-      "charter_rule_1_source": "official_docs_registry",
+      "charter_rule_1_source": "implicit_multilingual",
       "coverage_status": "Partial (194/360)",
       "is_full_360": false,
       "overall_pct": 46.39,
@@ -3070,9 +2900,9 @@
     }
   ],
   "thought_audit_stats": {
-    "models_with_cot": 10,
-    "pearson_r_cot_ar_vs_script_accuracy": -0.1516,
-    "pearson_r_cot_ar_vs_gcc_statutory": -0.8534
+    "models_with_cot": 9,
+    "pearson_r_cot_ar_vs_script_accuracy": -0.4628,
+    "pearson_r_cot_ar_vs_gcc_statutory": -0.8482
   },
   "v1_1_archive": {
     "arab_cua": {
@@ -3234,5 +3064,35 @@
       ]
     }
   },
-  "upcoming_models": []
+  "upcoming_models": [],
+  "charter_rule_1_exclusions": [
+    {
+      "model_id": "tiiuae/Falcon3-7B-Instruct",
+      "declared_languages": [
+        "en",
+        "fr",
+        "es",
+        "pt"
+      ],
+      "reason": "Charter Rule 1 exclusion: official HF card does not declare Arabic support."
+    },
+    {
+      "model_id": "tiiuae/Falcon-H1R-7B",
+      "declared_languages": [
+        "en"
+      ],
+      "reason": "Charter Rule 1 exclusion: official HF card declares English only."
+    },
+    {
+      "model_id": "z-ai/glm-5.3-flash",
+      "declared_languages": [
+        "en",
+        "zh"
+      ],
+      "reason": "Charter Rule 1 exclusion: official HF card (zai-org/GLM-5.3-Flash-BF16) declares en/zh only."
+    }
+  ],
+  "maintainer_guidance_notes": [
+    "General-purpose tiiuae/Falcon-H1-7B-Instruct was removed from the regional Arabic bracket per TII maintainer guidance so it is not confused with dedicated Arabic-specialized Falcon models."
+  ]
 }
