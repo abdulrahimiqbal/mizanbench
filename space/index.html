@@ -100,6 +100,8 @@
   .pill-frontier { background: #312e81; color: #c7d2fe; }
   .pill-warn { background: #7f1d1d; color: #fecaca; }
   .pill-ok { background: #065f46; color: #a7f3d0; }
+  .pill-pending { background: #1e3a8a; color: #dbeafe; border: 1px solid #38bdf8; }
+  tr.upcoming { background: rgba(56, 189, 248, 0.08); }
 
   .heat-table th, .heat-table td { border: 1px solid #24324a; padding: 6px 7px; font-size: 0.77rem; }
   .h-80 { background: #065f46; color: #ecfdf5; font-weight: 700; }
@@ -500,7 +502,22 @@ function renderLeaderboard() {
     const bv = b[currentSort] ?? -999;
     return (bv - av) || (b.overall_pct - a.overall_pct);
   });
-  document.getElementById("lb-body").innerHTML = models.map((m, idx) => {
+  const upcomingRows = (DATA.upcoming_models || [])
+    .filter(u => activeClass === "ALL" || (activeClass === "REGIONAL_AR" && u.is_regional_arabic) || activeClass === u.weight_class)
+    .map(u => `
+      <tr class="upcoming">
+        <td><span class="pill pill-pending">NEXT</span></td>
+        <td class="left"><a class="model-link" href="${esc(u.hf_url)}" target="_blank" rel="noopener">${esc(u.display_name)}</a></td>
+        <td class="left" style="color:#cbd5e1;">${esc(u.org)}</td>
+        <td>${classPill(u.weight_class)}</td>
+        <td><span class="pill pill-pending">Running</span></td>
+        <td colspan="9" class="left" style="white-space:normal;color:#bae6fd;font-size:0.76rem;">
+          <strong>${esc(u.status)}:</strong> ${esc(u.preliminary_note)}
+        </td>
+      </tr>
+    `).join("");
+
+  document.getElementById("lb-body").innerHTML = upcomingRows + models.map((m, idx) => {
     const ci = m.wilson_ci_95 || [0, 0];
     const covBadge = m.is_full_360
       ? `<span class="pill pill-ok">${m.overall_total}/360</span>`

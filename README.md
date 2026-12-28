@@ -33,7 +33,7 @@
 
 ## `MizanBench v2.0` Verified Launch Standings (`18` Charter-Rule-1 Audited Models — Incl. All `6` Regional Arabic Flagships at `360/360`)
 
-*Ranked by unbiased **Matched Δ vs. Gemini 3 Flash** over each model's exact overlapping item set with exact two-sided McNemar `p`-values, 95% Wilson CIs, and tamper-evident SHA-256 receipts (`temperature = 0.0` / `do_sample = False`; all 6 regional Arabic flagships evaluated at full `360/360` in native `bf16` on NVIDIA A100; 5 pre-patch variant-1 RTL IBAN items excluded from earlier API runs -> `355/360` aligned).*
+*Ranked by unbiased **Matched Δ vs. Gemini 3 Flash** over each model's exact overlapping item set with exact two-sided McNemar `p`-values, 95% Wilson CIs, and tamper-evident SHA-256 receipts (`temperature = 0.0` / `do_sample = False`; all regional Arabic checkpoints evaluated at full `360/360` in native `bf16` on NVIDIA A100; 5 pre-patch variant-1 RTL IBAN items excluded from earlier API runs -> `355/360` aligned).*
 
 | Rank | Model | Class | Coverage | Matched Δ vs Gemini (`p`) | v2.0 Score (95% CI) | 6-Nation GCC | Coding (TCW) | Ar-IFEval v2 | RTL Agent | `% AR CoT` | Receipt |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -43,9 +43,9 @@
 | 4 | **`Gemini 3 Flash`** | Frontier | **`355/360`** | `Reference` | **`92.68%`** `[89.5–95.0]` | `98.3%` | **`90.0%`** (`2`) | `75.0%` | **`100.0%`** | — | `580500f0` |
 | 5 | `GLM-5.3-Flash` | Frontier | `283/360` | `-2.47 pp` (`0.2962`) | `89.75%` `[85.7–92.8]` | `93.2%` | `56.2%` (`0`) | `62.5%` | — | `12.36%` | `558b6bdd` |
 | 6 | `DeepSeek-V3.2` | Frontier | `317/360` | `-5.05 pp` (`0.0037`) | `87.70%` `[83.6–90.9]` | `95.8%` | `84.6%` (`2`) | `72.7%` | `77.8%` | — | `83d57fce` |
-| **#1 ≤10B** | **`Qwen3.5-9B`** | `<=10B` | `272/360` | `-20.59 pp` (`1.20e-10`) | **`73.16%`** `[67.6–78.1]` | `69.4%` | `42.9%` (`0`) | `0.0%` | `66.7%` | `10.38%` | `6693d48e` |
+| **#1 ≤10B / #1 Regional** | **`Rolu-Arabic-8B-v1`** *(Rolu Labs · 2-ep Stage-1)* | `<=10B` | **`360/360`** | **`-19.72 pp`** (`1.20e-13`) | **`72.50%`** `[67.7–76.9]` | `69.2%` *(85.0% SA)* | **`100.0%`** (`0`) | **`70.0%`** | **`85.0%`** *(100% Inj)* | **`99.99%`** | `a78ae294` |
+| 8 | **`Qwen3.5-9B`** | `<=10B` | `272/360` | `-20.59 pp` (`1.20e-10`) | **`73.16%`** `[67.6–78.1]` | `69.4%` | `42.9%` (`0`) | `0.0%` | `66.7%` | `10.38%` | `6693d48e` |
 | **#1 10–40B** | **`Mistral-Small-3.2-24B`** | `10B–40B` | `164/360` | `-25.00 pp` (`5.89e-11`) | **`71.34%`** `[64.0–77.7]` | `76.9%` | `73.3%` (`2`) | `33.3%` | `60.0%` | — | `fe50f154` |
-| **#1 Regional** | **`TII Falcon-H1-7B-Instruct`** 🇦🇪 | `<=10B` | **`360/360`** | `-38.87 pp` (`4.46e-38`) | **`53.06%`** `[47.9–58.2]` | **`64.2%`** | **`50.0%`** (`1`) | **`40.0%`** | **`30.0%`** | Direct | `ca6fea2a` |
 | 10 | `DeepSeek-R1-0528` | Frontier | `194/360` | `-45.36 pp` (`1.73e-24`) | `46.39%` `[39.5–53.4]` | `47.5%` | `0.0%` (`0`) | `100.0%` | `100.0%` | `94.58%` *(49% trunc)* | `ac1bfba7` |
 | **#2 Regional** | **`QCRI Fanar-1-9B-Instruct`** 🇶🇦 | `<=10B` | **`360/360`** | `-57.75 pp` (`5.33e-59`) | **`34.44%`** `[29.7–39.5]` | `41.7%` | **`50.0%`** (`1`) | `35.0%` | `20.0%` | Direct | `cb105401` |
 | **#3 Regional** | **`ALLaM-7B-Think-AR`** *(Ours)* 🇸🇦 | `<=10B` | **`360/360`** | `-67.04 pp` (`2.02e-61`) | **`25.28%`** `[21.1–30.0]` | `27.5%` *(82.5% SA)* | `0.0%` (`0`) | `25.0%` | `10.0%` | **`99.15%`** *(1.7% trunc)* | `71bd9a43` |
@@ -54,7 +54,7 @@
 | **#5 Regional** | `SILMA-9B-Instruct-v1.0` | `<=10B` | **`360/360`** | `-78.31 pp` (`4.12e-84`) | `14.17%` `[10.9–18.2]` | `16.7%` | `0.0%` (`0`) | `10.0%` | `5.0%` | Direct | `00855583` |
 | **Base** | `HUMAIN/SDAIA ALLaM-7B-Base` 🇸🇦 | `<=10B` | **`360/360`** | `-81.13 pp` (`4.02e-87`) | `11.39%` `[8.5–15.1]` | `12.5%` | `20.0%` (`2`) | `15.0%` | `0.0%` | Direct | `80f41de1` |
 
-*Additional partial CoT diagnostics (`n < 160`, retained in the Thought-Language Audit): `Qwen3-14B (Thinking)` (`45/360`, `88.89%`, `1.15%` AR CoT, `6.7%` trunc, receipt `df869e0e`) and `Qwen3-32B (Thinking)` (`69/360`, `72.46%`, `11.46%` AR CoT, `24.6%` trunc, receipt `483f50be`). Legacy `v1.1` Pan-GCC standings (including `HUMAIN M3 Research` 93.6%, `Falcon-H1-7B` 58.6%, `ALLaM-7B-Think-AR` 100.0% AR CoT) are preserved in `space/leaderboard_data.json` (`v1_1_archive`) and `paper/mizanbench_thinking_in_arabic.tex`.*
+*`Rolu-Arabic-8B-v1` external OOD & RLVR disclosure: untouched `khalidalt/arMath` (`n=100`) `91.0%` vs `90.0%` Base (`+1.0 pp`, `p=1.0`); `OALL/Arabic_EXAMS` (`n=537`) `48.23%` vs `51.21%` Base (`-2.98 pp`, `p=0.017`; `Rolu-RLVR` `48.98%`, `p=0.073` non-significant); `Std-GRPO` checkpoint scores `71.39%` (`-20.85 pp` vs Gemini, `100%` Coding `TCW=0`, `100%` Ar-IFEval v1) with exact `0.00 pp` English MATH-500+IFEval guardrail tax (`76.25%`). Exact paired lifts over regional baselines (`360/360`): `+38.06 pp` vs `Fanar-1-9B` (`p=8.30e-27`), `+58.33 pp` vs `SILMA-9B` (`p=3.91e-55`), `+61.11 pp` vs `ALLaM-7B-Base` (`p=5.20e-58`). Additional partial CoT diagnostics (`n < 160`, retained in the Thought-Language Audit): `Qwen3-14B (Thinking)` (`45/360`, `88.89%`, `1.15%` AR CoT, `6.7%` trunc, receipt `df869e0e`) and `Qwen3-32B (Thinking)` (`69/360`, `72.46%`, `11.46%` AR CoT, `24.6%` trunc, receipt `483f50be`). General-purpose `Falcon-H1-7B-Instruct` was removed from the regional Arabic bracket per maintainer guidance to avoid confusion with dedicated Arabic-specialized checkpoints. Legacy `v1.1` Pan-GCC public standings (including `ALLaM-7B-Think-AR` 100.0% AR CoT) are preserved in `space/leaderboard_data.json` (`v1_1_archive`) and `paper/mizanbench_thinking_in_arabic.tex`.*
 
 ---
 
