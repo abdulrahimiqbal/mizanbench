@@ -8,6 +8,7 @@ app_file: index.html
 pinned: false
 license: apache-2.0
 models:
+  - Rahimiqbal/Rolu-Arabic-8B-v1
   - QCRI/Fanar-1-9B-Instruct
   - MizanBench/ALLaM-7B-Think-AR
   - Rahimiqbal/ALLaM-7B-ArabRLVR-v2

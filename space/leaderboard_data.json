@@ -1051,7 +1051,7 @@
       "region": "GCC / Sovereign",
       "params": "8B",
       "weight_class": "<=10B",
-      "hf_url": "https://rolulabs.xyz/research/mizanbench",
+      "hf_url": "https://huggingface.co/Rahimiqbal/Rolu-Arabic-8B-v1",
       "license": "Apache-2.0 (LoRA on Qwen3-8B)",
       "cot_type": "Native AR <think>",
       "is_ours": true,

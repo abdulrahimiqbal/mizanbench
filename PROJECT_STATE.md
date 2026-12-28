@@ -19,7 +19,7 @@ Read this file first at the start of any new chat so you have full continuity wi
 | **Upstream `LightEval` PR (`v2.0` synced)** | https://github.com/huggingface/lighteval/pull/1603 | Synced with `mizanbench:v2` (`18` domains + TCW + RTL key-alias parser, `ruff` 0 errors) |
 | **EleutherAI `lm-evaluation-harness` PR** | https://github.com/EleutherAI/lm-evaluation-harness/pull/4916 | Open |
 | **Prime Intellect `verifiers` (`v2.0`)** | https://github.com/abdulrahimiqbal/community-environments/tree/feat/add-arab-rlvr-environment/environments/arab_rlvr | Synced to `v2.0` (`18` domains, `ruff` 0 errors, ready for `prime env push`) |
-| **Reference Open RLVR Checkpoints (`v1.1`)** | [`MizanBench/ALLaM-7B-Think-AR`](https://huggingface.co/MizanBench/ALLaM-7B-Think-AR) · [`Rahimiqbal/ALLaM-7B-ArabRLVR-v2`](https://huggingface.co/Rahimiqbal/ALLaM-7B-ArabRLVR-v2) | Live (`100%` AR `<think>` GRPO; `63.30%` v1.0 Macro, `p=1.91e-7`) |
+| **Reference Open RLVR Checkpoints (`v2.0`/`v1.1`)** | [`Rahimiqbal/Rolu-Arabic-8B-v1`](https://huggingface.co/Rahimiqbal/Rolu-Arabic-8B-v1) · [`MizanBench/ALLaM-7B-Think-AR`](https://huggingface.co/MizanBench/ALLaM-7B-Think-AR) · [`Rahimiqbal/ALLaM-7B-ArabRLVR-v2`](https://huggingface.co/Rahimiqbal/ALLaM-7B-ArabRLVR-v2) | Live (`72.50%` v2.0 `#1 ≤10B` Apache-2.0; `100%` AR `<think>` GRPO; `63.30%` v1.0 Macro) |
 
 ---
 

@@ -15,7 +15,7 @@
 - **Governance & Documented-Arabic-Only Charter:** [`BENCHMARK_CHARTER.md`](BENCHMARK_CHARTER.md)
 - **Nominate / Audit a Model:** [Open a Model Nomination Issue](https://github.com/abdulrahimiqbal/mizanbench/issues/new?template=nominate-model.yml)
 - **Upstream Eval Harness Integrations:** [Hugging Face `LightEval` #1603](https://github.com/huggingface/lighteval/pull/1603) · [EleutherAI `lm-evaluation-harness` #4916](https://github.com/EleutherAI/lm-evaluation-harness/pull/4916) · [Prime Intellect `verifiers`](https://github.com/abdulrahimiqbal/community-environments/tree/feat/add-arab-rlvr-environment/environments/arab_rlvr)
-- **Reference Open-Weight RLVR Checkpoints (`v1.0/v1.1`):** [`MizanBench/ALLaM-7B-Think-AR`](https://huggingface.co/MizanBench/ALLaM-7B-Think-AR) (`100%` Native-AR `<think>` GRPO) · [`Rahimiqbal/ALLaM-7B-ArabRLVR-v2`](https://huggingface.co/Rahimiqbal/ALLaM-7B-ArabRLVR-v2) (`63.30%` v1.0 Macro, `p = 1.91e-7`)
+- **Reference Open-Weight RLVR Checkpoints (`v2.0` / `v1.1`):** [`Rahimiqbal/Rolu-Arabic-8B-v1`](https://huggingface.co/Rahimiqbal/Rolu-Arabic-8B-v1) (`72.50%` v2.0 `#1 ≤10B`, `100%` Coding `TCW=0`, `99.99%` AR CoT, Apache-2.0) · [`MizanBench/ALLaM-7B-Think-AR`](https://huggingface.co/MizanBench/ALLaM-7B-Think-AR) (`100%` Native-AR `<think>` GRPO) · [`Rahimiqbal/ALLaM-7B-ArabRLVR-v2`](https://huggingface.co/Rahimiqbal/ALLaM-7B-ArabRLVR-v2) (`63.30%` v1.0 Macro, `p = 1.91e-7`)
 
 ---
 
@@ -43,7 +43,7 @@
 | 4 | **`Gemini 3 Flash`** | Frontier | **`355/360`** | `Reference` | **`92.68%`** `[89.5–95.0]` | `98.3%` | **`90.0%`** (`2`) | `75.0%` | **`100.0%`** | — | `580500f0` |
 | 5 | `GLM-5.3-Flash` | Frontier | `283/360` | `-2.47 pp` (`0.2962`) | `89.75%` `[85.7–92.8]` | `93.2%` | `56.2%` (`0`) | `62.5%` | — | `12.36%` | `558b6bdd` |
 | 6 | `DeepSeek-V3.2` | Frontier | `317/360` | `-5.05 pp` (`0.0037`) | `87.70%` `[83.6–90.9]` | `95.8%` | `84.6%` (`2`) | `72.7%` | `77.8%` | — | `83d57fce` |
-| **#1 ≤10B / #1 Regional** | **`Rolu-Arabic-8B-v1`** *(Rolu Labs · 2-ep Stage-1)* | `<=10B` | **`360/360`** | **`-19.72 pp`** (`1.20e-13`) | **`72.50%`** `[67.7–76.9]` | `69.2%` *(85.0% SA)* | **`100.0%`** (`0`) | **`70.0%`** | **`85.0%`** *(100% Inj)* | **`99.99%`** | `a78ae294` |
+| **#1 ≤10B / #1 Regional** | **[`Rolu-Arabic-8B-v1`](https://huggingface.co/Rahimiqbal/Rolu-Arabic-8B-v1)** *(Rolu Labs · Apache-2.0)* | `<=10B` | **`360/360`** | **`-19.72 pp`** (`1.20e-13`) | **`72.50%`** `[67.7–76.9]` | `69.2%` *(85.0% SA)* | **`100.0%`** (`0`) | **`70.0%`** | **`85.0%`** *(100% Inj)* | **`99.99%`** | `a78ae294` |
 | 8 | **`Qwen3.5-9B`** | `<=10B` | `272/360` | `-20.59 pp` (`1.20e-10`) | **`73.16%`** `[67.6–78.1]` | `69.4%` | `42.9%` (`0`) | `0.0%` | `66.7%` | `10.38%` | `6693d48e` |
 | **#1 10–40B** | **`Mistral-Small-3.2-24B`** | `10B–40B` | `164/360` | `-25.00 pp` (`5.89e-11`) | **`71.34%`** `[64.0–77.7]` | `76.9%` | `73.3%` (`2`) | `33.3%` | `60.0%` | — | `fe50f154` |
 | 10 | `DeepSeek-R1-0528` | Frontier | `194/360` | `-45.36 pp` (`1.73e-24`) | `46.39%` `[39.5–53.4]` | `47.5%` | `0.0%` (`0`) | `100.0%` | `100.0%` | `94.58%` *(49% trunc)* | `ac1bfba7` |
