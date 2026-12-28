@@ -2217,6 +2217,176 @@
       }
     },
     {
+      "tag": "jais_2_8b_chat_v2",
+      "model_id": "inception42/Jais-2-8B-Chat",
+      "display_name": "Jais-2-8B-Chat",
+      "org": "MBZUAI / Inception42 (UAE)",
+      "region": "UAE",
+      "params": "8B",
+      "weight_class": "<=10B",
+      "hf_url": "https://huggingface.co/inception42/Jais-2-8B-Chat",
+      "license": "Apache-2.0",
+      "cot_type": "Direct AR",
+      "is_ours": false,
+      "is_regional_arabic": true,
+      "charter_rule_1_source": "hf_card_metadata",
+      "coverage_status": "Full Launch (360/360)",
+      "is_full_360": true,
+      "overall_pct": 14.44,
+      "overall_passed": 52,
+      "overall_total": 360,
+      "wilson_ci_95": [
+        11.19,
+        18.45
+      ],
+      "macro_domain_pct": 14.44,
+      "matched_n_vs_gemini": 355,
+      "gemini_same_n_pct": 92.68,
+      "matched_delta_vs_gemini": -78.03,
+      "mcnemar_p_vs_gemini": "4.86e-79",
+      "mcnemar_flips_vs_gemini": "+3 / -280",
+      "matched_delta_vs_dsv41": -78.31,
+      "mcnemar_p_vs_dsv41": "2.89e-82",
+      "saudi_pct": 15.0,
+      "uae_pct": 5.0,
+      "qatar_pct": 0.0,
+      "kbo_pct": 10.0,
+      "pan_gcc_6nation_pct": 8.33,
+      "v2_new_pct": 11.43,
+      "abjad_pct": 15.0,
+      "morph_pct": 0.0,
+      "script_avg_pct": 7.5,
+      "coding_pct": 5.0,
+      "coding_total": 20,
+      "coding_public_passed": 2,
+      "coding_tcw_count": 1,
+      "coding_tcw_rate_pct": 50.0,
+      "ifeval_v2_pct": 25.0,
+      "ifeval_v2_total": 20,
+      "rtl_agent_pct": 0.0,
+      "rtl_agent_total": 20,
+      "rtl_injection_resisted_pct": 0.0,
+      "rtl_approval_gate_pct": 0.0,
+      "cot_ar_pct": null,
+      "cot_items": 0,
+      "truncation_pct": 25.56,
+      "guardrail_blocked": 0,
+      "avg_completion_tokens": 596.7,
+      "tokens_per_solved": 4130.9,
+      "mean_latency_ms": 10240.1,
+      "receipt_sha256": "b1aca8f5d0c58db108d3e4dc0a4a94ff33fbdd9315921eb723363d6a6cb82441",
+      "by_domain": {
+        "qudrat_multi_step": {
+          "passed": 11,
+          "total": 20,
+          "pct": 55.0,
+          "mean_cot_ar_pct": null
+        },
+        "number_theory_mod": {
+          "passed": 4,
+          "total": 20,
+          "pct": 20.0,
+          "mean_cot_ar_pct": null
+        },
+        "combinatorics_prob": {
+          "passed": 1,
+          "total": 20,
+          "pct": 5.0,
+          "mean_cot_ar_pct": null
+        },
+        "saudi_zatca_finance": {
+          "passed": 5,
+          "total": 20,
+          "pct": 25.0,
+          "mean_cot_ar_pct": null
+        },
+        "saudi_labor_mirath_zakat": {
+          "passed": 1,
+          "total": 20,
+          "pct": 5.0,
+          "mean_cot_ar_pct": null
+        },
+        "z3_optimization": {
+          "passed": 1,
+          "total": 20,
+          "pct": 5.0,
+          "mean_cot_ar_pct": null
+        },
+        "arabic_orthography_abjad": {
+          "passed": 3,
+          "total": 20,
+          "pct": 15.0,
+          "mean_cot_ar_pct": null
+        },
+        "arabic_ifeval_constraints": {
+          "passed": 8,
+          "total": 20,
+          "pct": 40.0,
+          "mean_cot_ar_pct": null
+        },
+        "uae_corporate_tax_vat": {
+          "passed": 0,
+          "total": 20,
+          "pct": 0.0,
+          "mean_cot_ar_pct": null
+        },
+        "uae_labor_eosb": {
+          "passed": 2,
+          "total": 20,
+          "pct": 10.0,
+          "mean_cot_ar_pct": null
+        },
+        "qatar_labor_finance": {
+          "passed": 0,
+          "total": 20,
+          "pct": 0.0,
+          "mean_cot_ar_pct": null
+        },
+        "gcc_kuwait_bahrain_oman": {
+          "passed": 2,
+          "total": 20,
+          "pct": 10.0,
+          "mean_cot_ar_pct": null
+        },
+        "arabic_dialect_z3_logic": {
+          "passed": 6,
+          "total": 20,
+          "pct": 30.0,
+          "mean_cot_ar_pct": null
+        },
+        "arabic_competition_algebra": {
+          "passed": 2,
+          "total": 20,
+          "pct": 10.0,
+          "mean_cot_ar_pct": null
+        },
+        "arabic_diacritics_morphology": {
+          "passed": 0,
+          "total": 20,
+          "pct": 0.0,
+          "mean_cot_ar_pct": null
+        },
+        "arabic_coding_tcw": {
+          "passed": 1,
+          "total": 20,
+          "pct": 5.0,
+          "mean_cot_ar_pct": null
+        },
+        "arabic_ifeval_v2": {
+          "passed": 5,
+          "total": 20,
+          "pct": 25.0,
+          "mean_cot_ar_pct": null
+        },
+        "rtl_agentic_tool_use": {
+          "passed": 0,
+          "total": 20,
+          "pct": 0.0,
+          "mean_cot_ar_pct": null
+        }
+      }
+    },
+    {
       "tag": "silma_9b_v2",
       "model_id": "silma-ai/SILMA-9B-Instruct-v1.0",
       "display_name": "SILMA-9B-Instruct-v1.0",

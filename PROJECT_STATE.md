@@ -23,7 +23,7 @@ Read this file first at the start of any new chat so you have full continuity wi
 
 ---
 
-## 2. Verified `MizanBench v2.0` Empirical Standings (`17` Charter-Rule-1 Audited Models — `GLM-5.3-Flash` Excluded [`en/zh`], `Falcon-H1-7B` Removed Per TII Guidance; `Rolu-Arabic-8B-v1` `#1 ≤10B / #1 Regional`)
+## 2. Verified `MizanBench v2.0` Empirical Standings (`18` Charter-Rule-1 Audited Models — `GLM-5.3-Flash` Excluded [`en/zh`], `Falcon-H1-7B` Removed Per TII Guidance; `Rolu-Arabic-8B-v1` `#1 ≤10B / #1 Regional`)
 
 *Canonical v2.0 public split (`360` items, seeds `951,000..985,019`): SHA-256 `3cfea7caed49000524f8eb72fb51b2e6a54c2a59ca3d5036730f7c62684078da`. Quarterly private holdout (`180` items/quarter, seeds `>= 1,101,000`) stays strictly offline.*
 
@@ -33,6 +33,7 @@ Read this file first at the start of any new chat so you have full continuity wi
 - **`QCRI/Fanar-1-9B-Instruct`** *(Qatar, 9B — #2 Regional)*: **`34.44%`** (`124/360`, CI `[29.72, 39.49]`), `41.7%` 6-GCC, `50%` Coding (`1/11` TCW), `35%` IFEval v2, `20%` RTL (`75%` inj. resisted), `5%` Abjad, `10%` Diacritics (receipt `cb105401304a`).
 - **`MizanBench/ALLaM-7B-Think-AR`** *(Ours on HUMAIN ALLaM-7B — #3 Regional Arabic)*: **`25.28%`** (`91/360`, **`+13.89 pp` / `2.2×` Base ALLaM**, exact McNemar `p = 1.41e-8`), **`82.5%` Saudi statutory law** (`90%` Saudi Labor/*Mirath*/Zakat), `35%` Abjad, **`99.15%` AR CoT**, `1.67%` trunc, `25%` IFEval v2, `10%` RTL (`75%` inj. resisted) (receipt `71bd9a43926d`).
 - **`Rahimiqbal/ALLaM-7B-ArabRLVR-v2`** *(Ours, 7B Soup)*: **`21.67%`** (`78/360`, **`+10.28 pp`**, `p = 1.97e-6` vs Base), `80%` Saudi law (`95%` ZATCA), **`45%` Abjad** (#1 regional), `4/4` (`100%`) Coding TCW (receipt `89e9cd7de3c2`).
+- **`inception42/Jais-2-8B-Chat`** *(UAE — MBZUAI / Inception42 / Cerebras, 8B — #5 Regional)*: **`14.44%`** (`52/360`, CI `[11.19, 18.45]`, Matched Δ vs Gemini `-78.03 pp` `p=4.86e-79`; `Rolu-Arabic-8B-v1` leads by `+58.06 pp` `214↑/5↓` `p=9.74e-57`), `8.3%` 6-GCC (`5.0%` UAE statutory: `0%` UAE CT/VAT, `10%` UAE EOSB), `5.0%` Coding (`1/2 = 50%` TCW), `25.0%` IFEval v2, `0.0%` RTL (`0%` inj. resisted), `55.0%` Qudrat, `30.0%` Dialect Z3 (receipt `b1aca8f5d0c5`). Note: `inception42/Jais-3-7B` (`K2Horizon`) produced degenerate repetition under HF `transformers 5.27.1` in a 4-item diagnostic probe (greedy & `temp=0.2`), so it was excluded pending an official vLLM/SGLang evaluation.
 - **`silma-ai/SILMA-9B-Instruct-v1.0`** *(9B)*: **`14.17%`** (`51/360`), `16.7%` 6-GCC, `0%` Abjad/Diacritics/Coding, `5%` RTL (receipt `00855583dda0`).
 - **`humain-ai/ALLaM-7B-Instruct-preview`** *(Saudi Base, 7B)*: **`11.39%`** (`41/360`), `12.5%` 6-GCC, `0%` Abjad/Diacritics/RTL, `20%` Coding (`2/6 = 33.3%` TCW), `13.3%` trunc (receipt `80f41de16ba2`).
 

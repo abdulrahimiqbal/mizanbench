@@ -1593,7 +1593,7 @@ async function init() {
   caseSel.innerHTML = TRACES.map((c, i) => `<option value="${i}">[${esc(c.category)}] ${esc(c.case_id)} (${esc(c.verifier_type)})</option>`).join("");
   caseSel.addEventListener("change", renderTraceCase);
 
-  const defaultTracePref = ["Rolu-Arabic-8B-v1", "Qwen3.5-9B", "Fanar-1-9B-Instruct", "ALLaM-7B-Think-AR (Ours)", "Gemini 3 Flash", "Claude Sonnet 5.6"];
+  const defaultTracePref = ["Rolu-Arabic-8B-v1", "Qwen3.5-9B", "Fanar-1-9B-Instruct", "Jais-2-8B-Chat", "Gemini 3 Flash", "Claude Sonnet 5.6"];
   for (const m of DATA.models) {
     if (defaultTracePref.includes(m.display_name)) selectedTraceModels.add(m.display_name);
   }
