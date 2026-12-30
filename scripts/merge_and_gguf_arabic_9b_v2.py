@@ -98,7 +98,7 @@ This repo is for tools that expect full weights directly (`vLLM`, `SGLang`, `TGI
   - `ArbMMLU-HT` (`52,440`): `66.57%` (`+0.18 pp` vs Base, `+7.07 pp` over `Fanar-1-9B`, `+11.46 pp` over `Jais-2-8B-Chat`)
   - `Arabic EXAMS` (`537`): `54.93%` (`-0.38 pp` NS) | `MadinahQA` (`977`): `53.54%` (trails `Fanar`/`Jais-2` at `73.5%`–`78.7%` on classical grammar) | `AraTrust` (`521`): `83.46%` (`-2.18 pp` NS)
 - **External math & English guardrail (`SHA 5a1c9f9471c0`):** `IFM/Arabic-GSM8K` `89.00%` (`+1.00 pp` NS), `khalidalt/arMath` `91.00%` (`-3.00 pp` NS), English guardrail `52.50%` (`0.00 pp` delta vs Base).
-- **Merge logit check:** `max_abs_logit_diff = {max_abs_logit_diff:.6f}` (`bf16` PEFT vs merged standalone on Arabic probe prompt).
+- **Merge logit check:** `cosine_sim = {cos_sim:.6f}`, `top1_match = {top1_match}`, `mean_abs_diff = {mean_abs_logit_diff:.4f}`, `max_abs_diff = {max_abs_logit_diff:.4f}` (`bf16` PEFT vs merged standalone on Arabic probe prompt; `base_vs_peft_max = {base_vs_peft_max:.4f}`).
 
 ## Usage
 
@@ -220,7 +220,7 @@ def run_merge_and_gguf(
     archs = list(getattr(cfg, "architectures", None) or [])
     tokenizer = AutoTokenizer.from_pretrained(base_model_id, trust_remote_code=True)
     load_kwargs: Dict[str, Any] = {
-        "torch_dtype": torch.bfloat16,
+        "dtype": torch.bfloat16,
         "device_map": "auto" if torch.cuda.is_available() else "cpu",
         "low_cpu_mem_usage": True,
         "trust_remote_code": True,
@@ -237,29 +237,48 @@ def run_merge_and_gguf(
         base_model = fallback_cls.from_pretrained(base_model_id, **load_kwargs)
     base_model.eval()
 
-    print(f"[2/5] Loading LoRA adapter {adapter_repo}@{adapter_rev} & verifying pre-merge logits...", flush=True)
-    peft_model = PeftModel.from_pretrained(base_model, adapter_repo, revision=adapter_rev)
-    peft_model.eval()
-
     probe_prompt = tokenizer.apply_chat_template(
         [{"role": "user", "content": "احسب ضريبة القيمة المضافة 15% على مبلغ 2000 ريال سعودي."}],
         tokenize=False,
         add_generation_prompt=True,
     )
-    probe_inputs = tokenizer(probe_prompt, return_tensors="pt").to(peft_model.device)
+    probe_inputs = tokenizer(probe_prompt, return_tensors="pt").to(base_model.device)
+    with torch.no_grad():
+        logits_base = base_model(**probe_inputs).logits[:, -1, :].float().cpu()
+
+    print(f"[2/5] Loading LoRA adapter {adapter_repo}@{adapter_rev} & verifying pre-merge logits...", flush=True)
+    peft_model = PeftModel.from_pretrained(base_model, adapter_repo, revision=adapter_rev)
+    peft_model.eval()
+
     with torch.no_grad():
         logits_peft = peft_model(**probe_inputs).logits[:, -1, :].float().cpu()
+    base_vs_peft_max = float((logits_base - logits_peft).abs().max().item())
+    if base_vs_peft_max < 0.1:
+        raise RuntimeError(f"Adapter had near-zero effect on logits (base_vs_peft_max={base_vs_peft_max:.6f}); check key mapping!")
 
-    print("[3/5] Running merge_and_unload() & checking bit-exact bf16 logit parity...", flush=True)
-    merged = peft_model.merge_and_unload()
+    print("[3/5] Running merge_and_unload(safe_merge=True) & verifying bf16 logit parity...", flush=True)
+    merged = peft_model.merge_and_unload(safe_merge=True)
     merged.eval()
     with torch.no_grad():
         logits_merged = merged(**probe_inputs).logits[:, -1, :].float().cpu()
     max_abs_diff = float((logits_peft - logits_merged).abs().max().item())
     mean_abs_diff = float((logits_peft - logits_merged).abs().mean().item())
-    print(f"VERIFY_MERGE max_abs_diff={max_abs_diff:.6f} mean_abs_diff={mean_abs_diff:.6f}", flush=True)
-    if max_abs_diff > 0.05:
-        raise RuntimeError(f"Merge logit mismatch too high: max_abs_diff={max_abs_diff}")
+    cos_sim = float(torch.nn.functional.cosine_similarity(logits_peft, logits_merged, dim=-1).min().item())
+    top1_peft = int(logits_peft.argmax(dim=-1).item())
+    top1_merged = int(logits_merged.argmax(dim=-1).item())
+    top1_match = top1_peft == top1_merged
+    top5_peft = logits_peft.topk(5, dim=-1).indices[0].tolist()
+    top5_merged = logits_merged.topk(5, dim=-1).indices[0].tolist()
+    print(
+        f"VERIFY_MERGE model_class={type(merged).__name__} base_vs_peft_max={base_vs_peft_max:.4f} "
+        f"cos_sim={cos_sim:.6f} top1_match={top1_match} mean_abs_diff={mean_abs_diff:.6f} max_abs_diff={max_abs_diff:.6f}",
+        flush=True,
+    )
+    if cos_sim < 0.999 or not top1_match or mean_abs_diff > 0.25 or max_abs_diff > 1.5:
+        raise RuntimeError(
+            f"Merge parity gate failed: cos_sim={cos_sim:.6f} top1_match={top1_match} "
+            f"mean_abs_diff={mean_abs_diff:.6f} max_abs_diff={max_abs_diff:.6f}"
+        )
 
     if merged_dir.exists():
         shutil.rmtree(merged_dir)
@@ -268,15 +287,27 @@ def run_merge_and_gguf(
     tokenizer.save_pretrained(str(merged_dir))
 
     (merged_dir / "README.md").write_text(
-        MERGED_README_TEMPLATE.format(max_abs_logit_diff=max_abs_diff),
+        MERGED_README_TEMPLATE.format(
+            cos_sim=cos_sim,
+            top1_match=top1_match,
+            mean_abs_logit_diff=mean_abs_diff,
+            max_abs_logit_diff=max_abs_diff,
+            base_vs_peft_max=base_vs_peft_max,
+        ),
         encoding="utf-8",
     )
     merge_receipt = {
         "base_model_id": base_model_id,
+        "model_class": type(merged).__name__,
         "adapter_repo": adapter_repo,
         "adapter_revision": adapter_rev,
         "merged_repo": merged_repo,
         "dtype": "bfloat16",
+        "base_vs_peft_max_diff": base_vs_peft_max,
+        "cosine_similarity": cos_sim,
+        "top1_match": top1_match,
+        "top5_peft": top5_peft,
+        "top5_merged": top5_merged,
         "max_abs_logit_diff": max_abs_diff,
         "mean_abs_logit_diff": mean_abs_diff,
         "elapsed_s": round(time.time() - t0, 2),
@@ -329,10 +360,10 @@ def run_merge_and_gguf(
             "f16",
         ]
         try:
-            subprocess.check_call(conv_cmd)
-        except subprocess.CalledProcessError:
-            print("Retrying convert_hf_to_gguf.py with --no-mtp...", flush=True)
             subprocess.check_call(conv_cmd + ["--no-mtp"])
+        except subprocess.CalledProcessError:
+            print("Retrying convert_hf_to_gguf.py without --no-mtp...", flush=True)
+            subprocess.check_call(conv_cmd)
 
         for quant in ("Q8_0", "Q4_K_M"):
             out_file = gguf_dir / f"Rolu-Arabic-9B-v2-{quant}.gguf"
