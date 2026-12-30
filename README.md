@@ -42,7 +42,16 @@
 | Native-Arabic `<think>` (%) | **99.98** | 99.97 | 0.0 | Direct | Direct | Direct |
 | Tokens / Solved (MizanBench v2) | 351 | **350** | 1,292 | 1,298 | 4,131 | 3,854 |
 
-*Notes: All five evaluated models were run in `bf16` under identical settings (greedy decoding on MizanBench v2.0; official `lighteval` 0-shot `LogProbCharNorm` on OALL v2; `ALRAGE` excluded as LLM-judge; `Fanar-1-9B` matches official `OALL/v2_results` within 0.9 pp). `†` `ALLaM-7B` OALL-6 scores are official `OALL/v2_results`. Paired two-sided McNemar for `main` on MizanBench v2.0: `p = 4.0e-23` vs base, `p = 4.2e-32` vs `Fanar-1-9B`, `p = 6.1e-60` vs `Jais-2-8B`; `soup-a094` OALL-6 pooled `p = 0.076` vs base. Regional peers lead `MadinahQA` classical grammar while dropping to 14.4%–34.4% on deterministic GCC execution; `main` trails base by 1.1 pp on full `ArabicMMLU` (`29/14,455` unsupervised `aya_dataset` overlap -> `0.00 pp` impact when removed), 2.2 pp on `AraTrust`, and on `arabic_ifeval_constraints` (55%) and `uae_labor_eosb` (50%). Lossless paired bitstrings and leakage receipts are published in [`Rahimiqbal/Rolu-Arabic-9B-v2`](https://huggingface.co/Rahimiqbal/Rolu-Arabic-9B-v2).*
+Paired `bf16` evaluation across 360 MizanBench v2.0 items and six deterministic OALL v2 suites (`ALRAGE` excluded as LLM-judge). Regional models lead classical grammar on `MadinahQA` while dropping to 14.4%–34.4% on deterministic GCC tasks; `Rolu-Arabic-9B-v2` keeps its base OALL-6 floor within 0.4 pp and 0.0 pp on English.
+
+<details>
+<summary>Evaluation protocol, exact p-values &amp; limitations</summary>
+
+- **Protocol & calibration.** Greedy decoding on MizanBench v2.0; official `lighteval` 0-shot `LogProbCharNorm` on OALL v2. On `Fanar-1-9B`, this harness matches official `OALL/v2_results` within 0.9 pp (`70.1` vs `69.2`). `†` `ALLaM-7B` OALL-6 scores are official `OALL/v2_results`.
+- **Significance.** Paired two-sided McNemar for `main` on MizanBench v2.0: `p = 4.0e-23` vs base, `p = 4.2e-32` vs `Fanar-1-9B`, `p = 6.1e-60` vs `Jais-2-8B`; `soup-a094` OALL-6 pooled `p = 0.076` vs base.
+- **Limitations & receipts.** Relative to `Qwen3.5-9B`, `main` trails by 1.1 pp on full `ArabicMMLU` (`29/14,455` unsupervised `aya_dataset` overlap -> `0.00 pp` impact when removed), 2.2 pp on `AraTrust`, and on `arabic_ifeval_constraints` (55%) and `uae_labor_eosb` (50%). Lossless paired bitstrings and leakage receipts are published in [`Rahimiqbal/Rolu-Arabic-9B-v2`](https://huggingface.co/Rahimiqbal/Rolu-Arabic-9B-v2).
+
+</details>
 
 ---
 

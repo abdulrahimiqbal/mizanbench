@@ -1315,7 +1315,9 @@ function renderUnifiedOall6() {
   }
   tbody.innerHTML = html;
   document.getElementById("unified-oall6-note").innerHTML =
-    `<strong>Notes.</strong> ${esc(audit.calibration_note)} Paired McNemar for <code>main</code> on MizanBench v2.0: p = 4.0e-23 vs base, p = 4.2e-32 vs Fanar-1-9B, p = 6.1e-60 vs Jais-2-8B; <code>soup-a094</code> pooled OALL-6 p = 0.076 vs base. Regional peers lead classical grammar on <code>MadinahQA</code> while dropping to 14.4%–34.4% on MizanBench v2.0; <code>main</code> trails base by 1.1 pp on full <code>ArabicMMLU</code> (29/14,455 unsupervised <code>aya_dataset</code> overlap → 0.00 pp impact when removed), 2.2 pp on <code>AraTrust</code>, and on <code>arabic_ifeval_constraints</code> (55%) and <code>uae_labor_eosb</code> (50%).`;
+    `Paired <code>bf16</code> evaluation across 360 MizanBench v2.0 items and six deterministic OALL v2 suites (<code>ALRAGE</code> excluded as LLM-judge). Regional peers lead classical grammar on <code>MadinahQA</code> while dropping to 14.4%–34.4% on deterministic GCC tasks; <code>Rolu-Arabic-9B-v2</code> holds base OALL-6 within 0.4 pp and 0.0 pp on English.` +
+    `<details style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px;"><summary style="cursor:pointer;font:500 0.75rem/1.4 var(--mono);color:var(--ink);">Protocol, exact p-values &amp; caveats</summary>` +
+    `<p class="note" style="margin-top:8px;">${esc(audit.calibration_note)} Paired McNemar for <code>main</code> on MizanBench v2.0: p = 4.0e-23 vs base, p = 4.2e-32 vs Fanar-1-9B, p = 6.1e-60 vs Jais-2-8B; <code>soup-a094</code> pooled OALL-6 p = 0.076 vs base. Relative to base, <code>main</code> trails by 1.1 pp on full <code>ArabicMMLU</code> (29/14,455 unsupervised <code>aya_dataset</code> overlap → 0.00 pp impact when removed), 2.2 pp on <code>AraTrust</code>, and on <code>arabic_ifeval_constraints</code> (55%) and <code>uae_labor_eosb</code> (50%).</p></details>`;
 }
 
 function renderKPIs() {
