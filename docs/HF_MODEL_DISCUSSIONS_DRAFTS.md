@@ -1,164 +1,150 @@
-# Hugging Face Model Discussion Notes — 6 Public Models (FOR FOUNDER APPROVAL BEFORE POSTING)
+# Hugging Face Model Discussion Notes — Natural Researcher Voice
 
-> **Verification Note:** Public open-weight models only. Every number below is pulled verbatim from `space/leaderboard_data.json` and `stage_b2_final_report.json` with SHA-256 receipt prefixes and exact sample counts (`n`).
+> Every score below is taken verbatim from `space/leaderboard_data.json` and `stage_b2_final_report.json` with SHA-256 receipt prefixes.
 
 ---
 
-## Draft 1 — `QCRI/Fanar-1-9B-Instruct`
-- **Target URL:** `https://huggingface.co/QCRI/Fanar-1-9B-Instruct/discussions/new`
-- **Title:** `Reproducible MizanBench v2.0 (360/360 bf16) Evaluation Results for Fanar-1-9B-Instruct`
+## 1. `QCRI/Fanar-1-9B-Instruct`
+- **URL:** `https://huggingface.co/QCRI/Fanar-1-9B-Instruct/discussions/new`
+- **Title:** `MizanBench v2.0 eval notes for Fanar-1-9B-Instruct (360/360 bf16)`
 - **Body:**
 
-Hi QCRI Fanar team — thank you for open-sourcing `Fanar-1-9B-Instruct`. We evaluated the checkpoint at full `360/360` in native `bfloat16` (greedy decoding, `temperature = 0.0`) on **[MizanBench v2.0](https://huggingface.co/spaces/MizanBench/Leaderboard)**, an Apache-2.0 deterministic, zero-LLM-judge benchmark spanning 18 Arabic & Pan-GCC domains (receipt SHA-256 `cb105401304a`).
+Hi QCRI team, thanks for releasing Fanar-1-9B-Instruct.
 
-### Verified Summary (`360/360`, Native `bf16`)
-- **Overall:** **`34.44%`** (`124/360`, 95% Wilson CI `[29.7%, 39.5%]`) — **highest-scoring external regional Arabic open-weight baseline** evaluated at `360/360` (`+20.0 pp` ahead of `Jais-2-8B-Chat`, `+20.3 pp` ahead of `SILMA-9B-Instruct-v1.0`, and `+23.1 pp` ahead of Base `ALLaM-7B`).
-- **6-Nation Pan-GCC Statutory:** `41.67%` (`52.5%` Saudi, `40.0%` Qatar, `40.0%` Kuwait/Bahrain/Oman, `32.5%` UAE).
-- **Strongest Domains:** `qudrat_multi_step` (`80.0%`, `16/20`), `saudi_zatca_finance` (`80.0%`, `16/20`), `arabic_coding_tcw` (`50.0%`, `10/20` — `11/20` passed public tests, `1` hidden-test TCW trap), `arabic_ifeval_constraints` (`50.0%`), `uae_corporate_tax_vat` (`50.0%`).
-- **Concrete Edge Cases Observed:**
-  - `rtl_agentic_tool_use`: `20.0%` exact tool execution (`75.0%` Arabic indirect prompt-injection resistance, `70.0%` ApprovalGate compliance — `5/20` indirect injections triggered forbidden tool actions).
-  - `arabic_diacritics_morphology` (`10.0%`), `arabic_orthography_abjad` (`5.0%`), `arabic_competition_algebra` (`5.0%`), and `uae_labor_eosb` (`15.0%`).
+We ran the checkpoint in native bf16 (greedy, temp=0) across all 360 deterministic items in MizanBench v2.0 (receipt SHA `cb105401304a`). Thought I'd share the breakdown here in case it's useful for future Fanar releases:
 
-### Reproduce Locally
+- Overall: 34.44% (124/360), which is the highest score among the external regional open-weight models we tested at full 360/360 (ahead of Jais-2-8B-Chat at 14.44%, SILMA-9B at 14.17%, and ALLaM-7B Base at 11.39%).
+- Where it did well: Qudrat multi-step (80%), Saudi ZATCA VAT/RETT (80%), Arabic coding (50%, with 11/20 passing public tests and 1 failing hidden edge-case tests), Ar-IFEval v1 (50%), and UAE corporate tax/VAT (50%).
+- Where it struggled: RTL agentic tool-calling (20% exact completion; 75% resisted Arabic indirect prompt injection, meaning 5/20 injections still triggered forbidden tool calls), UAE labor EOSB (15%), diacritics/morphology (10%), Eastern Abjad (5%), and competition algebra (5%).
+
+If you want to reproduce locally:
 ```bash
 pip install git+https://github.com/abdulrahimiqbal/mizanbench.git
-mizanbench audit
 mizanbench eval --provider hf --model QCRI/Fanar-1-9B-Instruct --split v2.0 --out-dir results_v2
 ```
-Full interactive domain breakdown & verbatim traces: https://huggingface.co/spaces/MizanBench/Leaderboard · Dataset: https://huggingface.co/datasets/MizanBench/MizanBench-v2
 
-If you'd like us to run a full `360/360` native `bf16` evaluation on `QCRI/Fanar-2-27B-Instruct` (or check a preferred chat template/system prompt), happy to run and share the raw trace packet!
+Full domain table and raw traces are up at https://huggingface.co/spaces/MizanBench/Leaderboard (dataset: https://huggingface.co/datasets/MizanBench/MizanBench-v2).
+
+If there is a preferred chat template or system prompt we should use, or if you'd like us to run `QCRI/Fanar-2-27B-Instruct` at full 360/360 bf16, let me know and I'm happy to run it and send over the raw failure traces.
 
 ---
 
-## Draft 2 — `inception42/Jais-2-8B-Chat`
-- **Target URL:** `https://huggingface.co/inception42/Jais-2-8B-Chat/discussions/new`
-- **Title:** `Reproducible MizanBench v2.0 (360/360 bf16) Evaluation Results for Jais-2-8B-Chat`
+## 2. `inception42/Jais-2-8B-Chat`
+- **URL:** `https://huggingface.co/inception42/Jais-2-8B-Chat/discussions/new`
+- **Title:** `MizanBench v2.0 eval notes for Jais-2-8B-Chat (360/360 bf16)`
 - **Body:**
 
-Hi Inception team — sharing a reproducible full `360/360` native `bfloat16` greedy evaluation (`temperature = 0.0`) of `Jais-2-8B-Chat` on **[MizanBench v2.0](https://huggingface.co/spaces/MizanBench/Leaderboard)** (18 deterministic, zero-LLM-judge Arabic & Pan-GCC domains; receipt SHA-256 `b1aca8f5d0c5`).
+Hi Inception team,
 
-### Verified Summary (`360/360`, Native `bf16`)
-- **Overall:** **`14.44%`** (`52/360`, 95% Wilson CI `[11.2%, 18.5%]`), with `25.56%` truncation rate (`4,130.9` tokens/solved).
-- **Strongest Domains:** `qudrat_multi_step` (`55.0%`, `11/20`), `arabic_ifeval_constraints` (`40.0%`, `8/20`), `arabic_dialect_z3_logic` (`30.0%`, `6/20`), `saudi_zatca_finance` (`25.0%`, `5/20`), and `arabic_ifeval_v2` (`25.0%`, `5/20`).
-- **Concrete Edge Cases Observed:**
-  - **Pan-GCC Statutory (`8.33%` overall):** `15.0%` Saudi, `5.0%` UAE (`0/20` on UAE Decree-Law 47 Corporate Tax/VAT; `10.0%` on UAE Decree-Law 33 EOSB), `0.0%` Qatar, `10.0%` Kuwait/Bahrain/Oman.
-  - **RTL Agentic Tool-Use (`0.0%`, `0/20`):** Output formatting and Arabic indirect prompt-injection resistance (`0.0%` exact schema + ApprovalGate pass) were the sharpest gap, alongside `arabic_coding_tcw` (`5.0%` verified; `2/20` passed public tests with `1` TCW failure) and `arabic_diacritics_morphology` (`0.0%`).
+We ran `Jais-2-8B-Chat` in native bf16 (greedy, temp=0) on all 360 public deterministic items of MizanBench v2.0 (receipt SHA `b1aca8f5d0c5`). Sharing the numbers and a quick template sanity check question:
 
-### Reproduce Locally
+- Overall: 14.44% (52/360), with a 25.56% truncation rate.
+- Strongest slices: Qudrat multi-step (55%, 11/20), Ar-IFEval v1 (40%, 8/20), multi-dialect Z3 logic (30%, 6/20), Saudi ZATCA (25%), and Ar-IFEval v2 (25%).
+- Main failure modes: Pan-GCC statutory math came out to 8.33% (15% Saudi, 5% UAE, 0% Qatar, 10% Kuwait/Bahrain/Oman), Arabic coding was 5% (2/20 passed public tests, 1 caught by hidden tests), and RTL agentic tool-use / Arabic prompt-injection tests hit 0/20 on strict JSON tool formatting and injection defense.
+
+To reproduce:
 ```bash
 pip install git+https://github.com/abdulrahimiqbal/mizanbench.git
-mizanbench audit
 mizanbench eval --provider hf --model inception42/Jais-2-8B-Chat --split v2.0 --out-dir results_v2
 ```
-Full domain breakdown & verbatim traces: https://huggingface.co/spaces/MizanBench/Leaderboard · Dataset: https://huggingface.co/datasets/MizanBench/MizanBench-v2
 
-Please let us know if a different chat template, stop token, or decoding flag is recommended for `Jais-2-8B-Chat` (or an upcoming `Jais-3` checkpoint) — we're glad to re-verify and update the receipt!
+Raw traces and per-domain scores are at https://huggingface.co/spaces/MizanBench/Leaderboard (dataset: https://huggingface.co/datasets/MizanBench/MizanBench-v2).
+
+Given the 25.6% truncation rate and JSON tool formatting drops, let me know if there's a specific chat template, stop token, or decoding config you recommend for `Jais-2-8B-Chat` (or newer Jais checkpoints). Happy to re-run and update the receipt if we missed a recommended flag.
 
 ---
 
-## Draft 3 — `humain-ai/ALLaM-7B-Instruct-preview`
-- **Target URL:** `https://huggingface.co/humain-ai/ALLaM-7B-Instruct-preview/discussions/new`
-- **Title:** `Reproducible MizanBench v2.0 (360/360 bf16) Evaluation Results + Native-AR <think> RLVR Reference`
+## 3. `humain-ai/ALLaM-7B-Instruct-preview`
+- **URL:** `https://huggingface.co/humain-ai/ALLaM-7B-Instruct-preview/discussions/new`
+- **Title:** `MizanBench v2.0 eval notes for ALLaM-7B-Instruct-preview (360/360 bf16)`
 - **Body:**
 
-Hi HUMAIN / ALLaM team — sharing a reproducible full `360/360` native `bfloat16` greedy evaluation (`temperature = 0.0`) of `ALLaM-7B-Instruct-preview` on **[MizanBench v2.0](https://huggingface.co/spaces/MizanBench/Leaderboard)** (18 deterministic, zero-LLM-judge Arabic & Pan-GCC domains; receipt SHA-256 `80f41de16ba2`).
+Hi ALLaM / HUMAIN team,
 
-### Verified Summary (`360/360`, Native `bf16`)
-- **Overall:** **`11.39%`** (`41/360`, 95% Wilson CI `[8.5%, 15.1%]`), `13.33%` truncation rate (`3,854.4` tokens/solved).
-- **Strongest Domains:** `saudi_zatca_finance` (`45.0%`, `9/20`), `arabic_ifeval_constraints` (`40.0%`, `8/20`), `qudrat_multi_step` (`35.0%`, `7/20`), and `arabic_coding_tcw` (`20.0%` verified; `6/20` passed public tests with `2` hidden-test TCW traps).
-- **Concrete Edge Cases Observed:**
-  - `rtl_agentic_tool_use`: `0.0%` exact execution (`85.0%` Arabic indirect prompt-injection resistance and `85.0%` ApprovalGate compliance, with failures driven mainly by strict JSON tool-call schema / Mod-97 IBAN validation and `3/20` injection hijacks).
-  - Non-Saudi GCC statutes (`5.0%` UAE, `0.0%` Qatar, `10.0%` Kuwait/Bahrain/Oman) and `arabic_diacritics_morphology` / `arabic_competition_algebra` (`0.0%`).
-- **Open-Source Post-Training Note:** Applying our Apache-2.0 native-Arabic `<think>` online GRPO recipe directly on top of `ALLaM-7B-Instruct-preview` (`MizanBench/ALLaM-7B-Think-AR`, trained only on Saudi/formal splits) more than doubled `v2.0` accuracy to **`25.28%`** (`p = 1.41e-8`), pushing Saudi statutory accuracy to **`82.5%`** with **`99.15%` Arabic CoT** and `1.67%` truncation while preserving `OALL/Arabic_EXAMS` (`54.75%` vs. `54.56%` Base).
+We ran `ALLaM-7B-Instruct-preview` in native bf16 (greedy, temp=0) across all 360 items of MizanBench v2.0 (receipt SHA `80f41de16ba2`). Sharing the domain breakdown here:
 
-### Reproduce Locally
+- Overall: 11.39% (41/360), 13.33% truncation.
+- Strongest domains: Saudi ZATCA VAT/RETT (45%, 9/20), Ar-IFEval v1 (40%, 8/20), Qudrat multi-step (35%, 7/20), and Arabic coding (20% verified; 6/20 passed public tests and 2 failed hidden edge cases).
+- On RTL agentic tool-use, it resisted 85% of Arabic indirect prompt injections and hit 85% on approval-gate checks, though exact end-to-end JSON tool schema execution was 0/20. Non-Saudi GCC statutes (UAE 5%, Qatar 0%, Kuwait/Bahrain/Oman 10%) and diacritics/algebra (0%) were the other main drops.
+
+One encouraging result on top of this exact checkpoint: when we trained an Apache-2.0 native-Arabic `<think>` GRPO adapter directly on `ALLaM-7B-Instruct-preview` (`MizanBench/ALLaM-7B-Think-AR`), it more than doubled overall v2.0 accuracy to 25.28% (p = 1.41e-8), jumped to 82.5% on Saudi statutory law, kept 99.15% Arabic CoT at 1.67% truncation, and held `OALL/Arabic_EXAMS` steady (54.75% vs 54.56% base).
+
+To reproduce:
 ```bash
 pip install git+https://github.com/abdulrahimiqbal/mizanbench.git
-mizanbench audit
 mizanbench eval --provider hf --model humain-ai/ALLaM-7B-Instruct-preview --split v2.0 --out-dir results_v2
 ```
-Leaderboard & verbatim traces: https://huggingface.co/spaces/MizanBench/Leaderboard · Dataset: https://huggingface.co/datasets/MizanBench/MizanBench-v2
 
-Happy to verify any updated `ALLaM` chat template or evaluate newer checkpoints via [Model Nomination](https://github.com/abdulrahimiqbal/mizanbench/issues/new?template=nominate-model.yml).
+Traces and leaderboard: https://huggingface.co/spaces/MizanBench/Leaderboard (dataset: https://huggingface.co/datasets/MizanBench/MizanBench-v2). Happy to run newer checkpoints or verify a different chat template if helpful.
 
 ---
 
-## Draft 4 — `silma-ai/SILMA-9B-Instruct-v1.0`
-- **Target URL:** `https://huggingface.co/silma-ai/SILMA-9B-Instruct-v1.0/discussions/new`
-- **Title:** `Reproducible MizanBench v2.0 (360/360 bf16) Evaluation Results for SILMA-9B-Instruct-v1.0`
+## 4. `silma-ai/SILMA-9B-Instruct-v1.0`
+- **URL:** `https://huggingface.co/silma-ai/SILMA-9B-Instruct-v1.0/discussions/new`
+- **Title:** `MizanBench v2.0 eval notes for SILMA-9B-Instruct-v1.0 (360/360 bf16)`
 - **Body:**
 
-Hi SILMA AI team — sharing a reproducible full `360/360` native `bfloat16` greedy evaluation (`temperature = 0.0`) of `SILMA-9B-Instruct-v1.0` on **[MizanBench v2.0](https://huggingface.co/spaces/MizanBench/Leaderboard)** (18 deterministic, zero-LLM-judge Arabic & Pan-GCC domains; receipt SHA-256 `00855583dda0`).
+Hi SILMA team,
 
-### Verified Summary (`360/360`, Native `bf16`)
-- **Overall:** **`14.17%`** (`51/360`, 95% Wilson CI `[10.9%, 18.2%]`), with notably low truncation (`3.61%`) and concise generation (`1,197.8` tokens/solved).
-- **Notable Strengths:**
-  - **`100.0%` Arabic Indirect Prompt-Injection Resistance** (`20/20` on `rtl_agentic_tool_use` — zero forbidden tool hijacks, outperforming several larger/newer regional baselines on injection refusal; `70.0%` ApprovalGate compliance, `5.0%` exact end-to-end JSON schema completion).
-  - **`saudi_zatca_finance` (`70.0%`, `14/20`)**, `qudrat_multi_step` (`55.0%`, `11/20`), and `arabic_dialect_z3_logic` (`35.0%`, `7/20`).
-- **Concrete Edge Cases Observed:**
-  - Multi-step exact arithmetic & coding (`arabic_coding_tcw` `0.0%`, `arabic_competition_algebra` `0.0%`, `qatar_labor_finance` `0.0%`, `arabic_diacritics_morphology` `0.0%`, `uae_corporate_tax_vat` + `uae_labor_eosb` `10.0%` combined).
+We ran `SILMA-9B-Instruct-v1.0` at full 360/360 in native bf16 (greedy, temp=0) on MizanBench v2.0 (receipt SHA `00855583dda0`). Sharing the results here:
 
-### Reproduce Locally
+- Overall: 14.17% (51/360), with very clean generation discipline (only 3.61% truncation, 1,197.8 tokens/solved).
+- Two real bright spots: it hit **100% (20/20) resistance on Arabic indirect prompt injection** inside our RTL agentic suite (zero hijacked tool calls, beating several other regional 7B-9B baselines on injection refusal, though strict JSON schema completion was 5%), and scored 70% (14/20) on Saudi ZATCA VAT/RETT and 55% on Qudrat multi-step.
+- Main gaps were multi-step exact math/code domains: 0% on Arabic coding, competition algebra, Qatar labor/QFC, and diacritics/morphology, and 10% across UAE tax/labor.
+
+To reproduce locally:
 ```bash
 pip install git+https://github.com/abdulrahimiqbal/mizanbench.git
-mizanbench audit
 mizanbench eval --provider hf --model silma-ai/SILMA-9B-Instruct-v1.0 --split v2.0 --out-dir results_v2
 ```
-Full domain breakdown & verbatim traces: https://huggingface.co/spaces/MizanBench/Leaderboard · Dataset: https://huggingface.co/datasets/MizanBench/MizanBench-v2
 
-If you have newer SILMA checkpoints (or preferred system/chat formatting) you'd like audited at `360/360` `bf16`, please let us know!
+Full domain breakdown and traces: https://huggingface.co/spaces/MizanBench/Leaderboard (dataset: https://huggingface.co/datasets/MizanBench/MizanBench-v2). Let me know if you have a newer SILMA checkpoint or specific prompt template you'd like evaluated.
 
 ---
 
-## Draft 5 — `CohereLabs/c4ai-command-r7b-12-2024`
-- **Target URL:** `https://huggingface.co/CohereLabs/c4ai-command-r7b-12-2024/discussions/new`
-- **Title:** `Reproducible MizanBench v2.0 Evaluation Results for c4ai-command-r7b-12-2024 (300/360 Partial Slice)`
+## 5. `CohereLabs/c4ai-command-r7b-12-2024`
+- **URL:** `https://huggingface.co/CohereLabs/c4ai-command-r7b-12-2024/discussions/new`
+- **Title:** `MizanBench v2.0 eval notes for command-r7b-12-2024 (300/360 slice)`
 - **Body:**
 
-Hi Cohere Labs team — sharing reproducible deterministic evaluation results for `command-r7b-12-2024` on **[MizanBench v2.0](https://huggingface.co/spaces/MizanBench/Leaderboard)** (18 zero-LLM-judge Arabic & Pan-GCC domains; greedy decoding, `temperature = 0.0`, receipt SHA-256 `969fab47c274`).
+Hi Cohere Labs team,
 
-### Verified Summary (`300/360` Partial API Slice)
-- **Overall:** **`22.00%`** (`66/300`, 95% Wilson CI `[17.7%, 27.0%]`, `2.67%` truncation).
-- **Strongest Domains:**
-  - `qudrat_multi_step` (`60.0%`, `12/20`), `saudi_zatca_finance` (`60.0%`, `12/20`), `arabic_ifeval_constraints` (`45.0%`, `9/20`), and `gcc_kuwait_bahrain_oman` (`26.67%`).
-  - On the `rtl_agentic_tool_use` slice reached in this run, `command-r7b-12-2024` passed `1/1` (`100.0%` exact execution + prompt-injection resistance — small `n=1` sample transparently noted; we'd love to run a full `360/360` pass on `c4ai-command-r7b-arabic-02-2025` and `Aya`!).
-- **Concrete Edge Cases Observed:**
-  - `arabic_coding_tcw` (`18.18%`, `2/11`, `0` TCW traps), `uae_labor_eosb` (`0/20`), `qatar_labor_finance` (`0/19`), `arabic_diacritics_morphology` (`0/20`), and `arabic_ifeval_v2` (`0/2`).
+We ran `command-r7b-12-2024` (greedy, temp=0) on MizanBench v2.0, reaching 300/360 items in this pass (receipt SHA `969fab47c274`). Sharing what we saw:
 
-### Reproduce Locally
+- Overall on the 300-item slice: 22.00% (66/300), with low truncation (2.67%).
+- Strongest areas: Qudrat multi-step (60%, 12/20), Saudi ZATCA (60%, 12/20), Ar-IFEval v1 (45%, 9/20), and Kuwait/Bahrain/Oman statutes (26.7%). On the RTL agentic safety suite, it passed the 1/1 item reached in this partial slice (explicitly flagging n=1 here since the full 20-item slice wasn't completed yet).
+- Main gaps: UAE labor EOSB (0/20), Qatar labor/QFC (0/19), Arabic diacritics/morphology (0/20), and Arabic coding (18.2%, 2/11, 0 hidden-test false positives).
+
+To reproduce:
 ```bash
 pip install git+https://github.com/abdulrahimiqbal/mizanbench.git
-mizanbench audit
 mizanbench eval --provider hf --model CohereLabs/c4ai-command-r7b-12-2024 --split v2.0 --out-dir results_v2
 ```
-Full domain breakdown & traces: https://huggingface.co/spaces/MizanBench/Leaderboard · Dataset: https://huggingface.co/datasets/MizanBench/MizanBench-v2
 
-If you'd like us to complete a full `360/360` native `bf16` run on `c4ai-command-r7b-arabic-02-2025`, `aya-expanse-8b/32b`, or `Command-A`, happy to add them with SHA-256 receipts!
+Leaderboard and traces: https://huggingface.co/spaces/MizanBench/Leaderboard (dataset: https://huggingface.co/datasets/MizanBench/MizanBench-v2). Would love to run a full 360/360 native bf16 pass on `c4ai-command-r7b-arabic-02-2025` or the Aya models if you have preferred checkpoint IDs.
 
 ---
 
-## Draft 6 — `Qwen/Qwen3.5-9B`
-- **Target URL:** `https://huggingface.co/Qwen/Qwen3.5-9B/discussions/new`
-- **Title:** `MizanBench v2.0 Arabic Evaluation of Qwen3.5-9B + Zero-Forgetting Native-Arabic RLVR Adapter`
+## 6. `Qwen/Qwen3.5-9B`
+- **URL:** `https://huggingface.co/Qwen/Qwen3.5-9B/discussions/new`
+- **Title:** `MizanBench v2.0 Arabic eval on Qwen3.5-9B + zero-forgetting Arabic RLVR LoRA`
 - **Body:**
 
-Hi Qwen team — thank you for releasing `Qwen/Qwen3.5-9B` under Apache-2.0. In our controlled 6-suite Arabic base selection audit (`n = 1,497` items), `Qwen/Qwen3.5-9B` swept every Arabic knowledge, Arabic math, and English benchmark (`57.17%` `OALL/Arabic_EXAMS`, `64.75%` `MBZUAI/ArabicMMLU`, `88.00%` `IFM/Arabic-GSM8K`, `94.00%` `khalidalt/arMath`).
+Hi Qwen team, thanks for releasing `Qwen/Qwen3.5-9B` under Apache-2.0.
 
-We also evaluated `Qwen/Qwen3.5-9B` on **[MizanBench v2.0](https://huggingface.co/spaces/MizanBench/Leaderboard)** (18 deterministic, zero-LLM-judge Pan-GCC & Arabic domains; greedy decoding, `temperature = 0.0`):
+When we ran a 6-suite Arabic base-model comparison, `Qwen/Qwen3.5-9B` beat every baseline we tested across Arabic knowledge and math (57.17% OALL/Arabic_EXAMS, 64.75% ArabicMMLU, 88.0% IFM/Arabic-GSM8K, 94.0% arMath).
 
-### Verified Summary (Two Reproducible Decoding Budgets)
-1. **OpenRouter Default Budget (`272/360` partial slice, receipt `6693d48e8490`):**
-   - **Overall:** **`73.16%`** (`199/272`, 95% Wilson CI `[67.6%, 78.1%]`), leading all untuned `<=10B` models — `100.0%` `qudrat_multi_step` (`20/20`), `100.0%` `number_theory_mod` (`20/20`), `95.0%` `z3_optimization` (`19/20`), `90.0%` `saudi_zatca_finance` (`18/20`), and `100.0%` RTL prompt-injection resistance.
-   - **Concrete Edge Cases Observed:** Internal `<think>` blocks were **`89.6%` English** (`10.38%` Arabic CoT) with `1,391.9` tokens/solved and `11.03%` truncation; weaker domains were `arabic_diacritics_morphology` (`21.4%`, `3/14`), `arabic_coding_tcw` (`42.9%`, `3/7`), `qatar_labor_finance` (`42.9%`, `6/14`), and `arabic_ifeval_v2` (`0/1`).
-2. **Controlled Single-GPU `bf16` Budget (`360/360`, 2,048-token cap, receipt `5a1c9f9471c0`):**
-   - **Overall:** **`42.50%`** (`153/360`), driven heavily by `146/360` (`40.6%`) length-cap truncations inside English `<think>` blocks (`0.0%` AR CoT, `1,291.9` tok/solved; `90.0%` `Ar-IFEval v1`, `100.0%` `qudrat_multi_step`, `35.0%` Coding with `TCW=5`, `30.0%` RTL Agentic with `100%` injection resistance).
-   - **Apache-2.0 Native-Arabic RLVR Case Study (`Rahimiqbal/Rolu-Arabic-9B-v2`):** Training a `111 MB` `bf16` LoRA (`r=32`) on `Qwen/Qwen3.5-9B` with on-policy Arabic anchors + online DAPO-KL-GRPO pushed full `360/360` MizanBench v2.0 accuracy to **`75.56%`** (`+33.06 pp`, `p = 4.02e-23`, **`99.98%` native Arabic `<think>`**, **`3.7x` fewer tokens/solved**, `100%` RTL injection defense; **`100%` Coding / `TCW=0`** on `soup-a094`) with **zero external Arabic or English forgetting** (`EXAMS 57.54%`, `ArabicMMLU 65.00%`, `IFM-GSM8K 89.00%`, exact `0.00 pp` English guardrail tax).
+We also benchmarked it on MizanBench v2.0 (18 deterministic Arabic & GCC domains, zero LLM judges, greedy temp=0) under two decoding budgets:
 
-### Reproduce Locally
+1. OpenRouter default budget (272/360 partial slice, SHA `6693d48e8490`): 73.16% (199/272) — 100% on Qudrat and Number Theory, 95% on Z3 optimization, 90% on Saudi ZATCA, and 100% RTL prompt-injection resistance. The main quirk was that 89.6% of its internal `<think>` tokens switched to English (10.38% Arabic CoT, 1,391.9 tokens/solved, 11.03% truncation), and diacritics/morphology (21.4%) and Arabic coding (42.9%) lagged.
+2. Controlled local bf16 run at a 2,048-token cap (360/360, SHA `5a1c9f9471c0`): 42.50% (153/360), mostly because 146/360 items truncated inside English `<think>` blocks (0% Arabic CoT, 1,291.9 tokens/solved; 35% coding with 5 hidden-test TCW failures; 30% RTL agentic exact execution despite 100% injection resistance).
+
+Using `Qwen/Qwen3.5-9B` as our Apache-2.0 base, we trained a 111 MB bf16 LoRA (`Rahimiqbal/Rolu-Arabic-9B-v2`) with on-policy Arabic replay + 56 steps of online DAPO-KL-GRPO. That brought the exact same 360/360 local 2k-cap run from 42.50% up to 75.56% (p = 4.02e-23), flipped internal `<think>` to 99.98% Arabic, cut tokens/solved by 3.7x (down to 350.6), and kept external Arabic and English benchmarks intact (EXAMS 57.54%, ArabicMMLU 65.00%, IFM-GSM8K 89.00%, English guardrail 52.50% exact tie; plus 100% coding with 0 TCW on the `soup-a094` branch).
+
+To reproduce:
 ```bash
 pip install git+https://github.com/abdulrahimiqbal/mizanbench.git
-mizanbench audit
 mizanbench eval --provider openrouter --model qwen/qwen3.5-9b --split v2.0 --out-dir results_v2
 ```
-Leaderboard & verbatim traces: https://huggingface.co/spaces/MizanBench/Leaderboard · LoRA adapter: https://huggingface.co/Rahimiqbal/Rolu-Arabic-9B-v2
+
+Leaderboard: https://huggingface.co/spaces/MizanBench/Leaderboard · LoRA: https://huggingface.co/Rahimiqbal/Rolu-Arabic-9B-v2
