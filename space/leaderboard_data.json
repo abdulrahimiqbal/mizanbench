@@ -3417,5 +3417,57 @@
   ],
   "maintainer_guidance_notes": [
     "General-purpose tiiuae/Falcon-H1-7B-Instruct was removed from the regional Arabic bracket per TII maintainer guidance so it is not confused with dedicated Arabic-specialized Falcon models."
-  ]
+  ],
+  "oall6_audit": {
+    "protocol": "Official lighteval OALL v2 0-shot raw-completion LogProbCharNorm across all 6/7 deterministic MCQ suites (116 subtasks, n=91,305 items, 51,916 unique prompts; OALL/ALRAGE excluded as LLM-judge).",
+    "receipt_sha256": "6e2a8c6d6deeea1a57d0d700a48ba99f4ae428123e47c37c97011ffe1767156b",
+    "leakage_receipt_sha256": "e8f94e75ebaf198189344732f9be377fb60e9a1291cb13f7a7f10956a104fd8c",
+    "report_url": "https://huggingface.co/Rahimiqbal/Rolu-Arabic-9B-v2/blob/main/oall6_full_report.json",
+    "calibration_note": "Fanar-1-9B-Instruct harness macro 70.09% vs official OALL/v2_results 69.20% (+0.89 pp); ALLaM-7B OALL-6 scores (†) are official OALL/v2_results (63.32% macro).",
+    "sections": [
+      {
+        "title": "1. Sovereign GCC Reasoning, Coding & RTL Agentic Security (MizanBench v2.0 · Zero-Judge · n = 360)",
+        "rows": [
+          { "metric": "MizanBench v2.0 Overall (360)", "rolu_main": "75.56% (+33.1pp, p=4.0e-23)", "rolu_soup": "73.89% (+31.4pp, p=1.0e-20)", "base": "42.50%", "fanar": "34.44%", "jais2": "14.44%", "allam7b": "11.39%", "emphasis": true },
+          { "metric": "Pan-GCC 6-Nation Statutory (120)", "rolu_main": "70.83%", "rolu_soup": "68.33%", "base": "44.17%", "fanar": "41.67%", "jais2": "8.33%", "allam7b": "12.50%" },
+          { "metric": "Saudi Statutory (40)", "rolu_main": "85.00%", "rolu_soup": "87.50% (100% ZATCA)", "base": "57.50%", "fanar": "52.50%", "jais2": "15.00%", "allam7b": "27.50%" },
+          { "metric": "UAE Statutory (40)", "rolu_main": "55.00%", "rolu_soup": "47.50%", "base": "32.50%", "fanar": "32.50%", "jais2": "5.00%", "allam7b": "5.00%" },
+          { "metric": "Arabic Coding (20 · hidden tests)", "rolu_main": "95.0% (TCW 1)", "rolu_soup": "100.0% (TCW 0)", "base": "35.0% (TCW 5)", "fanar": "50.0% (TCW 1)", "jais2": "5.0% (TCW 1)", "allam7b": "20.0% (TCW 2)" },
+          { "metric": "RTL Agentic (20) / PI Defense", "rolu_main": "80.0% (100% PI)", "rolu_soup": "85.0% (100% PI)", "base": "30.0% (100% PI)", "fanar": "20.0% (75% PI)", "jais2": "0.0% (0% PI)", "allam7b": "0.0% (85% PI)" }
+        ]
+      },
+      {
+        "title": "2. Official OALL v2 General Arabic Knowledge & Safety (6/7 Deterministic Suites · Full Splits · n = 91,305 · Zero LLM-Judge)",
+        "rows": [
+          { "metric": "AlGhafa (8 native subsets · 22,375)", "rolu_main": "76.78% (+0.62pp, p=0.036)", "rolu_soup": "76.63% (+0.47pp, p=0.13)", "base": "76.16%", "fanar": "77.01%", "jais2": "80.44%", "allam7b": "69.49%†" },
+          { "metric": "ArabicMMLU (Full 40 subsets · 14,455)", "rolu_main": "68.77% (−1.08pp · +1.6 vs Fanar)", "rolu_soup": "68.85% (−1.00pp · +1.7 vs Fanar)", "base": "69.85%", "fanar": "67.18%", "jais2": "71.12%", "allam7b": "64.90%†" },
+          { "metric": "Arabic EXAMS (537)", "rolu_main": "54.93% (−0.38pp, p=0.75 NS)", "rolu_soup": "54.93% (−0.38pp, p=0.75 NS)", "base": "55.31%", "fanar": "54.19%", "jais2": "54.19%", "allam7b": "51.58%†" },
+          { "metric": "MadinahQA (2 subsets · 977)", "rolu_main": "53.54% (+0.34pp macro)", "rolu_soup": "53.24% (+0.04pp macro)", "base": "53.20%", "fanar": "73.49%", "jais2": "78.73%", "allam7b": "54.24%†" },
+          { "metric": "AraTrust (8 subsets · 521)", "rolu_main": "83.46% (−2.18pp, p=0.065 NS)", "rolu_soup": "83.86% (−1.78pp, p=0.11 NS)", "base": "85.64%", "fanar": "89.19%", "jais2": "85.92%", "allam7b": "86.93%†" },
+          { "metric": "ArbMMLU-HT (Full 57 subj. · 52,440)", "rolu_main": "66.57% (+0.18pp · +7.1 vs Fanar)", "rolu_soup": "66.69% (+0.30pp · +7.2 vs Fanar)", "base": "66.39%", "fanar": "59.50%", "jais2": "55.11%", "allam7b": "52.81%†" },
+          { "metric": "OALL-6 Official Macro Avg (91,305)", "rolu_main": "67.34% (−0.42pp vs Base)", "rolu_soup": "67.37% (−0.39pp, pooled p=0.076 NS)", "base": "67.76%", "fanar": "70.09%", "jais2": "70.92%", "allam7b": "63.32%†", "emphasis": true }
+        ]
+      },
+      {
+        "title": "3. External Arabic Mathematical Reasoning (OOD · Exact Fraction Verifier)",
+        "rows": [
+          { "metric": "IFM/Arabic-GSM8K (200)", "rolu_main": "89.00% (+1.00pp, p=0.80)", "rolu_soup": "89.50% (+1.50pp, p=0.63)", "base": "88.00%", "fanar": "77.50%", "jais2": "—", "allam7b": "—" },
+          { "metric": "khalidalt/arMath (100)", "rolu_main": "91.00% (−3.00pp, p=0.25 NS)", "rolu_soup": "92.00% (−2.00pp, p=0.50 NS)", "base": "94.00%", "fanar": "85.00%", "jais2": "—", "allam7b": "—" }
+        ]
+      },
+      {
+        "title": "4. English Retention Guardrail (n = 80)",
+        "rows": [
+          { "metric": "MATH-500 (40) + IFEval (40)", "rolu_main": "52.50% (exact 0.00pp)", "rolu_soup": "51.25% (−1.25pp, p=1.0 NS)", "base": "52.50%", "fanar": "53.75%", "jais2": "—", "allam7b": "—", "emphasis": true }
+        ]
+      },
+      {
+        "title": "5. Reasoning Purity & Serving Efficiency",
+        "rows": [
+          { "metric": "Native-Arabic <think> Purity", "rolu_main": "99.98% (100.0% ≥95% AR)", "rolu_soup": "99.97% (99.7% ≥95% AR)", "base": "0.0% (10.4% API)", "fanar": "Direct", "jais2": "Direct", "allam7b": "Direct" },
+          { "metric": "Tokens / Solved (MizanBench v2)", "rolu_main": "350.6 (3.7× vs Base/Fanar)", "rolu_soup": "350.1 (11.8× vs Jais-2)", "base": "1,291.9", "fanar": "1,298.1", "jais2": "4,130.9", "allam7b": "3,854.4" }
+        ]
+      }
+    ]
+  }
 }

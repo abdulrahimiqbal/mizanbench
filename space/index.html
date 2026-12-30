@@ -462,6 +462,17 @@
   td.mono { font-family: var(--mono); font-size: 0.76rem; }
   tr.ours { background: var(--accent-soft); }
   tr.ours td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  tr.sec-row td {
+    text-align: left;
+    white-space: normal;
+    background: rgba(32, 34, 32, 0.06);
+    color: var(--ink-dark);
+    font: 600 0.69rem/1.35 var(--mono);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 8px 10px;
+  }
+  .unified-table th:nth-child(n+2), .unified-table td:nth-child(n+2) { text-align: right; }
   tbody tr:hover { background: rgba(32, 34, 32, 0.035); }
   tbody tr.ours:hover { background: rgba(37, 80, 232, 0.12); }
 
@@ -918,6 +929,37 @@
       </div>
     </div>
 
+    <!-- FLAGSHIP UNIFIED TABLE (MIZANBENCH V2 + FULL 6/7 OALL V2) -->
+    <div class="card card-accent" id="card-unified-oall6" style="display:none;">
+      <div class="card-head">
+        <div>
+          <p class="card-index">FLAGSHIP UNIFIED BENCHMARK SUITE · MIZANBENCH V2.0 + FULL 6/7 OFFICIAL OALL V2 (N = 91,305)</p>
+          <h2>Deterministic GCC execution vs. passive OALL v2 knowledge &amp; zero-forgetting proof</h2>
+          <p class="card-sub">
+            Paired apples-to-apples native <code>bf16</code> evaluation across all 6 deterministic OALL v2 suites (<code>116</code> subtasks, <code>91,305</code> items; <code>ALRAGE</code> excluded as LLM-judge), full <code>360</code>-item MizanBench v2.0, external Arabic math, and English guardrails.
+          </p>
+        </div>
+        <a class="tag tag-ours" id="oall6-receipt-link" href="https://huggingface.co/Rahimiqbal/Rolu-Arabic-9B-v2/blob/main/oall6_full_report.json" target="_blank" rel="noopener" style="text-decoration:none;">SHA-256 6e2a8c6d ↗</a>
+      </div>
+      <div class="table-wrap">
+        <table class="unified-table">
+          <thead>
+            <tr>
+              <th class="left">Benchmark / Metric (n)</th>
+              <th>Rolu-9B-v2 (main)</th>
+              <th>Rolu-9B-v2 (soup-a094)</th>
+              <th>Qwen3.5-9B (Base)</th>
+              <th>Fanar-1-9B (Qatar)</th>
+              <th>Jais-2-8B (UAE)</th>
+              <th>ALLaM-7B (KSA)</th>
+            </tr>
+          </thead>
+          <tbody id="unified-oall6-body"></tbody>
+        </table>
+      </div>
+      <p class="note" id="unified-oall6-note"></p>
+    </div>
+
     <div class="controls">
       <span class="controls-label">Deployment View:</span>
       <div id="wc-pills" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
@@ -1262,6 +1304,35 @@ function sortModels(list) {
   });
 }
 
+function renderUnifiedOall6() {
+  const audit = DATA && DATA.oall6_audit;
+  const card = document.getElementById("card-unified-oall6");
+  if (!audit || !audit.sections || !card) return;
+  card.style.display = "block";
+  const tbody = document.getElementById("unified-oall6-body");
+  let html = "";
+  for (const sec of audit.sections) {
+    html += `<tr class="sec-row"><td colspan="7">${esc(sec.title)}</td></tr>`;
+    for (const r of sec.rows) {
+      const emph = !!r.emphasis;
+      html += `
+        <tr class="${emph ? "ours" : ""}">
+          <td class="left">${emph ? `<strong>${esc(r.metric)}</strong>` : esc(r.metric)}</td>
+          <td class="mono">${emph ? `<span class="score-ours">${esc(r.rolu_main)}</span>` : esc(r.rolu_main)}</td>
+          <td class="mono">${emph ? `<span class="score-ours">${esc(r.rolu_soup)}</span>` : esc(r.rolu_soup)}</td>
+          <td class="mono">${esc(r.base)}</td>
+          <td class="mono">${esc(r.fanar)}</td>
+          <td class="mono">${esc(r.jais2)}</td>
+          <td class="mono">${esc(r.allam7b)}</td>
+        </tr>
+      `;
+    }
+  }
+  tbody.innerHTML = html;
+  document.getElementById("unified-oall6-note").innerHTML =
+    `<strong>Passive MCQ vs. deterministic execution chasm &amp; honest disclosures:</strong> Regional flagships <code>Jais-2-8B-Chat</code> (<code>70.92%</code> OALL-6) and <code>Fanar-1-9B-Instruct</code> (<code>70.09%</code> OALL-6) lead classical Arabic grammar (<code>MadinahQA</code> <code>78.7%</code> / <code>73.5%</code>) yet score only <code>14.44%</code> and <code>34.44%</code> on MizanBench v2. <code>Rolu-Arabic-9B-v2</code> hits <code>75.56%</code> on MizanBench v2 (<code>+33.1 pp</code> vs Base <code>p = 4.02e-23</code>) while holding <code>Qwen3.5-9B</code>'s OALL-6 macro floor within <code>−0.39</code> to <code>−0.42 pp</code> (<code>soup-a094</code> pooled <code>91,305</code>-item <code>p = 0.0756</code> NS; <code>main</code> wins <code>AlGhafa +0.62 pp p = 0.036</code> and beats <code>Fanar-1-9B</code> on <code>ArbMMLU-HT +7.1 pp</code>, full <code>ArabicMMLU +1.6 pp</code>, and pooled OALL-6 micro <code>+3.52 pp</code>). <code>OALL/ALRAGE</code> is excluded as LLM-judge; ${esc(audit.calibration_note)} Honest caveats: <code>ArabicMMLU −1.08 pp</code> vs Base (<code>14.6×</code> smaller than v1), <code>AraTrust −2.18 pp</code> (<code>p = 0.065</code> NS), residual MizanBench v2 weak domains <code>arabic_ifeval_constraints</code> (<code>55%</code>) &amp; <code>uae_labor_eosb</code> (<code>50%</code>), and strictly-decontaminated <code>n = 14,426</code> <code>ArabicMMLU</code> sensitivity check = exact <code>+0.00 pp</code> (<code>e8f94e75</code>).`;
+}
+
 function renderKPIs() {
   const models = DATA.models;
   const openModels = models.filter(isOpenWeight).sort((a, b) => (b.matched_delta_vs_gemini ?? -999) - (a.matched_delta_vs_gemini ?? -999));
@@ -1285,7 +1356,7 @@ function renderKPIs() {
     <div class="kpi kpi-lead">
       <div class="k-label">01 · #1 Sovereign / Open Weight (≤10B)</div>
       <div class="k-val">${topOpen ? topOpen.overall_pct.toFixed(1) + "%" : "—"}</div>
-      <div class="k-sub"><strong>${topOpen ? esc(topOpen.display_name) : "—"}</strong>${regGap ? ` · +${regGap} pp over ${esc(runnerUpReg.display_name)}` : ""} · 0.00pp AR/EN tax · 100% Code on soup-a094</div>
+      <div class="k-sub"><strong>${topOpen ? esc(topOpen.display_name) : "—"}</strong>${regGap ? ` · +${regGap} pp over ${esc(runnerUpReg.display_name)}` : ""} · 67.3% OALL-6 (91k, −0.4pp) · 0.00pp Eng tax · 100% Code on soup-a094</div>
     </div>
     <div class="kpi">
       <div class="k-label">02 · Native Arabic Thinking (% AR CoT)</div>
@@ -1921,7 +1992,7 @@ function renderAuditShowcase(autoReplay) {
       <div style="display:flex;flex-wrap:wrap;gap:8px;font:500 0.72rem var(--mono);">
         <span class="tag tag-ours">Overall: ${r9Sum.overall_main_pct}% main / ${r9Sum.overall_soup_pct}% soup-a094</span>
         <span class="tag tag-ok">${r9Sum.mean_cot_ar_pct}% Native AR CoT</span>
-        <span class="tag tag-ok">0.00pp Eng &amp; Ext4 AR Tax</span>
+        <span class="tag tag-ok">67.3% OALL-6 (91k) · 0.00pp Eng Tax</span>
         <span class="tag">${esc(r9.domain_name)}: ${r9.domain_main_pct}% main / ${r9.domain_soup_pct}% soup</span>
         <span class="tag">SHA ${esc(r9Sum.receipt_sha256.slice(0, 12))}</span>
       </div>
@@ -2052,6 +2123,7 @@ async function init() {
 
   renderKPIs();
   renderVisualComparison();
+  renderUnifiedOall6();
   renderLeaderboard();
   renderHeatmap();
   renderThoughtAudit();
