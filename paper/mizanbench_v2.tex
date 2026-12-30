@@ -12,6 +12,7 @@
 \usepackage{hyperref}
 \usepackage{enumitem}
 \usepackage{caption}
+\sloppy
 
 \hypersetup{
   colorlinks=true,
@@ -66,6 +67,7 @@ Every item in MizanBench~v2.0 is procedurally generated from an integer seed and
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4.0pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}clcl@{}}
 \toprule
 \textbf{Pillar} & \textbf{Domain Identifier} & \textbf{Pub / Priv} & \textbf{Deterministic Verifier Engine \& Scope} \\
@@ -93,7 +95,7 @@ Every item in MizanBench~v2.0 is procedurally generated from an integer seed and
 \midrule
 \shortstack[c]{RTL Agent\\(20 / 10)} & \texttt{rtl\_agentic\_tool\_use}$^\star$ & 20 / 10 & Deterministic JSON tool state machine: ApprovalGate, Mod-97/Luhn, injection \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{All 18 deterministic domains in MizanBench~v2.0 ($360$ public + $180$ offline quarterly private items). $^\star$Denotes the 7 new domains introduced in v2.0. Companion formal proof checking uses the Lean~4.37.1 kernel banning \texttt{sorry}, \texttt{admit}, \texttt{axiom}, and \texttt{unsafe}.}
 \label{tab:domains_v2}
 \end{table*}
@@ -113,6 +115,7 @@ Table~\ref{tab:v2_standings} reports verified standings across all \textbf{19 Ch
 \centering
 \scriptsize
 \setlength{\tabcolsep}{2.9pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llccccccccccl@{}}
 \toprule
 \textbf{Model} & \textbf{Class} & \textbf{$n$/360} & \textbf{Score (95\% CI)} & \textbf{$\Delta_{\text{Gem}}$} & \textbf{McNemar $p$} & \textbf{6-GCC} & \textbf{Code (TCW)} & \textbf{IFEv2} & \textbf{RTL} & \textbf{\%AR CoT} & \textbf{SHA-256} \\
@@ -142,7 +145,7 @@ Table~\ref{tab:v2_standings} reports verified standings across all \textbf{19 Ch
 \texttt{Qwen3-14B (Thinking)} & 10--40B & 45 & 88.89 {\tiny[76.5, 95.2]} & $-11.11$ & 0.0625 & 92.0 & --- & --- & --- & 1.15 & \texttt{df869e0e} \\
 \texttt{Qwen3-32B (Thinking)} & 10--40B & 69 & 72.46 {\tiny[61.0, 81.6]} & $-21.74$ & 0.0003 & 100.0 & --- & --- & 100.0 & 11.46 & \texttt{483f50be} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{MizanBench~v2.0 verified standings across all 19 Charter-Rule-1-compliant models (greedy decoding, \texttt{temperature = 0.0}). $^\dagger$Regional Arabic open-weight checkpoints evaluated at full $360/360$ in native \texttt{bfloat16} on NVIDIA A100. Ranked within each deployment tier by unbiased matched-pair delta ($\Delta_{\text{Gem}}$) vs.\ \texttt{Gemini~3~Flash} ($355/360$ aligned; Section~\ref{sec:audit_hygiene}). ``Code (TCW)'' reports verified coding pass rate (\%) and count of TCW false positives.}
 \label{tab:v2_standings}
 \end{table*}
@@ -186,7 +189,7 @@ Figure~\ref{fig:thought_v2} summarizes our Thought-Language Audit across all \te
 \end{figure*}
 
 \subsection{Test-Case-Passing Wrong (TCW) Traps Across 10 Models}
-Isolated AST-screened sandbox execution caught \textbf{18 verified TCW false positives across 10 frontier and regional models} (Figure~\ref{fig:tcw_rtl}a): \texttt{ALLaM-7B-ArabRLVR-v2} ($4/4 = \mathbf{100.0\%}$ of public-passing code failed hidden tests), \texttt{Jais-2-8B-Chat} ($1/2 = \mathbf{50.0\%}$), \texttt{ALLaM-7B-Base} ($2/6 = \mathbf{33.3\%}$), \texttt{DeepSeek-V3.2} ($2/13 = \mathbf{15.4\%}$), \texttt{Mistral-Small-3.2-24B} ($2/13 = \mathbf{15.4\%}$), \texttt{DeepSeek-V4.1-Flash} ($2/15 = \mathbf{13.3\%}$), \texttt{Gemini~3~Flash} ($2/20 = \mathbf{10.0\%}$), \texttt{GPT-5~Mini} ($1/11 = \mathbf{9.1\%}$), \texttt{Fanar-1-9B} ($1/11 = \mathbf{9.1\%}$), and \texttt{Rolu-Arabic-9B-v2} \texttt{main} ($1/20 = 5.0\%$). Failures split into two systematic classes: (i) \emph{Arabic/Persian locale parsing blind spots} on \texttt{parse\_arabic\_sum} (\texttt{CT\_981008/16/17}), breaking on Arabic thousands separators (\texttt{١٬٢٠٠}) and Persian numerals (\texttt{۱۲}); and (ii) \emph{symbolic parser boundary bugs} on \texttt{eval\_arabic\_fraction\_expr} (\texttt{CT\_981007/15}), failing unary-operator inputs (\texttt{3 + + 2}). By contrast, \texttt{Rolu-Arabic-8B-v1} and \texttt{Rolu-Arabic-9B-v2} (\texttt{soup-a094}) both passed $20/20$ ($100.0\%$) with \textbf{0 TCW}.
+Isolated AST-screened sandbox execution caught \textbf{18 verified TCW false positives across 10 frontier and regional models} (Figure~\ref{fig:tcw_rtl}a): \texttt{ALLaM-7B-ArabRLVR-v2} ($4/4 = \mathbf{100.0\%}$ of public-passing code failed hidden tests), \texttt{Jais-2-8B-Chat} ($1/2 = \mathbf{50.0\%}$), \texttt{ALLaM-7B-Base} ($2/6 = \mathbf{33.3\%}$), \texttt{DeepSeek-V3.2} ($2/13 = \mathbf{15.4\%}$), \texttt{Mistral-Small-3.2-24B} ($2/13 = \mathbf{15.4\%}$), \texttt{DeepSeek-V4.1-Flash} ($2/15 = \mathbf{13.3\%}$), \texttt{Gemini~3~Flash} ($2/20 = \mathbf{10.0\%}$), \texttt{GPT-5~Mini} ($1/11 = \mathbf{9.1\%}$), \texttt{Fanar-1-9B} ($1/11 = \mathbf{9.1\%}$), and \texttt{Rolu-Arabic-9B-v2} \texttt{main} ($1/20 = 5.0\%$). Failures split into two systematic classes: (i) \emph{Arabic/Persian locale parsing blind spots} on \texttt{parse\_arabic\_sum} (\texttt{CT\_981008/16/17}), breaking on Arabic-Indic thousands separators (\texttt{U+0661 U+066C U+0662 U+0660 U+0660}) and Persian numerals (\texttt{U+06F1 U+06F2}); and (ii) \emph{symbolic parser boundary bugs} on \texttt{eval\_arabic\_fraction\_expr} (\texttt{CT\_981007/15}), failing unary-operator inputs (\texttt{3 + + 2}). By contrast, \texttt{Rolu-Arabic-8B-v1} and \texttt{Rolu-Arabic-9B-v2} (\texttt{soup-a094}) both passed $20/20$ ($100.0\%$) with \textbf{0 TCW}.
 
 \subsection{Persistent Pan-GCC Statutory \& RTL Agentic Security Failures}
 \paragraph{UAE Corporate Tax Double-Add-Back Persistence.}
