@@ -909,49 +909,29 @@
 
   <!-- TAB 1: LEADERBOARD -->
   <div id="tab-lb" class="tab-panel active">
-    <div class="visual-grid">
-      <div class="card card-accent" style="margin-bottom:0;">
-        <p class="card-index">REGIONAL ARABIC OPEN WEIGHTS · FULL 360/360 NATIVE BF16</p>
-        <h2>Sovereign &amp; regional Arabic standings</h2>
-        <p class="card-sub">Single-GPU open-weight Arabic flagships evaluated on identical 360-item zero-leakage seeds (greedy decoding).</p>
-        <div class="bar-chart" id="regional-bars"></div>
-        <div class="ref-caption">
-          <span>Dashed line: Cloud Frontier API ceiling (Gemini 3 Flash, 92.7%)</span>
-          <span>18 deterministic domains</span>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:0;">
-        <p class="card-index muted-idx">PRODUCTION CAPABILITY PROFILE · ≤10B OPEN WEIGHTS</p>
-        <h2>Where native-Arabic RLVR separates</h2>
-        <p class="card-sub">Comparing our 9B champion (Rolu-Arabic-9B-v2) against the strongest open multilingual 9B and #2 regional 9B across operational axes.</p>
-        <div class="cap-grid" id="cap-bars"></div>
-      </div>
-    </div>
-
     <!-- FLAGSHIP UNIFIED TABLE (MIZANBENCH V2 + FULL 6/7 OALL V2) -->
     <div class="card card-accent" id="card-unified-oall6" style="display:none;">
       <div class="card-head">
         <div>
-          <p class="card-index">FLAGSHIP UNIFIED BENCHMARK SUITE · MIZANBENCH V2.0 + FULL 6/7 OFFICIAL OALL V2 (N = 91,305)</p>
-          <h2>Deterministic GCC execution vs. passive OALL v2 knowledge &amp; zero-forgetting proof</h2>
+          <p class="card-index">BENCHMARKS · MIZANBENCH V2.0 + FULL OALL V2 (N = 91,305)</p>
+          <h2>MizanBench v2.0 and OALL v2</h2>
           <p class="card-sub">
-            Paired apples-to-apples native <code>bf16</code> evaluation across all 6 deterministic OALL v2 suites (<code>116</code> subtasks, <code>91,305</code> items; <code>ALRAGE</code> excluded as LLM-judge), full <code>360</code>-item MizanBench v2.0, external Arabic math, and English guardrails.
+            Scores in % except Tokens / Solved. Bold marks the highest score in each row. Paired <code>bf16</code> evaluation across 360 MizanBench v2.0 items and all 6 deterministic OALL v2 suites (<code>ALRAGE</code> excluded as LLM-judge).
           </p>
         </div>
-        <a class="tag tag-ours" id="oall6-receipt-link" href="https://huggingface.co/Rahimiqbal/Rolu-Arabic-9B-v2/blob/main/oall6_full_report.json" target="_blank" rel="noopener" style="text-decoration:none;">SHA-256 6e2a8c6d ↗</a>
+        <a class="tag tag-ours" id="oall6-receipt-link" href="https://huggingface.co/Rahimiqbal/Rolu-Arabic-9B-v2/blob/main/oall6_full_report.json" target="_blank" rel="noopener" style="text-decoration:none;">Raw Receipt ↗</a>
       </div>
       <div class="table-wrap">
         <table class="unified-table">
           <thead>
             <tr>
-              <th class="left">Benchmark / Metric (n)</th>
+              <th class="left">Benchmark (n)</th>
               <th>Rolu-9B-v2 (main)</th>
-              <th>Rolu-9B-v2 (soup-a094)</th>
-              <th>Qwen3.5-9B (Base)</th>
-              <th>Fanar-1-9B (Qatar)</th>
-              <th>Jais-2-8B (UAE)</th>
-              <th>ALLaM-7B (KSA)</th>
+              <th>Rolu-9B-v2 (soup)</th>
+              <th>Qwen3.5-9B</th>
+              <th>Fanar-1-9B</th>
+              <th>Jais-2-8B</th>
+              <th>ALLaM-7B</th>
             </tr>
           </thead>
           <tbody id="unified-oall6-body"></tbody>
@@ -1310,27 +1290,32 @@ function renderUnifiedOall6() {
   if (!audit || !audit.sections || !card) return;
   card.style.display = "block";
   const tbody = document.getElementById("unified-oall6-body");
+  const fmtVal = (val, isBest, isRolu) => {
+    if (!isBest) return esc(val);
+    return isRolu ? `<span class="score-ours">${esc(val)}</span>` : `<span class="score-strong">${esc(val)}</span>`;
+  };
   let html = "";
   for (const sec of audit.sections) {
     html += `<tr class="sec-row"><td colspan="7">${esc(sec.title)}</td></tr>`;
     for (const r of sec.rows) {
       const emph = !!r.emphasis;
+      const best = r.best || [];
       html += `
         <tr class="${emph ? "ours" : ""}">
           <td class="left">${emph ? `<strong>${esc(r.metric)}</strong>` : esc(r.metric)}</td>
-          <td class="mono">${emph ? `<span class="score-ours">${esc(r.rolu_main)}</span>` : esc(r.rolu_main)}</td>
-          <td class="mono">${emph ? `<span class="score-ours">${esc(r.rolu_soup)}</span>` : esc(r.rolu_soup)}</td>
-          <td class="mono">${esc(r.base)}</td>
-          <td class="mono">${esc(r.fanar)}</td>
-          <td class="mono">${esc(r.jais2)}</td>
-          <td class="mono">${esc(r.allam7b)}</td>
+          <td class="mono">${fmtVal(r.rolu_main, best.includes("rolu_main"), true)}</td>
+          <td class="mono">${fmtVal(r.rolu_soup, best.includes("rolu_soup"), true)}</td>
+          <td class="mono">${fmtVal(r.base, best.includes("base"), false)}</td>
+          <td class="mono">${fmtVal(r.fanar, best.includes("fanar"), false)}</td>
+          <td class="mono">${fmtVal(r.jais2, best.includes("jais2"), false)}</td>
+          <td class="mono">${fmtVal(r.allam7b, best.includes("allam7b"), false)}</td>
         </tr>
       `;
     }
   }
   tbody.innerHTML = html;
   document.getElementById("unified-oall6-note").innerHTML =
-    `<strong>Passive MCQ vs. deterministic execution chasm &amp; honest disclosures:</strong> Regional flagships <code>Jais-2-8B-Chat</code> (<code>70.92%</code> OALL-6) and <code>Fanar-1-9B-Instruct</code> (<code>70.09%</code> OALL-6) lead classical Arabic grammar (<code>MadinahQA</code> <code>78.7%</code> / <code>73.5%</code>) yet score only <code>14.44%</code> and <code>34.44%</code> on MizanBench v2. <code>Rolu-Arabic-9B-v2</code> hits <code>75.56%</code> on MizanBench v2 (<code>+33.1 pp</code> vs Base <code>p = 4.02e-23</code>) while holding <code>Qwen3.5-9B</code>'s OALL-6 macro floor within <code>−0.39</code> to <code>−0.42 pp</code> (<code>soup-a094</code> pooled <code>91,305</code>-item <code>p = 0.0756</code> NS; <code>main</code> wins <code>AlGhafa +0.62 pp p = 0.036</code> and beats <code>Fanar-1-9B</code> on <code>ArbMMLU-HT +7.1 pp</code>, full <code>ArabicMMLU +1.6 pp</code>, and pooled OALL-6 micro <code>+3.52 pp</code>). <code>OALL/ALRAGE</code> is excluded as LLM-judge; ${esc(audit.calibration_note)} Honest caveats: <code>ArabicMMLU −1.08 pp</code> vs Base (<code>14.6×</code> smaller than v1), <code>AraTrust −2.18 pp</code> (<code>p = 0.065</code> NS), residual MizanBench v2 weak domains <code>arabic_ifeval_constraints</code> (<code>55%</code>) &amp; <code>uae_labor_eosb</code> (<code>50%</code>), and strictly-decontaminated <code>n = 14,426</code> <code>ArabicMMLU</code> sensitivity check = exact <code>+0.00 pp</code> (<code>e8f94e75</code>).`;
+    `<strong>Notes.</strong> ${esc(audit.calibration_note)} Paired McNemar for <code>main</code> on MizanBench v2.0: p = 4.0e-23 vs base, p = 4.2e-32 vs Fanar-1-9B, p = 6.1e-60 vs Jais-2-8B; <code>soup-a094</code> pooled OALL-6 p = 0.076 vs base. Regional peers lead classical grammar on <code>MadinahQA</code> while dropping to 14.4%–34.4% on MizanBench v2.0; <code>main</code> trails base by 1.1 pp on full <code>ArabicMMLU</code> (29/14,455 unsupervised <code>aya_dataset</code> overlap → 0.00 pp impact when removed), 2.2 pp on <code>AraTrust</code>, and on <code>arabic_ifeval_constraints</code> (55%) and <code>uae_labor_eosb</code> (50%).`;
 }
 
 function renderKPIs() {
@@ -1356,7 +1341,7 @@ function renderKPIs() {
     <div class="kpi kpi-lead">
       <div class="k-label">01 · #1 Sovereign / Open Weight (≤10B)</div>
       <div class="k-val">${topOpen ? topOpen.overall_pct.toFixed(1) + "%" : "—"}</div>
-      <div class="k-sub"><strong>${topOpen ? esc(topOpen.display_name) : "—"}</strong>${regGap ? ` · +${regGap} pp over ${esc(runnerUpReg.display_name)}` : ""} · 67.3% OALL-6 (91k, −0.4pp) · 0.00pp Eng tax · 100% Code on soup-a094</div>
+      <div class="k-sub"><strong>${topOpen ? esc(topOpen.display_name) : "—"}</strong>${regGap ? ` · +${regGap} pp vs ${esc(runnerUpReg.display_name)}` : ""} · 67.3% OALL-6</div>
     </div>
     <div class="kpi">
       <div class="k-label">02 · Native Arabic Thinking (% AR CoT)</div>
@@ -1377,6 +1362,9 @@ function renderKPIs() {
 }
 
 function renderVisualComparison() {
+  const regEl = document.getElementById("regional-bars");
+  const capEl = document.getElementById("cap-bars");
+  if (!regEl || !capEl) return;
   const reg = DATA.models
     .filter(m => m.is_regional_arabic)
     .sort((a, b) => b.overall_pct - a.overall_pct);
