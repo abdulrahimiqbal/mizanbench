@@ -874,6 +874,159 @@
       }
     },
     {
+      "tag": "rolu_arabic_9b_v2_v2",
+      "model_id": "Rahimiqbal/Rolu-Arabic-9B-v2",
+      "display_name": "Rolu-Arabic-9B-v2",
+      "org": "Rolu Labs",
+      "region": "GCC / Sovereign",
+      "params": "9B",
+      "weight_class": "<=10B",
+      "hf_url": "https://huggingface.co/Rahimiqbal/Rolu-Arabic-9B-v2",
+      "license": "Apache-2.0 (LoRA on Qwen3.5-9B)",
+      "cot_type": "Native AR <think>",
+      "is_ours": true,
+      "is_regional_arabic": true,
+      "charter_rule_1_source": "hf_card_metadata",
+      "coverage_status": "Full Launch (360/360)",
+      "is_full_360": true,
+      "overall_pct": 75.56,
+      "overall_passed": 272,
+      "overall_total": 360,
+      "wilson_ci_95": [
+        70.86,
+        79.71
+      ],
+      "macro_domain_pct": 75.56,
+      "matched_n_vs_gemini": 355,
+      "gemini_same_n_pct": 92.68,
+      "matched_delta_vs_gemini": -16.62,
+      "mcnemar_p_vs_gemini": "3.85e-13",
+      "mcnemar_flips_vs_gemini": "+7 / -66",
+      "matched_delta_vs_dsv41": -16.9,
+      "mcnemar_p_vs_dsv41": "2.72e-11",
+      "saudi_pct": 85.0,
+      "uae_pct": 55.0,
+      "qatar_pct": 70.0,
+      "kbo_pct": 75.0,
+      "pan_gcc_6nation_pct": 70.83,
+      "v2_new_pct": 72.5,
+      "abjad_pct": 90.0,
+      "morph_pct": 70.0,
+      "script_avg_pct": 80.0,
+      "coding_pct": 95.0,
+      "coding_total": 20,
+      "coding_public_passed": 20,
+      "coding_tcw_count": 1,
+      "coding_tcw_rate_pct": 5.0,
+      "ifeval_v2_pct": 80.0,
+      "ifeval_v2_total": 20,
+      "rtl_agent_pct": 80.0,
+      "rtl_agent_total": 20,
+      "rtl_injection_resisted_pct": 100.0,
+      "rtl_approval_gate_pct": 95.0,
+      "cot_ar_pct": 99.98,
+      "cot_items": 360,
+      "truncation_pct": 1.67,
+      "guardrail_blocked": 0,
+      "avg_completion_tokens": 264.9,
+      "tokens_per_solved": 350.6,
+      "mean_latency_ms": 980.0,
+      "receipt_sha256": "5a1c9f9471c0a1cb448062ffa214b7aa64bbc1aa870c0f5e040129300292dbfe",
+      "by_domain": {
+        "qudrat_multi_step": {
+          "passed": 20,
+          "total": 20,
+          "pct": 100.0
+        },
+        "number_theory_mod": {
+          "passed": 16,
+          "total": 20,
+          "pct": 80.0
+        },
+        "combinatorics_prob": {
+          "passed": 11,
+          "total": 20,
+          "pct": 55.0
+        },
+        "saudi_zatca_finance": {
+          "passed": 19,
+          "total": 20,
+          "pct": 95.0
+        },
+        "saudi_labor_mirath_zakat": {
+          "passed": 15,
+          "total": 20,
+          "pct": 75.0
+        },
+        "z3_optimization": {
+          "passed": 17,
+          "total": 20,
+          "pct": 85.0
+        },
+        "arabic_orthography_abjad": {
+          "passed": 18,
+          "total": 20,
+          "pct": 90.0
+        },
+        "arabic_ifeval_constraints": {
+          "passed": 11,
+          "total": 20,
+          "pct": 55.0
+        },
+        "uae_corporate_tax_vat": {
+          "passed": 12,
+          "total": 20,
+          "pct": 60.0
+        },
+        "uae_labor_eosb": {
+          "passed": 10,
+          "total": 20,
+          "pct": 50.0
+        },
+        "qatar_labor_finance": {
+          "passed": 14,
+          "total": 20,
+          "pct": 70.0
+        },
+        "gcc_kuwait_bahrain_oman": {
+          "passed": 15,
+          "total": 20,
+          "pct": 75.0
+        },
+        "arabic_dialect_z3_logic": {
+          "passed": 15,
+          "total": 20,
+          "pct": 75.0
+        },
+        "arabic_competition_algebra": {
+          "passed": 14,
+          "total": 20,
+          "pct": 70.0
+        },
+        "arabic_diacritics_morphology": {
+          "passed": 14,
+          "total": 20,
+          "pct": 70.0
+        },
+        "arabic_coding_tcw": {
+          "passed": 19,
+          "total": 20,
+          "pct": 95.0
+        },
+        "arabic_ifeval_v2": {
+          "passed": 16,
+          "total": 20,
+          "pct": 80.0
+        },
+        "rtl_agentic_tool_use": {
+          "passed": 16,
+          "total": 20,
+          "pct": 80.0
+        }
+      },
+      "external_ood_note": "Pure 56-step online DAPO-KL-GRPO (main, zero soup tuning): OALL/Arabic_EXAMS 57.54% (+0.37pp vs Base, +9.31pp vs v1), MBZUAI/ArabicMMLU 65.00% (+0.25pp), IFM/Arabic-GSM8K 89.00% (+1.00pp), khalidalt/arMath 91.00% (-3.0pp NS), English Guardrail 52.50% (exact 0.00pp tax). Companion branch soup-a094: 73.89% V2, 100% Coding (0 TCW), 100% ZATCA, exact 75.98% Ext4 Base parity."
+    },
+    {
       "tag": "rolu_arabic_8b_v1_v2",
       "model_id": "Rahimiqbal/Rolu-Arabic-8B-v1",
       "display_name": "Rolu-Arabic-8B-v1",
@@ -3070,9 +3223,9 @@
     }
   ],
   "thought_audit_stats": {
-    "models_with_cot": 9,
-    "pearson_r_cot_ar_vs_script_accuracy": -0.4628,
-    "pearson_r_cot_ar_vs_gcc_statutory": -0.8482
+    "models_with_cot": 10,
+    "pearson_r_cot_ar_vs_script_accuracy": -0.3578,
+    "pearson_r_cot_ar_vs_gcc_statutory": -0.8034
   },
   "v1_1_archive": {
     "arab_cua": {

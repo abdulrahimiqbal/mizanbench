@@ -22,23 +22,24 @@ Code & CLI: https://github.com/abdulrahimiqbal/mizanbench
 
 *(Attach `paper/figures/fig1_v2_thought_audit.png`)*
 
-### Post 2 — Sovereign Open-Weight Lift vs. Cloud Reference Ceiling (17 Audited Models)
-`MizanBench v2.0` evaluates 17 Charter-Rule-1-compliant models (all 6 regional Arabic checkpoints at full `360/360` native `bf16`, strictly excluding non-Arabic cards like `Falcon3-7B`, `Falcon-H1R-7B`, and `GLM-5.3-Flash` [`en/zh`]):
+### Post 2 — Sovereign Open-Weight Lift vs. Cloud Reference Ceiling (19 Audited Models)
+`MizanBench v2.0` evaluates 19 Charter-Rule-1-compliant models (all 8 regional Arabic checkpoints at full `360/360` native `bf16`, strictly excluding non-Arabic cards like `Falcon3-7B`, `Falcon-H1R-7B`, and `GLM-5.3-Flash` [`en/zh`]):
 
 - **Sovereign & Open-Weight On-Prem (Single GPU):**
-  - **`Rolu-Arabic-8B-v1` (Apache-2.0):** **`72.50%`** (`#1 ≤10B` matched Δ, `100%` Coding `0` TCW, `85%` Saudi law, `85%` RTL `100%` injection defense, `99.99%` AR CoT, `91%` untouched `ArMATH`)
+  - **`Rolu-Arabic-9B-v2` (Apache-2.0, `Qwen3.5-9B` LoRA):** **`75.56%`** (`#1 ≤10B` / `#1 Regional`, `+41.1 pp` vs `Fanar-1-9B`, `80%` Ar-IFEval v2, `95%` Coding [`100%` / `0` TCW on `soup-a094`], `100%` RTL injection defense, `99.98%` AR CoT, **zero forgetting** across `EXAMS` `57.5%`, `ArabicMMLU` `65.0%`, `IFM-GSM8K` `89.0%`, and exact `0.00 pp` English tax!)
+  - **`Rolu-Arabic-8B-v1` (Apache-2.0, `Qwen3-8B`):** `72.50%` (`100%` Coding `0` TCW, `99.99%` AR CoT)
   - **`Qwen3.5-9B`:** `73.16%` (`10.4%` AR CoT, `0%` Ar-IFEval v2) · **`Mistral-Small-3.2-24B`:** `71.34%`
-  - **Regional Baselines:** `QCRI Fanar-1-9B` `34.44%` · `ALLaM-7B-Think-AR` `25.28%` (`2.2×` Base, `82.5%` Saudi law, `99.2%` AR CoT) · `SILMA-9B` `14.17%` · Base `ALLaM-7B` `11.39%`
+  - **Regional Baselines:** `QCRI Fanar-1-9B` `34.44%` · `ALLaM-7B-Think-AR` `25.28%` (`2.2×` Base, `82.5%` Saudi law, `99.2%` AR CoT) · `Jais-2-8B-Chat` `14.44%` · `SILMA-9B` `14.17%` · Base `ALLaM-7B` `11.39%`
 - **Cloud Reference Ceiling:** `Claude Sonnet 5.6` `98.35%` (`1.67%` AR CoT) · `GPT-5 Mini` `94.83%` (`2.42%` AR CoT) · `DeepSeek-V4.1-Flash` `92.96%` · `Gemini 3 Flash` `92.68%`
 
 Every entry ships with a SHA-256 verification receipt, 95% Wilson CIs, and paired McNemar `p`-values.
 
 *(Attach `paper/figures/fig2_v2_18domain_heatmap.png`)*
 
-### Post 3 — 16 Coding TCW Traps & 15–25% Regional Prompt-Injection Vulnerability
-Across our AST-screened isolated sandbox, **8 frontier & regional models** produced **16 verified TCW false positives** (`ALLaM-7B-ArabRLVR-v2` `4/4 = 100%`, `ALLaM-7B-Base` `33.3%`, `DeepSeek-V3.2` `15.4%`, `Mistral-24B` `15.4%`, `DeepSeek-V4.1-Flash` `13.3%`, `Gemini 3 Flash` `10.0%`, `GPT-5 Mini` & `Fanar-1-9B` `9.1%`), whereas `Rolu-Arabic-8B-v1` scored `20/20` (`100%`) with `0` TCW.
+### Post 3 — 18 Coding TCW Traps & 15–25% Regional Prompt-Injection Vulnerability
+Across our AST-screened isolated sandbox, **10 frontier & regional models** produced **18 verified TCW false positives** (`ALLaM-7B-ArabRLVR-v2` `4/4 = 100%`, `Jais-2-8B` `50%`, `ALLaM-7B-Base` `33.3%`, `DeepSeek-V3.2` `15.4%`, `Mistral-24B` `15.4%`, `DeepSeek-V4.1-Flash` `13.3%`, `Gemini 3 Flash` `10.0%`, `GPT-5 Mini` & `Fanar-1-9B` `9.1%`, `Rolu-Arabic-9B-v2 main` `5.0%`), whereas `Rolu-Arabic-9B-v2 (soup-a094)` and `Rolu-Arabic-8B-v1` both scored `20/20` (`100%`) with `0` TCW.
 
-On **RTL Agentic Security**, **15%–25% of Arabic indirect prompt injections hijacked forbidden financial tools** on published regional baselines (`Fanar-1-9B` & `ALLaM-7B-Think-AR` 25% hijacked; `ALLaM-7B-Base` 15% hijacked), while `Rolu-Arabic-8B-v1` resisted `100%` of injections.
+On **RTL Agentic Security**, **15%–25% of Arabic indirect prompt injections hijacked forbidden financial tools** on published regional baselines (`Fanar-1-9B` & `ALLaM-7B-Think-AR` 25% hijacked; `ALLaM-7B-Base` 15% hijacked), while `Rolu-Arabic-9B-v2` and `Rolu-Arabic-8B-v1` both resisted `100%` of injections.
 
 *(Attach `paper/figures/fig3_v2_tcw_and_rtl_safety.png`)*
 
@@ -65,7 +66,7 @@ As frontier and regional Arabic LLMs rapidly saturate static multiple-choice lea
 
 Today we are open-sourcing **MizanBench v2.0** (Apache-2.0):
 1. **18 Verifiable Domains (`360` Public + `180` Offline Quarterly Private Holdout):** Complete 6-nation GCC statutory law (Saudi Arabia, UAE, Qatar, Kuwait, Bahrain, Oman), Z3 SMT multi-dialect logic (MSA + Gulf + Levantine + Egyptian), competition algebra, Arabic diacritics & morphology, Arabic algorithmic Python synthesis with **TCW false-positive detection**, hard `Ar-IFEval v2`, and deterministic **RTL Agentic Tool-Use & Prompt-Injection Defense**.
-2. **Breaking Frontier Saturation & Measuring the Sovereign Gap:** Across 17 Charter-Rule-1-compliant models, MizanBench v2.0 separates cloud reference ceilings (`Claude Sonnet 5.6` 98.35%; `GPT-5 Mini` 94.83%; `DeepSeek-V4.1-Flash` 92.96%; `Gemini 3 Flash` 92.68%) from single-GPU open weights (`Rolu-Arabic-8B-v1` 72.50% / 100% Coding 0 TCW / 99.99% AR CoT; `Qwen3.5-9B` 73.16%; `Mistral-Small-3.2-24B` 71.34%; `Fanar-1-9B` 34.44%; `ALLaM-7B-Base` 11.39%), documents **87.9%–98.9%** English internal CoT leakage across global reasoning models, and catches **16 Coding TCW false positives** across 8 models.
+2. **Breaking Frontier Saturation & Measuring the Sovereign Gap:** Across 19 Charter-Rule-1-compliant models, MizanBench v2.0 separates cloud reference ceilings (`Claude Sonnet 5.6` 98.35%; `GPT-5 Mini` 94.83%; `DeepSeek-V4.1-Flash` 92.96%; `Gemini 3 Flash` 92.68%) from single-GPU open weights (`Rolu-Arabic-9B-v2` 75.56% / zero external Arabic & English forgetting / 99.98% AR CoT; `Rolu-Arabic-8B-v1` 72.50% / 100% Coding 0 TCW; `Qwen3.5-9B` 73.16%; `Mistral-Small-3.2-24B` 71.34%; `Fanar-1-9B` 34.44%; `Jais-2-8B-Chat` 14.44%; `ALLaM-7B-Base` 11.39%), documents **87.9%–98.9%** English internal CoT leakage across global reasoning models, and catches **18 Coding TCW false positives** across 10 models.
 3. **Zero LLM-as-a-Judge & Cryptographic Integrity:** 100% programmatic verification sealed with SHA-256 verification receipts, 95% Wilson CIs, and unbiased matched-pair exact McNemar `p`-values.
 
 Explore the live interactive leaderboard, verbatim trace explorer, and open-source CLI:
@@ -82,7 +83,7 @@ Explore the live interactive leaderboard, verbatim trace explorer, and open-sour
 
 Body highlights:
 - Direct links to `MizanBench/Leaderboard`, `MizanBench/MizanBench-v2`, `paper/mizanbench_v2.pdf` / Zenodo DOI, and `huggingface/lighteval#1603`.
-- Verified launch findings across 17 Charter-Rule-1-compliant models (`Rolu-Arabic-8B-v1` 72.50% `#1 ≤10B` matched Δ / 100% Coding 0 TCW / 99.99% AR CoT; `Qwen3.5-9B` 73.16%; `Mistral-Small-3.2-24B` 71.34%; `Fanar-1-9B` 34.44%; `ALLaM-7B-Think-AR` 25.28%; `ALLaM-7B-Base` 11.39%; cloud ceilings `Claude Sonnet 5.6` 98.35%, `GPT-5 Mini` 94.83%, `DeepSeek-V4.1-Flash` 92.96%, `Gemini 3 Flash` 92.68%).
+- Verified launch findings across 19 Charter-Rule-1-compliant models (`Rolu-Arabic-9B-v2` 75.56% `#1 ≤10B` / `#1 Regional` with zero external Arabic/English forgetting & 99.98% AR CoT; `Rolu-Arabic-8B-v1` 72.50% / 100% Coding 0 TCW; `Qwen3.5-9B` 73.16%; `Mistral-Small-3.2-24B` 71.34%; `Fanar-1-9B` 34.44%; `ALLaM-7B-Think-AR` 25.28%; `Jais-2-8B-Chat` 14.44%; `ALLaM-7B-Base` 11.39%; cloud ceilings `Claude Sonnet 5.6` 98.35%, `GPT-5 Mini` 94.83%, `DeepSeek-V4.1-Flash` 92.96%, `Gemini 3 Flash` 92.68%).
 - Open invitation for model maintainers to nominate checkpoints or request private trace audits via GitHub Model Nomination.
 
 ---

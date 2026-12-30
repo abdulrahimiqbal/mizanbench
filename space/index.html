@@ -1016,7 +1016,7 @@
       <h2>Verify deterministically in three commands</h2>
       <pre class="code">pip install git+https://github.com/abdulrahimiqbal/mizanbench.git
 mizanbench audit
-mizanbench check-model Rahimiqbal/Rolu-Arabic-8B-v1
+mizanbench check-model Rahimiqbal/Rolu-Arabic-9B-v2
 mizanbench eval --provider openrouter --model qwen/qwen3.5-9b --split v2.0</pre>
     </div>
   </div>
@@ -1593,7 +1593,7 @@ async function init() {
   caseSel.innerHTML = TRACES.map((c, i) => `<option value="${i}">[${esc(c.category)}] ${esc(c.case_id)} (${esc(c.verifier_type)})</option>`).join("");
   caseSel.addEventListener("change", renderTraceCase);
 
-  const defaultTracePref = ["Rolu-Arabic-8B-v1", "Qwen3.5-9B", "Fanar-1-9B-Instruct", "Jais-2-8B-Chat", "Gemini 3 Flash", "Claude Sonnet 5.6"];
+  const defaultTracePref = ["Rolu-Arabic-9B-v2", "Rolu-Arabic-8B-v1", "Qwen3.5-9B", "Fanar-1-9B-Instruct", "Jais-2-8B-Chat", "Gemini 3 Flash", "Claude Sonnet 5.6"];
   for (const m of DATA.models) {
     if (defaultTracePref.includes(m.display_name)) selectedTraceModels.add(m.display_name);
   }

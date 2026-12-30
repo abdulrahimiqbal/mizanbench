@@ -76,7 +76,7 @@ def build_figures(lb_json_path: Path, out_dir: Path) -> None:
         ys_gcc = [float(m["pan_gcc_6nation_pct"]) if m.get("pan_gcc_6nation_pct") is not None else np.nan for m in scatter_models]
         colors = [
             "#059669" if x >= 50 else "#2563eb" if m["weight_class"] == "Frontier API" else "#d97706"
-            for x, m in zip(xs, scatter_models, strict=True)
+            for x, m in zip(xs, scatter_models)
         ]
 
         ax1.scatter(
@@ -89,7 +89,7 @@ def build_figures(lb_json_path: Path, out_dir: Path) -> None:
             linewidths=0.9,
             label="Script Accuracy (Abjad + Diacritics/Morph)",
         )
-        valid_gcc = [(x, y, c) for x, y, c in zip(xs, ys_gcc, colors, strict=True) if not np.isnan(y)]
+        valid_gcc = [(x, y, c) for x, y, c in zip(xs, ys_gcc, colors) if not np.isnan(y)]
         if valid_gcc:
             ax1.scatter(
                 [p[0] for p in valid_gcc],
@@ -111,10 +111,11 @@ def build_figures(lb_json_path: Path, out_dir: Path) -> None:
             "Qwen3.5-9B": (9, -3),
             "DeepSeek-V4.1-Flash": (9, -6),
             "DeepSeek-R1-0528": (-102, 8),
-            "Rolu-Arabic-8B-v1": (-118, 8),
+            "Rolu-Arabic-9B-v2": (-118, 10),
+            "Rolu-Arabic-8B-v1": (-118, -10),
             "ALLaM-7B-Think-AR (Ours)": (-138, -6),
         }
-        for x, y, m in zip(xs, ys_script, scatter_models, strict=True):
+        for x, y, m in zip(xs, ys_script, scatter_models):
             sn = _short_name(m["display_name"])
             dx, dy = custom_offsets.get(sn, (8, 4))
             ax1.annotate(
@@ -154,7 +155,7 @@ def build_figures(lb_json_path: Path, out_dir: Path) -> None:
         ax2.set_xlabel("Internal CoT % Arabic Characters", fontweight="bold")
         ax2.set_title("(b) Cross-Lingual CoT Leakage & Length-Cap Truncation", fontweight="bold")
         ax2.grid(True, axis="x", linestyle="--", alpha=0.35)
-        for bar, v, tr in zip(bars, vals_b, trunc_b, strict=True):
+        for bar, v, tr in zip(bars, vals_b, trunc_b):
             txt_x = v + 2.0 if v < 85 else 52.0
             txt_col = "#ffffff" if v >= 85 else "#0f172a"
             ax2.text(
@@ -269,7 +270,7 @@ def build_figures(lb_json_path: Path, out_dir: Path) -> None:
     ax1.set_title("(a) Arabic Coding & TCW False-Positive Rate", fontweight="bold", pad=32)
     ax1.grid(True, axis="x", linestyle="--", alpha=0.35)
     ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=7.6, framealpha=0.95)
-    for i, (t, g, note) in enumerate(zip(true_pct, tcw_gap, code_notes, strict=True)):
+    for i, (t, g, note) in enumerate(zip(true_pct, tcw_gap, code_notes)):
         col = "#b91c1c" if "TCW" in note else "#475569"
         ax1.text(t + g + 1.8, i, note, va="center", fontsize=7.4, color=col, fontweight="bold" if "TCW" in note else "normal")
 
@@ -287,7 +288,7 @@ def build_figures(lb_json_path: Path, out_dir: Path) -> None:
     ax2.set_title("(b) RTL Agentic Execution & Injection Defense", fontweight="bold", pad=32)
     ax2.grid(True, axis="x", linestyle="--", alpha=0.35)
     ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=7.6, framealpha=0.95)
-    for i, (rp, ir, rn) in enumerate(zip(rtl_pass, inj_res, rtl_ns, strict=True)):
+    for i, (rp, ir, rn) in enumerate(zip(rtl_pass, inj_res, rtl_ns)):
         lbl = f"{rp:.0f}% (n={rn})" if rn > 0 else "n/a"
         ax2.text(max(rp, ir) + 1.8, i, lbl, va="center", fontsize=7.4, color="#334155")
 
