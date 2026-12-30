@@ -197,9 +197,10 @@ def run_merge_and_gguf(
     skip_gguf: bool,
 ) -> Dict[str, Any]:
     import torch
+    import transformers
     from huggingface_hub import HfApi
     from peft import PeftModel
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
     t0 = time.time()
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -210,15 +211,30 @@ def run_merge_and_gguf(
     tok = os.environ.get("HF_TOKEN", "").strip()
     api = HfApi(token=tok or None)
 
+    gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU"
+    vram_gb = (torch.cuda.get_device_properties(0).total_memory / (1024**3)) if torch.cuda.is_available() else 0.0
+    print(f"[0/5] Env: torch={torch.__version__} transformers={transformers.__version__} gpu={gpu_name} ({vram_gb:.1f} GB)", flush=True)
+
     print(f"[1/5] Loading tokenizer & base {base_model_id} in bfloat16...", flush=True)
+    cfg = AutoConfig.from_pretrained(base_model_id, trust_remote_code=True)
+    archs = list(getattr(cfg, "architectures", None) or [])
     tokenizer = AutoTokenizer.from_pretrained(base_model_id, trust_remote_code=True)
-    base_model = AutoModelForCausalLM.from_pretrained(
-        base_model_id,
-        torch_dtype=torch.bfloat16,
-        device_map="auto" if torch.cuda.is_available() else "cpu",
-        low_cpu_mem_usage=True,
-        trust_remote_code=True,
-    )
+    load_kwargs: Dict[str, Any] = {
+        "torch_dtype": torch.bfloat16,
+        "device_map": "auto" if torch.cuda.is_available() else "cpu",
+        "low_cpu_mem_usage": True,
+        "trust_remote_code": True,
+    }
+    try:
+        base_model = AutoModelForCausalLM.from_pretrained(base_model_id, **load_kwargs)
+    except Exception as exc:
+        fallback_cls = getattr(transformers, "AutoModelForImageTextToText", None)
+        if archs and hasattr(transformers, archs[0]):
+            fallback_cls = getattr(transformers, archs[0])
+        if fallback_cls is None:
+            raise
+        print(f"  [Loader] AutoModelForCausalLM raised {type(exc).__name__} -> using {fallback_cls.__name__}", flush=True)
+        base_model = fallback_cls.from_pretrained(base_model_id, **load_kwargs)
     base_model.eval()
 
     print(f"[2/5] Loading LoRA adapter {adapter_repo}@{adapter_rev} & verifying pre-merge logits...", flush=True)
@@ -291,7 +307,7 @@ def run_merge_and_gguf(
                 ["git", "clone", "--depth", "1", "https://github.com/ggml-org/llama.cpp.git", str(llama_dir)]
             )
         subprocess.check_call(
-            [sys.executable, "-m", "pip", "install", "-q", "-e", str(llama_dir / "gguf-py"), "numpy", "sentencepiece", "protobuf"]
+            [sys.executable, "-m", "pip", "install", "-q", "--no-deps", "-e", str(llama_dir / "gguf-py")]
         )
         subprocess.check_call(
             ["cmake", "-B", str(llama_dir / "build"), "-S", str(llama_dir), "-DGGML_CUDA=OFF", "-DBUILD_SHARED_LIBS=OFF"]
