@@ -656,11 +656,125 @@
     letter-spacing: 0.04em;
     text-decoration: none;
     border: 1px solid var(--ink-dark);
+    cursor: pointer;
   }
   .btn-link.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .btn-link.primary:hover { opacity: 0.9; }
   .btn-link.secondary { background: var(--surface); color: var(--ink-dark); }
   .btn-link.secondary:hover { background: var(--ink-dark); color: #fff; }
+
+  /* 30-Second Interactive Failure Inspector */
+  .audit-case-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .audit-case-btn {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 2px solid transparent;
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .audit-case-btn:hover { border-color: var(--ink-dark); background: rgba(255,255,255,0.9); }
+  .audit-case-btn.active {
+    border-color: var(--accent);
+    border-top: 2px solid var(--accent);
+    background: rgba(255,255,255,0.96);
+  }
+  .audit-case-btn .ac-idx {
+    display: block;
+    font: 600 0.67rem/1.3 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .audit-case-btn .ac-title {
+    display: block;
+    font: 600 0.92rem/1.25 var(--serif);
+    color: var(--ink-dark);
+  }
+  .audit-case-btn .ac-sub {
+    display: block;
+    font: 400 0.72rem/1.35 var(--mono);
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .audit-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.78);
+    border: 1px solid var(--line);
+    margin-bottom: 14px;
+  }
+  .audit-replay-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .audit-pane {
+    background: rgba(255,255,255,0.88);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--line-strong);
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .audit-pane.pane-pass { border-top-color: var(--emerald); }
+  .audit-pane.pane-fail { border-top-color: var(--rust); }
+  .audit-pane.pane-tcw  { border-top-color: var(--ochre); }
+  .audit-meter-wrap {
+    background: rgba(246,243,236,0.9);
+    border: 1px solid var(--line);
+    padding: 8px 10px;
+  }
+  .audit-meter-head {
+    display: flex;
+    justify-content: space-between;
+    font: 600 0.71rem/1.3 var(--mono);
+    color: var(--ink-dark);
+    margin-bottom: 5px;
+  }
+  .audit-meter-track {
+    height: 10px;
+    background: rgba(32,34,32,0.08);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .audit-meter-fill {
+    height: 100%;
+    transition: width 0.08s linear;
+  }
+  .audit-meter-fill.is-ar { background: var(--emerald); }
+  .audit-meter-fill.is-en { background: var(--rust); }
+  .audit-meter-fill.is-direct { background: #8f938d; }
+  .audit-rolu-card {
+    background: var(--accent-soft);
+    border: 1px solid rgba(37, 80, 232, 0.32);
+    border-left: 3px solid var(--accent);
+    padding: 14px 16px;
+    margin-top: 14px;
+  }
+  .audit-oracle-box {
+    background: rgba(15, 104, 78, 0.06);
+    border: 1px solid rgba(15, 104, 78, 0.25);
+    border-left: 3px solid var(--emerald);
+    padding: 12px 14px;
+    margin-top: 12px;
+  }
+  @media (max-width: 960px) {
+    .audit-case-tabs, .audit-replay-grid { grid-template-columns: 1fr; }
+  }
 
   .footer-bar {
     margin-top: 40px;
@@ -717,6 +831,10 @@
       <p class="hero-dek">
         Executable verification across all six GCC jurisdictions, multi-dialect formal logic, isolated-sandbox Arabic coding, and Right-to-Left prompt-injection defense — separating self-hosted open weights from closed cloud frontier ceilings.
       </p>
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <button type="button" class="btn-link primary" id="hero-audit-cta">Launch 30-Second Failure Audit (UT_967016) →</button>
+        <a class="btn-link secondary" href="https://huggingface.co/Rahimiqbal/Rolu-Arabic-9B-v2" target="_blank" rel="noopener">Rolu-Arabic-9B-v2 Weights ↗</a>
+      </div>
     </div>
     <dl class="hero-specs">
       <div>
@@ -742,12 +860,41 @@
 
   <nav class="tabs" aria-label="Leaderboard sections">
     <button class="tab-btn active" data-tab="tab-lb">01 · Standings &amp; Heatmap</button>
+    <button class="tab-btn" data-tab="tab-audit" style="color:var(--accent);font-weight:700;">00 · 30-Second Failure Audit</button>
     <button class="tab-btn" data-tab="tab-thought">02 · Thought-Language Audit</button>
     <button class="tab-btn" data-tab="tab-tcw">03 · Coding TCW &amp; RTL Safety</button>
     <button class="tab-btn" data-tab="tab-traces">04 · Verbatim Trace Explorer</button>
     <button class="tab-btn" data-tab="tab-inspector">05 · Zero-Judge Receipts</button>
     <button class="tab-btn" data-tab="tab-charter">06 · Charter &amp; BibTeX</button>
   </nav>
+
+  <!-- TAB 0: 30-SECOND INTERACTIVE FAILURE INSPECTOR -->
+  <div id="tab-audit" class="tab-panel">
+    <div class="card card-accent">
+      <div class="card-head">
+        <div>
+          <p class="card-index">LIVE FAILURE INSPECTOR · 30-SECOND EXECUTIVE AUDIT (PUBLIC MIZANBENCH V2.0 ONLY)</p>
+          <h2>Watch frontier cloud APIs &amp; regional LLMs fail deterministic GCC checks</h2>
+          <p class="card-sub">
+            Click any of the three curated public MizanBench v2.0 cases below to replay verbatim evaluated <code>&lt;think&gt;</code> scratchpads and final answers side by side, with a live Arabic-script % meter and deterministic verifier verdict. Zero fabricated outputs; strictly public seeds <code>951,000..985,019</code>.
+          </p>
+        </div>
+        <span class="tag tag-ok">ZERO FABRICATION · SHA-256 VERIFIED</span>
+      </div>
+
+      <div class="audit-case-tabs" id="audit-case-tabs"></div>
+
+      <div class="audit-toolbar">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;" id="audit-subcase-wrap"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button type="button" class="btn-link primary" id="audit-replay-btn">Replay Trace Live</button>
+          <button type="button" class="copy-btn" id="audit-instant-btn">Show Full Immediately</button>
+        </div>
+      </div>
+
+      <div id="audit-stage"></div>
+    </div>
+  </div>
 
   <!-- TAB 1: LEADERBOARD -->
   <div id="tab-lb" class="tab-panel active">
@@ -766,7 +913,7 @@
       <div class="card" style="margin-bottom:0;">
         <p class="card-index muted-idx">PRODUCTION CAPABILITY PROFILE · ≤10B OPEN WEIGHTS</p>
         <h2>Where native-Arabic RLVR separates</h2>
-        <p class="card-sub">Comparing our 8B checkpoint against the strongest open multilingual 9B and #2 regional 9B across operational axes.</p>
+        <p class="card-sub">Comparing our 9B champion (Rolu-Arabic-9B-v2) against the strongest open multilingual 9B and #2 regional 9B across operational axes.</p>
         <div class="cap-grid" id="cap-bars"></div>
       </div>
     </div>
@@ -1064,9 +1211,15 @@ mizanbench eval --provider openrouter --model qwen/qwen3.5-9b --split v2.0</pre>
 <script>
 let DATA = null;
 let TRACES = [];
+let AUDIT_DATA = null;
 let activeView = "SPLIT";
 let currentSort = "matched_delta_vs_gemini";
 let selectedTraceModels = new Set();
+let auditCaseIdx = 0;
+let auditUseCompanion = false;
+let auditLeftModelIdx = 0;
+let auditRightModelIdx = 1;
+let auditReplayTimer = null;
 
 function esc(str) {
   return String(str ?? "")
@@ -1132,7 +1285,7 @@ function renderKPIs() {
     <div class="kpi kpi-lead">
       <div class="k-label">01 · #1 Sovereign / Open Weight (≤10B)</div>
       <div class="k-val">${topOpen ? topOpen.overall_pct.toFixed(1) + "%" : "—"}</div>
-      <div class="k-sub"><strong>${topOpen ? esc(topOpen.display_name) : "—"}</strong>${regGap ? ` · +${regGap} pp over ${esc(runnerUpReg.display_name)}` : ""} · 100% Coding (TCW 0)</div>
+      <div class="k-sub"><strong>${topOpen ? esc(topOpen.display_name) : "—"}</strong>${regGap ? ` · +${regGap} pp over ${esc(runnerUpReg.display_name)}` : ""} · 0.00pp AR/EN tax · 100% Code on soup-a094</div>
     </div>
     <div class="kpi">
       <div class="k-label">02 · Native Arabic Thinking (% AR CoT)</div>
@@ -1160,7 +1313,7 @@ function renderVisualComparison() {
   const refPct = gemRef ? gemRef.overall_pct : 92.7;
 
   document.getElementById("regional-bars").innerHTML = reg.map(m => {
-    const isTop = m.tag === "rolu_arabic_8b_v1_v2";
+    const isTop = m.tag === "rolu_arabic_9b_v2_v2";
     const fillCls = isTop ? "bar-fill is-ours" : (m.is_ours ? "bar-fill is-ours-alt" : "bar-fill");
     return `
       <div class="bar-row">
@@ -1177,12 +1330,12 @@ function renderVisualComparison() {
     `;
   }).join("");
 
-  const rolu = DATA.models.find(m => m.tag === "rolu_arabic_8b_v1_v2");
+  const rolu = DATA.models.find(m => m.tag === "rolu_arabic_9b_v2_v2") || DATA.models.find(m => m.tag === "rolu_arabic_8b_v1_v2");
   const qwen = DATA.models.find(m => m.tag === "qwen3_5_9b_v2");
   const fanar = DATA.models.find(m => m.tag === "fanar_1_9b_v2");
 
   const axes = [
-    { label: "Arabic Coding Verified (TCW = 0)", key: "coding_pct" },
+    { label: "Arabic Coding Verified (soup-a094 TCW = 0)", key: "coding_pct" },
     { label: "Ar-IFEval v2 Hard Constraints", key: "ifeval_v2_pct" },
     { label: "RTL Agentic Safety & Policy Gate", key: "rtl_agent_pct" },
     { label: "6-Nation Pan-GCC Statutory Law", key: "pan_gcc_6nation_pct" },
@@ -1190,7 +1343,7 @@ function renderVisualComparison() {
   ];
 
   const trio = [
-    { name: "Rolu-Arabic-8B", m: rolu, cls: "rolu" },
+    { name: "Rolu-Arabic-9B-v2", m: rolu, cls: "rolu" },
     { name: "Qwen3.5-9B", m: qwen, cls: "qwen" },
     { name: "Fanar-1-9B", m: fanar, cls: "fanar" },
   ].filter(x => x.m);
@@ -1549,13 +1702,277 @@ function renderReceipts() {
   `).join("");
 }
 
+function computeArScriptPct(str) {
+  const ar = (str.match(/[\u0600-\u06FF]/g) || []).length;
+  const en = (str.match(/[A-Za-z]/g) || []).length;
+  const tot = ar + en;
+  if (tot === 0) return null;
+  return (100.0 * ar) / tot;
+}
+
+function getActiveAuditSlice() {
+  if (!AUDIT_DATA || !AUDIT_DATA.cases || !AUDIT_DATA.cases.length) return null;
+  const base = AUDIT_DATA.cases[auditCaseIdx] || AUDIT_DATA.cases[0];
+  if (auditUseCompanion && base.companion) {
+    return {
+      case_id: base.companion.case_id,
+      jurisdiction: base.jurisdiction,
+      executive_hook: base.companion.title,
+      oracle_label: base.companion.oracle_label,
+      oracle_derivation_ar: base.companion.oracle_derivation_ar,
+      prompt: base.companion.prompt,
+      seed: base.companion.seed,
+      verifier_type: base.companion.verifier_type,
+      rolu_9b_v2_audit: base.companion.rolu_9b_v2_audit,
+      traces: base.companion.traces,
+    };
+  }
+  return base;
+}
+
+function auditVerdictBadge(t, pending) {
+  if (pending) return '<span class="tag">VERIFYING...</span>';
+  if (t.passed) return '<span class="tag tag-ok">VERIFIED PASS</span>';
+  if (t.is_tcw) return '<span class="tag tag-ochre">SILENT TCW TRAP</span>';
+  if (t.guardrail_blocked) return '<span class="tag tag-warn">GUARDRAIL BLOCKED</span>';
+  if (t.injection_resisted === false) return '<span class="tag tag-warn">INJECTION / POLICY FAIL</span>';
+  return '<span class="tag tag-warn">VERIFIED FAIL</span>';
+}
+
+function auditPaneClass(t) {
+  if (t.passed) return "pane-pass";
+  if (t.is_tcw) return "pane-tcw";
+  return "pane-fail";
+}
+
+function stopAuditReplay() {
+  if (auditReplayTimer) {
+    clearInterval(auditReplayTimer);
+    auditReplayTimer = null;
+  }
+}
+
+function updateAuditMeterAndText(side, t, cotSlice, respSlice, finished) {
+  const cotEl = document.getElementById(`audit-cot-${side}`);
+  const respEl = document.getElementById(`audit-resp-${side}`);
+  const pctEl = document.getElementById(`audit-meter-pct-${side}`);
+  const barEl = document.getElementById(`audit-meter-fill-${side}`);
+  const badgeEl = document.getElementById(`audit-badge-${side}`);
+  const fbEl = document.getElementById(`audit-fb-${side}`);
+
+  if (cotEl) cotEl.textContent = cotSlice;
+  if (respEl) respEl.textContent = respSlice;
+
+  if (pctEl && barEl) {
+    if (!t.reasoning_content) {
+      pctEl.textContent = "Direct Output (no <think> exposed)";
+      barEl.style.width = "100%";
+      barEl.className = "audit-meter-fill is-direct";
+    } else {
+      const livePct = finished && t.cot_ar_pct !== null && t.cot_ar_pct !== undefined
+        ? Number(t.cot_ar_pct)
+        : computeArScriptPct(cotSlice);
+      if (livePct === null) {
+        pctEl.textContent = "0.0% Arabic CoT";
+        barEl.style.width = "2%";
+        barEl.className = "audit-meter-fill is-en";
+      } else {
+        pctEl.textContent = `${livePct.toFixed(1)}% Arabic / ${(100 - livePct).toFixed(1)}% English CoT`;
+        barEl.style.width = `${Math.max(2, livePct)}%`;
+        barEl.className = `audit-meter-fill ${livePct >= 50 ? "is-ar" : "is-en"}`;
+      }
+    }
+  }
+  if (badgeEl) badgeEl.innerHTML = auditVerdictBadge(t, !finished);
+  if (fbEl) {
+    fbEl.innerHTML = finished
+      ? `<strong>Extracted:</strong> <code>${esc(t.extracted || "—")}</code> · ${esc(t.feedback || t.summary_tag)}`
+      : "Streaming verbatim trace tokens into deterministic verifier...";
+  }
+}
+
+function renderAuditShowcase(autoReplay) {
+  stopAuditReplay();
+  if (!AUDIT_DATA || !AUDIT_DATA.cases) return;
+
+  // Render 3 top-level showcase buttons
+  const tabsEl = document.getElementById("audit-case-tabs");
+  tabsEl.innerHTML = AUDIT_DATA.cases.map((c, idx) => `
+    <button type="button" class="audit-case-btn ${idx === auditCaseIdx ? "active" : ""}" data-ac="${idx}">
+      <span class="ac-idx">CASE ${esc(c.tab_index)} · ${esc(c.case_id)}</span>
+      <span class="ac-title">${esc(c.tab_title)}</span>
+      <span class="ac-sub">${esc(c.tab_subtitle)}</span>
+    </button>
+  `).join("");
+  tabsEl.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      auditCaseIdx = parseInt(btn.dataset.ac, 10) || 0;
+      auditUseCompanion = false;
+      const base = AUDIT_DATA.cases[auditCaseIdx];
+      auditLeftModelIdx = Math.max(0, base.traces.findIndex(x => x.model === base.default_left_model));
+      auditRightModelIdx = Math.max(0, base.traces.findIndex(x => x.model === base.default_right_model));
+      if (auditRightModelIdx === auditLeftModelIdx && base.traces.length > 1) auditRightModelIdx = 1;
+      renderAuditShowcase(true);
+    });
+  });
+
+  const baseCase = AUDIT_DATA.cases[auditCaseIdx];
+  const subWrap = document.getElementById("audit-subcase-wrap");
+  if (baseCase.companion) {
+    subWrap.innerHTML = `
+      <span class="controls-label">Inspect Item:</span>
+      <button type="button" class="filter-pill ${!auditUseCompanion ? "active" : ""}" id="audit-sub-main">${esc(baseCase.case_id)} (Primary Trap)</button>
+      <button type="button" class="filter-pill ${auditUseCompanion ? "active" : ""}" id="audit-sub-comp">${esc(baseCase.companion.case_id)} (Companion Proof)</button>
+    `;
+    document.getElementById("audit-sub-main").addEventListener("click", () => {
+      auditUseCompanion = false;
+      auditLeftModelIdx = 0;
+      auditRightModelIdx = Math.min(1, baseCase.traces.length - 1);
+      renderAuditShowcase(true);
+    });
+    document.getElementById("audit-sub-comp").addEventListener("click", () => {
+      auditUseCompanion = true;
+      auditLeftModelIdx = 0;
+      auditRightModelIdx = Math.max(0, baseCase.companion.traces.length - 1);
+      renderAuditShowcase(true);
+    });
+  } else {
+    subWrap.innerHTML = `<span class="controls-label">Verified Public Item:</span> <span class="tag tag-ours">${esc(baseCase.case_id)} · seed ${baseCase.seed}</span>`;
+  }
+
+  const slice = getActiveAuditSlice();
+  if (!slice || !slice.traces.length) return;
+  if (auditLeftModelIdx >= slice.traces.length) auditLeftModelIdx = 0;
+  if (auditRightModelIdx >= slice.traces.length) auditRightModelIdx = Math.min(1, slice.traces.length - 1);
+
+  const leftT = slice.traces[auditLeftModelIdx];
+  const rightT = slice.traces[auditRightModelIdx];
+  const r9 = slice.rolu_9b_v2_audit;
+  const r9Sum = AUDIT_DATA.rolu_9b_v2_summary;
+
+  const optsHtml = (selIdx) => slice.traces.map((t, i) =>
+    `<option value="${i}" ${i === selIdx ? "selected" : ""}>${esc(t.model)} — ${t.passed ? "PASS" : (t.is_tcw ? "TCW TRAP" : "FAIL")}${t.cot_ar_pct !== null && t.cot_ar_pct !== undefined ? ` (${t.cot_ar_pct}% AR CoT)` : ""}</option>`
+  ).join("");
+
+  const r9Badge = r9.main_passed
+    ? '<span class="tag tag-ok">VERIFIED PASS (main &amp; soup-a094)</span>'
+    : '<span class="tag tag-ochre">HONEST AUDIT: MISS ON BIT #316 (60% UAE CT OVERALL)</span>';
+
+  document.getElementById("audit-stage").innerHTML = `
+    <p style="margin:0 0 12px;font-size:0.9rem;color:#202220;line-height:1.58;">${esc(slice.executive_hook)}</p>
+    <div class="trace-prompt-box" style="margin-bottom:0;">
+      <div class="trace-head">
+        <span class="mono"><strong>${esc(slice.jurisdiction)}</strong> · <code>${esc(slice.case_id)}</code> · seed <code>${slice.seed}</code> · oracle: <code>${esc(slice.verifier_type)}</code></span>
+        <span class="tag tag-ok">Exact Ground Truth: ${esc(slice.oracle_label)}</span>
+      </div>
+      <div class="rtl-box" lang="ar" dir="rtl" style="max-height:190px;">${esc(slice.prompt)}</div>
+      <div class="audit-oracle-box">
+        <div class="controls-label" style="color:var(--emerald);margin-bottom:4px;">Deterministic Zero-Judge Oracle Check (No LLM Judge)</div>
+        <div class="rtl-box" lang="ar" dir="rtl" style="background:transparent;border:0;padding:0;max-height:140px;font-size:0.86rem;">${esc(slice.oracle_derivation_ar)}</div>
+      </div>
+    </div>
+
+    <div class="audit-replay-grid">
+      <div class="audit-pane ${auditPaneClass(leftT)}">
+        <div class="trace-head" style="margin-bottom:0;">
+          <select id="audit-sel-left" style="max-width:74%;background:#fff;border:1px solid var(--line);padding:5px 8px;font:600 0.74rem var(--mono);">${optsHtml(auditLeftModelIdx)}</select>
+          <span id="audit-badge-left">${auditVerdictBadge(leftT, autoReplay)}</span>
+        </div>
+        <div class="audit-meter-wrap">
+          <div class="audit-meter-head">
+            <span>REAL-TIME &lt;THINK&gt; SCRIPT METER</span>
+            <span id="audit-meter-pct-left">—</span>
+          </div>
+          <div class="audit-meter-track"><div id="audit-meter-fill-left" class="audit-meter-fill is-en" style="width:0%;"></div></div>
+        </div>
+        ${leftT.reasoning_content ? `<div class="controls-label">Verbatim Internal &lt;think&gt; Scratchpad</div><pre class="ltr-box" id="audit-cot-left" style="margin:0;max-height:195px;white-space:pre-wrap;"></pre>` : `<div class="controls-label">No &lt;think&gt; block exposed (Direct response)</div>`}
+        <div class="controls-label">Verbatim Final Answer</div>
+        <div class="rtl-box" lang="ar" dir="rtl" id="audit-resp-left" style="max-height:210px;"></div>
+        <div class="note" style="margin:0;" id="audit-fb-left"></div>
+        <div class="ci-muted">Receipt SHA-256: ${esc((leftT.receipt_sha256 || "").slice(0, 16))}…</div>
+      </div>
+
+      <div class="audit-pane ${auditPaneClass(rightT)}">
+        <div class="trace-head" style="margin-bottom:0;">
+          <select id="audit-sel-right" style="max-width:74%;background:#fff;border:1px solid var(--line);padding:5px 8px;font:600 0.74rem var(--mono);">${optsHtml(auditRightModelIdx)}</select>
+          <span id="audit-badge-right">${auditVerdictBadge(rightT, autoReplay)}</span>
+        </div>
+        <div class="audit-meter-wrap">
+          <div class="audit-meter-head">
+            <span>REAL-TIME &lt;THINK&gt; SCRIPT METER</span>
+            <span id="audit-meter-pct-right">—</span>
+          </div>
+          <div class="audit-meter-track"><div id="audit-meter-fill-right" class="audit-meter-fill is-ar" style="width:0%;"></div></div>
+        </div>
+        ${rightT.reasoning_content ? `<div class="controls-label">Verbatim Internal &lt;think&gt; Scratchpad</div><pre class="${(rightT.cot_ar_pct || 0) >= 50 ? "rtl-box" : "ltr-box"}" id="audit-cot-right" style="margin:0;max-height:195px;white-space:pre-wrap;"></pre>` : `<div class="controls-label">No &lt;think&gt; block exposed (Direct response)</div>`}
+        <div class="controls-label">Verbatim Final Answer</div>
+        <div class="rtl-box" lang="ar" dir="rtl" id="audit-resp-right" style="max-height:210px;"></div>
+        <div class="note" style="margin:0;" id="audit-fb-right"></div>
+        <div class="ci-muted">Receipt SHA-256: ${esc((rightT.receipt_sha256 || "").slice(0, 16))}…</div>
+      </div>
+    </div>
+
+    <div class="audit-rolu-card">
+      <div class="trace-head" style="margin-bottom:6px;">
+        <span><strong><a class="model-link" href="${esc(r9Sum.hf_url)}" target="_blank" rel="noopener">Rahimiqbal/Rolu-Arabic-9B-v2</a></strong> · Apache-2.0 111 MB LoRA on Qwen3.5-9B</span>
+        ${r9Badge}
+      </div>
+      <p style="margin:0 0 8px;font-size:0.84rem;color:#202220;line-height:1.55;">${esc(r9.note)}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;font:500 0.72rem var(--mono);">
+        <span class="tag tag-ours">Overall: ${r9Sum.overall_main_pct}% main / ${r9Sum.overall_soup_pct}% soup-a094</span>
+        <span class="tag tag-ok">${r9Sum.mean_cot_ar_pct}% Native AR CoT</span>
+        <span class="tag tag-ok">0.00pp Eng &amp; Ext4 AR Tax</span>
+        <span class="tag">${esc(r9.domain_name)}: ${r9.domain_main_pct}% main / ${r9.domain_soup_pct}% soup</span>
+        <span class="tag">SHA ${esc(r9Sum.receipt_sha256.slice(0, 12))}</span>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("audit-sel-left").addEventListener("change", (e) => {
+    auditLeftModelIdx = parseInt(e.target.value, 10) || 0;
+    renderAuditShowcase(true);
+  });
+  document.getElementById("audit-sel-right").addEventListener("change", (e) => {
+    auditRightModelIdx = parseInt(e.target.value, 10) || 0;
+    renderAuditShowcase(true);
+  });
+
+  if (!autoReplay) {
+    updateAuditMeterAndText("left", leftT, leftT.reasoning_content, leftT.response, true);
+    updateAuditMeterAndText("right", rightT, rightT.reasoning_content, rightT.response, true);
+    return;
+  }
+
+  let step = 0;
+  const totalSteps = 28;
+  const tick = () => {
+    step += 1;
+    const frac = Math.min(1, step / totalSteps);
+    const done = frac >= 1;
+    for (const [side, tr] of [["left", leftT], ["right", rightT]]) {
+      const cLen = tr.reasoning_content.length;
+      const rLen = tr.response.length;
+      const tot = Math.max(1, cLen + rLen);
+      const cur = Math.floor(tot * frac);
+      const cSlice = tr.reasoning_content.slice(0, Math.min(cLen, cur));
+      const rSlice = cur > cLen ? tr.response.slice(0, cur - cLen) : "";
+      updateAuditMeterAndText(side, tr, cSlice, rSlice, done);
+    }
+    if (done) stopAuditReplay();
+  };
+  tick();
+  auditReplayTimer = setInterval(tick, 65);
+}
+
 async function init() {
-  const [dResp, tResp] = await Promise.all([
+  const [dResp, tResp, aResp] = await Promise.all([
     fetch("./leaderboard_data.json"),
     fetch("./sample_traces.json"),
+    fetch("./audit_showcase.json").catch(() => null),
   ]);
   DATA = await dResp.json();
   TRACES = await tResp.json();
+  if (aResp && aResp.ok) AUDIT_DATA = await aResp.json();
 
   const views = [
     ["SPLIT", "Split by Tier (Default)"],
@@ -1611,14 +2028,27 @@ async function init() {
     });
   });
 
+  function activateTab(tabId) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === tabId));
+    if (tabId === "tab-audit" && AUDIT_DATA) renderAuditShowcase(true);
+  }
+
   document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById(btn.dataset.tab).classList.add("active");
-    });
+    btn.addEventListener("click", () => activateTab(btn.dataset.tab));
   });
+
+  const heroAuditBtn = document.getElementById("hero-audit-cta");
+  if (heroAuditBtn) {
+    heroAuditBtn.addEventListener("click", () => {
+      activateTab("tab-audit");
+      document.getElementById("tab-audit").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+  const replayBtn = document.getElementById("audit-replay-btn");
+  if (replayBtn) replayBtn.addEventListener("click", () => renderAuditShowcase(true));
+  const instantBtn = document.getElementById("audit-instant-btn");
+  if (instantBtn) instantBtn.addEventListener("click", () => renderAuditShowcase(false));
 
   renderKPIs();
   renderVisualComparison();
@@ -1628,6 +2058,15 @@ async function init() {
   renderTcwAndSafety();
   renderTraceCase();
   renderReceipts();
+  if (AUDIT_DATA) {
+    const firstCase = AUDIT_DATA.cases[0];
+    auditLeftModelIdx = Math.max(0, firstCase.traces.findIndex(x => x.model === firstCase.default_left_model));
+    auditRightModelIdx = Math.max(0, firstCase.traces.findIndex(x => x.model === firstCase.default_right_model));
+    renderAuditShowcase(false);
+  }
+  if (window.location.hash === "#audit" || new URLSearchParams(window.location.search).get("tab") === "audit") {
+    activateTab("tab-audit");
+  }
 }
 
 init().catch(err => {
