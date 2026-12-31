@@ -250,8 +250,8 @@ def build_pdf_from_leaderboard(lb_path: Path, paper_dir: Path, out_pdf: Path) ->
 <body>
 <header>
   <h1>MizanBench v2: Deterministic Pan-GCC Statutory, Multi-Dialect Z3,<br/>Arabic Coding TCW, Thought-Language, and RTL Agentic Evaluation</h1>
-  <div class="authors">Rahim Iqbal &nbsp;&nbsp;and&nbsp;&nbsp; MizanBench Contributors</div>
-  <div class="links">https://huggingface.co/spaces/MizanBench/Leaderboard &middot; https://huggingface.co/datasets/MizanBench/MizanBench-v2 &middot; https://github.com/abdulrahimiqbal/mizanbench</div>
+  <div class="authors">Abdul Rahim Iqbal (Rolu Labs, Ottawa, Canada) &nbsp;&nbsp;and&nbsp;&nbsp; MizanBench Contributors</div>
+  <div class="links">https://rolulabs.xyz/research/mizanbench &middot; https://huggingface.co/RoluLabs &middot; https://huggingface.co/spaces/MizanBench/Leaderboard &middot; https://github.com/abdulrahimiqbal/mizanbench</div>
   <div class="date">December 2026 &middot; Apache-2.0 &middot; DOI: 10.5281/zenodo.25425557</div>
 </header>
 
