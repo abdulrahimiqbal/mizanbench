@@ -5,6 +5,7 @@ type: software
 authors:
   - family-names: Iqbal
     given-names: Rahim
+    affiliation: "Rolu Labs"
     website: "https://rahimiqbal.com"
 repository-code: "https://github.com/abdulrahimiqbal/mizanbench"
 url: "https://huggingface.co/spaces/MizanBench/Leaderboard"
@@ -18,7 +19,7 @@ preferred-citation:
   authors:
     - family-names: Iqbal
       given-names: Rahim
-      affiliation: "MizanBench"
+      affiliation: "Rolu Labs"
   year: 2026
   month: 12
   doi: "10.5281/zenodo.25425557"
