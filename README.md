@@ -1,5 +1,7 @@
 # MizanBench v2.0
 
+> **Rolu Labs Research** · Full MizanBench v2.0 & OALL v2 audit: [rolulabs.xyz/research/mizanbench](https://rolulabs.xyz/research/mizanbench) · Public Weights: [`Rahimiqbal/Rolu-Arabic-9B-v2`](https://huggingface.co/Rahimiqbal/Rolu-Arabic-9B-v2)
+
 [![CI](https://github.com/abdulrahimiqbal/mizanbench/actions/workflows/ci.yml/badge.svg)](https://github.com/abdulrahimiqbal/mizanbench/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25425557.svg)](https://doi.org/10.5281/zenodo.25425557)
 [![Leaderboard](https://img.shields.io/badge/🤗%20Space-Leaderboard-10b981)](https://huggingface.co/spaces/MizanBench/Leaderboard)
